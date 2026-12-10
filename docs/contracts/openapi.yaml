@@ -585,6 +585,29 @@ paths:
                   deleted: { type: boolean }
                   case_id: { type: integer }
 
+  /api/v1/files/{file_id}:
+    get:
+      tags: [Cases]
+      summary: 只读预览或下载客户上传的体检报告 PDF / 病历影像原件（B端人工复核台与C端历史记录共用）
+      operationId: previewUploadedFile
+      parameters:
+        - name: file_id
+          in: path
+          required: true
+          schema: { type: integer, example: 1 }
+        - name: download
+          in: query
+          description: false(默认)为浏览器内联预览(inline)；true为触发附件下载(attachment)
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: 体检报告 PDF 或图片二进制流
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            image/*:
+              schema: { type: string, format: binary }
+
   /api/v1/audit/pending-cases:
     get:
       tags: [Audit]
@@ -1427,17 +1450,23 @@ components:
       type: object
       required: [field_key, field_cn, value_type, allowed_ops]
       properties:
-        field_key: { type: string, example: "systolic_bp" }
-        field_cn: { type: string, example: "收缩压" }
+        field_key: { type: string, example: "hbv_status" }
+        field_cn: { type: string, example: "乙肝状态" }
         value_type: { type: string, enum: ["int", "float", "bool", "enum", "disease_list"] }
         unit: { type: string }
         allowed_ops:
           type: array
           items: { $ref: "#/components/schemas/ConditionOperator" }
-        enum_options:
+        enum_values:
           type: array
           items:
+            oneOf: [{ type: string }, { type: boolean }, { type: number }]
+        enum_options:
+          type: array
+          description: '中英文标签-值映射，如 {label: "乙肝小三阳", value: "small_three_positive"}'
+          items:
             type: object
+            required: [label, value]
             properties:
               label: { type: string }
               value: { oneOf: [{ type: string }, { type: boolean }, { type: number }] }

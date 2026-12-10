@@ -1,4 +1,4 @@
-"""瑞泰人寿·智能对话预核保系统 — FastAPI 统一后端入口（M0 工程底座冻结版）"""
+"""瑞泰人寿·智能对话预核保系统 — FastAPI 统一后端入口（M1 核心引擎就绪版）"""
 from __future__ import annotations
 
 import json
@@ -11,12 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import CORS_ORIGINS, SAMPLES_DIR
 from app.db.session import db_session, init_database
+from app.engine.normalizer import load_disease_dictionary
+from app.rules.seeder import ensure_683_rules_seeded
 
-# 成员 A 负责的业务模块路由 (M1)
+# 成员 A 负责的业务模块路由 (M1 全量实现)
 from app.products.router import router as products_router
 from app.rules.router import router as rules_router
 from app.engine.router import router as engine_router
-from app.cases.router import router as cases_router
+from app.cases.router import files_router, router as cases_router
 from app.audit.router import router as audit_router
 from app.stats.router import router as stats_router
 from app.cards.router import router as cards_router
@@ -31,13 +33,14 @@ from app.reports.router import router as reports_router
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_database()
+    ensure_683_rules_seeded()
     yield
 
 
 app = FastAPI(
     title="瑞泰人寿·智能对话预核保系统 API",
-    version="1.0.0-m0",
-    description="M0 契约底座：统一挂载成员 A（M1 规则引擎与业务服务）与成员 B（M2 AI多模态与M3报告渲染）全模块路由。",
+    version="1.1.0-m1",
+    description="统一挂载成员 A（M1 683条规则引擎、What-If回测、多险种矩阵、电子名片与合规审计）与成员 B（M2 AI多模态与M3报告渲染）全模块路由。",
     lifespan=lifespan,
 )
 
@@ -53,11 +56,11 @@ app.add_middleware(
 @app.get("/api/v1/health", tags=["System"], summary="服务健康检查与数据库状态探测")
 def get_health() -> dict[str, Any]:
     with db_session() as conn:
-        rules_count = conn.execute("SELECT COUNT(*) FROM rules").fetchone()[0]
-        products_count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+        rules_count = int(conn.execute("SELECT COUNT(*) FROM rules").fetchone()[0])
+        products_count = int(conn.execute("SELECT COUNT(*) FROM products").fetchone()[0])
     return {
         "status": "ok",
-        "version": "1.0.0-m0",
+        "version": "1.1.0-m1",
         "rules_count": rules_count,
         "products_count": products_count,
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -67,11 +70,12 @@ def get_health() -> dict[str, Any]:
 @app.get(
     "/api/v1/meta/fields",
     tags=["System"],
-    summary="获取无代码规则编辑器标准字段字典与算子清单（M0 冻结元数据）",
+    summary="获取无代码规则编辑器标准字段字典（含中英文 enum_options）、算子与全量标准疾病列表",
 )
 def get_rule_field_dictionary() -> dict[str, Any]:
     sample_file = SAMPLES_DIR / "01_customer_profile_and_field_dict.json"
     raw = json.loads(sample_file.read_text(encoding="utf-8"))
+    _, all_standard_diseases = load_disease_dictionary()
     return {
         "fields": raw["standard_rule_fields_dictionary"],
         "operators": [
@@ -84,23 +88,7 @@ def get_rule_field_dictionary() -> dict[str, Any]:
             {"op": "gt", "label_cn": "大于", "symbol": ">"},
             {"op": "lt", "label_cn": "小于", "symbol": "<"},
         ],
-        "common_diseases": [
-            "高血压",
-            "甲状腺结节",
-            "糖尿病",
-            "高血脂",
-            "脂肪肝",
-            "乙肝",
-            "哮喘",
-            "支气管扩张",
-            "肠息肉",
-            "肾囊肿",
-            "肾积水",
-            "窦性心动过速",
-            "不完全左束支传导阻滞",
-            "过敏性紫癜",
-            "白血病",
-        ],
+        "common_diseases": all_standard_diseases,
     }
 
 
@@ -109,6 +97,7 @@ app.include_router(products_router)
 app.include_router(rules_router)
 app.include_router(engine_router)
 app.include_router(cases_router)
+app.include_router(files_router)
 app.include_router(audit_router)
 app.include_router(stats_router)
 app.include_router(cards_router)

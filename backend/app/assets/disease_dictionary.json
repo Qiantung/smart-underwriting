@@ -1,0 +1,1891 @@
+{
+  "disease_values": [
+    {
+      "raw_value": "高血压",
+      "standard_name": "高血压",
+      "standard_key": "hypertension",
+      "is_alias": false,
+      "rule_count": 4
+    },
+    {
+      "raw_value": "甲状腺结节",
+      "standard_name": "甲状腺结节",
+      "standard_key": "thyroid_nodule",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "糖尿病",
+      "standard_name": "糖尿病",
+      "standard_key": "diabetes_mellitus",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "高血脂",
+      "standard_name": "高血脂",
+      "standard_key": "hyperlipidemia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "脂肪肝",
+      "standard_name": "脂肪肝",
+      "standard_key": "fatty_liver",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "乙肝",
+      "standard_name": "乙肝",
+      "standard_key": "hepatitis_b",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "哮喘",
+      "standard_name": "哮喘",
+      "standard_key": "asthma",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "癌症史",
+      "standard_name": "癌症史",
+      "standard_key": "cancer_history",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "心脏病",
+      "standard_name": "心脏病",
+      "standard_key": "heart_disease",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "酒精依赖",
+      "standard_name": "酒精依赖",
+      "standard_key": "alcohol_dependence",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "mental_illness",
+      "standard_name": "精神疾病",
+      "standard_key": "mental_illness",
+      "is_alias": true,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "肺气肿",
+      "standard_name": "肺气肿",
+      "standard_key": "emphysema",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "慢性阻塞性肺疾病",
+      "standard_name": "慢性阻塞性肺疾病",
+      "standard_key": "chronic_obstructive_pu",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "气胸",
+      "standard_name": "气胸",
+      "standard_key": "pneumothorax",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "睡眠呼吸暂停",
+      "standard_name": "睡眠呼吸暂停",
+      "standard_key": "sleep_apnoea",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肺炎",
+      "standard_name": "肺炎",
+      "standard_key": "pneumonia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "支气管炎",
+      "standard_name": "支气管炎",
+      "standard_key": "bronchitis",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "结节",
+      "standard_name": "结节",
+      "standard_key": "nodules",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肺纤维化",
+      "standard_name": "肺纤维化",
+      "standard_key": "pulmonary_fibrosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "咯血",
+      "standard_name": "咯血",
+      "standard_key": "haemoptysis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "胸腔积液",
+      "standard_name": "胸腔积液",
+      "standard_key": "pleural_effusion",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "支气管扩张",
+      "standard_name": "支气管扩张",
+      "standard_key": "bronchiectasis",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "咽峡炎",
+      "standard_name": "咽峡炎",
+      "standard_key": "angina_pharyngis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "腺样体肥大",
+      "standard_name": "腺样体肥大",
+      "standard_key": "adenoid_vegetations",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "肺大疱",
+      "standard_name": "肺大疱",
+      "standard_key": "bullae",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "Barrett食管",
+      "standard_name": "Barrett食管",
+      "standard_key": "barretts_syn",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "闭锁",
+      "standard_name": "闭锁",
+      "standard_key": "atresia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "腮腺炎",
+      "standard_name": "腮腺炎",
+      "standard_key": "parotitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "静脉曲张",
+      "standard_name": "静脉曲张",
+      "standard_key": "varices",
+      "is_alias": false,
+      "rule_count": 4
+    },
+    {
+      "raw_value": "嗜酸性食管炎",
+      "standard_name": "嗜酸性食管炎",
+      "standard_key": "eosinophilic_oesophagit",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "反流性食管炎",
+      "standard_name": "反流性食管炎",
+      "standard_key": "reflux_esophagitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "萎缩性胃炎",
+      "standard_name": "萎缩性胃炎",
+      "standard_key": "atrophic_gastritis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "慢性浅表性胃炎",
+      "standard_name": "慢性浅表性胃炎",
+      "standard_key": "chronic_superficial_ga",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "急性胃炎",
+      "standard_name": "急性胃炎",
+      "standard_key": "acute_gastritis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "溃疡性结肠炎",
+      "standard_name": "溃疡性结肠炎",
+      "standard_key": "ulcerative_colitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肛裂",
+      "standard_name": "肛裂",
+      "standard_key": "anal_fissure",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "消化道出血",
+      "standard_name": "消化道出血",
+      "standard_key": "gastrointestinal_bleedin",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "直肠炎",
+      "standard_name": "直肠炎",
+      "standard_key": "proctitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "痔疮",
+      "standard_name": "痔疮",
+      "standard_key": "haemorrhoids",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "不明原因肝功能异常",
+      "standard_name": "不明原因肝功能异常",
+      "standard_key": "elevated_liver_function",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "多囊肝",
+      "standard_name": "多囊肝",
+      "standard_key": "polycystic_liver",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "非酒精性脂肪性肝炎",
+      "standard_name": "非酒精性脂肪性肝炎",
+      "standard_key": "nonalcoholic_steatoh",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "酒精性脂肪肝",
+      "standard_name": "酒精性脂肪肝",
+      "standard_key": "alcoholic_fatty_liver",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "肝脾肿大",
+      "standard_name": "肝脾肿大",
+      "standard_key": "hepatosplenomegaly",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肝内囊肿",
+      "standard_name": "肝内囊肿",
+      "standard_key": "intrahepatic_cyst",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "肝纤维化",
+      "standard_name": "肝纤维化",
+      "standard_key": "liver_fibrosis",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "hepatic_fibrosis",
+      "standard_name": "肝纤维化",
+      "standard_key": "liver_fibrosis",
+      "is_alias": true,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "黄疸",
+      "standard_name": "黄疸",
+      "standard_key": "jaundice",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "门静脉高压",
+      "standard_name": "门静脉高压",
+      "standard_key": "portal_hypertension",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "胆结石",
+      "standard_name": "胆结石",
+      "standard_key": "gallstones",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "胆囊炎",
+      "standard_name": "胆囊炎",
+      "standard_key": "cholecystitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "胆囊切除术",
+      "standard_name": "胆囊切除术",
+      "standard_key": "cholecystectomy",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "瓷化胆囊",
+      "standard_name": "瓷化胆囊",
+      "standard_key": "porcelain_gallbladde",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "胆道闭锁",
+      "standard_name": "胆道闭锁",
+      "standard_key": "biliary_atresia",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "胆总管结石",
+      "standard_name": "胆总管结石",
+      "standard_key": "choledocholithiasis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "胆囊息肉",
+      "standard_name": "胆囊息肉",
+      "standard_key": "gallbladder_polyp",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "胰腺炎",
+      "standard_name": "胰腺炎",
+      "standard_key": "pancreatitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "酒精性胰腺炎",
+      "standard_name": "酒精性胰腺炎",
+      "standard_key": "alcoholic_pancreatitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "胆源性胰腺炎",
+      "standard_name": "胆源性胰腺炎",
+      "standard_key": "biliary_pancreatitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "慢性胰腺炎",
+      "standard_name": "慢性胰腺炎",
+      "standard_key": "chronic_pancreatitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "腹疝",
+      "standard_name": "腹疝",
+      "standard_key": "abdominal_hernia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "腹水",
+      "standard_name": "腹水",
+      "standard_key": "ascites",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "阑尾炎",
+      "standard_name": "阑尾炎",
+      "standard_key": "appendicitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "丙肝",
+      "standard_name": "丙肝",
+      "standard_key": "hepatitis_c",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "甲型病毒性肝炎",
+      "standard_name": "甲型病毒性肝炎",
+      "standard_key": "viralhepatitistypea",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "乙型病毒性肝炎",
+      "standard_name": "乙肝",
+      "standard_key": "hepatitis_b",
+      "is_alias": true,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "乙肝病毒携带者",
+      "standard_name": "乙肝病毒携带者",
+      "standard_key": "hepatitis_b_virus_carr",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "丁型病毒性肝炎",
+      "standard_name": "丁型病毒性肝炎",
+      "standard_key": "viralhepatitistyped",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "急性胃肠炎",
+      "standard_name": "急性胃肠炎",
+      "standard_key": "acute_gastroenteritis",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "胃肠功能紊乱",
+      "standard_name": "胃肠功能紊乱",
+      "standard_key": "gastrointestinal_dysfun",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肝硬化",
+      "standard_name": "肝硬化",
+      "standard_key": "cirrhosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肝功能衰竭",
+      "standard_name": "肝功能衰竭",
+      "standard_key": "hepatic_failure",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "血便",
+      "standard_name": "血便",
+      "standard_key": "bloody_stool",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "克罗恩病",
+      "standard_name": "克罗恩病",
+      "standard_key": "crohns_disease",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "窦性心动过速",
+      "standard_name": "窦性心动过速",
+      "standard_key": "sinus_tachycardia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "颈动脉粥样硬化",
+      "standard_name": "颈动脉粥样硬化",
+      "standard_key": "carotid_atherosclerosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "早产",
+      "standard_name": "早产",
+      "standard_key": "pre",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "心动过缓",
+      "standard_name": "心动过缓",
+      "standard_key": "bradycardia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "射频消融术",
+      "standard_name": "射频消融术",
+      "standard_key": "radiofrequency_ablation",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "神经症",
+      "standard_name": "神经症",
+      "standard_key": "neurosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "房室传导阻滞",
+      "standard_name": "房室传导阻滞",
+      "standard_key": "av_block",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "窦房传导阻滞",
+      "standard_name": "窦房传导阻滞",
+      "standard_key": "sinoatrial_block",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "束支传导阻滞",
+      "standard_name": "束支传导阻滞",
+      "standard_key": "combined_bundle_branch",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "完全性左束支传导阻滞",
+      "standard_name": "完全性左束支传导阻滞",
+      "standard_key": "complete_left_bundl",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "左后分支阻滞",
+      "standard_name": "左后分支阻滞",
+      "standard_key": "left_posterior_hemibl",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "左前分支阻滞",
+      "standard_name": "左前分支阻滞",
+      "standard_key": "left_anterior_hemiblo",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "二尖瓣狭窄",
+      "standard_name": "二尖瓣狭窄",
+      "standard_key": "mitral_stenosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "三尖瓣狭窄",
+      "standard_name": "三尖瓣狭窄",
+      "standard_key": "tricuspid_stenosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "三尖瓣反流",
+      "standard_name": "三尖瓣反流",
+      "standard_key": "tricuspid_regurgitation",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "主动脉瓣狭窄",
+      "standard_name": "主动脉瓣狭窄",
+      "standard_key": "aortic_valve_stenosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "冠心病",
+      "standard_name": "冠心病",
+      "standard_key": "cad",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "稳定型心绞痛",
+      "standard_name": "稳定型心绞痛",
+      "standard_key": "stable_angina",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "不稳定型心绞痛",
+      "standard_name": "不稳定型心绞痛",
+      "standard_key": "unstable_angina",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "心脏扩大",
+      "standard_name": "心脏扩大",
+      "standard_key": "cardiomegaly",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肺动脉瓣狭窄",
+      "standard_name": "肺动脉瓣狭窄",
+      "standard_key": "pulmonary_valve_stenosi",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "心肌炎",
+      "standard_name": "心肌炎",
+      "standard_key": "myocarditis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "急性心肌梗死",
+      "standard_name": "急性心肌梗死",
+      "standard_key": "acute_myocardial_infarcti",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "心肌缺血",
+      "standard_name": "心肌缺血",
+      "standard_key": "myocardial_ischemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "ST段改变",
+      "standard_name": "ST段改变",
+      "standard_key": "abnormal_ecg",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "T波改变",
+      "standard_name": "T波改变",
+      "standard_key": "abnormal_ecg",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "主动脉粥样硬化",
+      "standard_name": "主动脉粥样硬化",
+      "standard_key": "atherosclerosis_of_th",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "皮肤黏膜淋巴结综合征",
+      "standard_name": "皮肤黏膜淋巴结综合征",
+      "standard_key": "mucocutaneous_lymph_node_s",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "蛛网膜下腔出血",
+      "standard_name": "蛛网膜下腔出血",
+      "standard_key": "subarachnoid_hemorrhag",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "脑缺血",
+      "standard_name": "脑缺血",
+      "standard_key": "brain_ischemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "缺血性脑卒中",
+      "standard_name": "缺血性脑卒中",
+      "standard_key": "cerebral_ischemic_stroke",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "房间隔缺损",
+      "standard_name": "房间隔缺损",
+      "standard_key": "atrial_septal_defect",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "卵圆孔未闭",
+      "standard_name": "卵圆孔未闭",
+      "standard_key": "patentovalforamen",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "室间隔缺损",
+      "standard_name": "室间隔缺损",
+      "standard_key": "ventricularseptaldefect",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "动脉导管未闭",
+      "standard_name": "动脉导管未闭",
+      "standard_key": "patent_ductus_arteriosu",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "多囊卵巢综合征",
+      "standard_name": "多囊卵巢综合征",
+      "standard_key": "polycystic_ovary_syndr",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "甲状腺肿",
+      "standard_name": "甲状腺肿",
+      "standard_key": "goitre",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "甲状腺功能减退",
+      "standard_name": "甲状腺功能减退",
+      "standard_key": "hypothyroidism",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "甲状腺功能亢进",
+      "standard_name": "甲状腺功能亢进",
+      "standard_key": "hyperthyroidism",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "甲状腺炎",
+      "standard_name": "甲状腺炎",
+      "standard_key": "thyroiditis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "苯丙酮尿症",
+      "standard_name": "苯丙酮尿症",
+      "standard_key": "phenylketonuria",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "垂体功能减退",
+      "standard_name": "垂体功能减退",
+      "standard_key": "hypopituitarism",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "低血糖",
+      "standard_name": "低血糖",
+      "standard_key": "hypoglycaemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "disease_高尿酸血症",
+      "standard_name": "高尿酸血症",
+      "standard_key": "hyperuricemia_gout",
+      "is_alias": true,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "甲状旁腺功能减退",
+      "standard_name": "甲状旁腺功能减退",
+      "standard_key": "hypoparathyroidism",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "库欣综合征",
+      "standard_name": "库欣综合征",
+      "standard_key": "cushings_syndrome",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "醛固酮增多症",
+      "standard_name": "醛固酮增多症",
+      "standard_key": "aldosteronism",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "痛风性肾病",
+      "standard_name": "痛风性肾病",
+      "standard_key": "gouty_nephropathy",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "1型糖尿病",
+      "standard_name": "1型糖尿病",
+      "standard_key": "diabetes_mellitus_type_i",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "2型糖尿病",
+      "standard_name": "2型糖尿病",
+      "standard_key": "diabetes_mellitus_type_i",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "空腹血糖受损",
+      "standard_name": "空腹血糖受损",
+      "standard_key": "ifg",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "disease_局灶性结节性增生",
+      "standard_name": "局灶性结节性增生",
+      "standard_key": "",
+      "is_alias": true,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "干眼症",
+      "standard_name": "干眼症",
+      "standard_key": "xerophthalmia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "干燥综合征",
+      "standard_name": "干燥综合征",
+      "standard_key": "sjogrensyndrome",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "甲状腺毒症",
+      "standard_name": "甲状腺毒症",
+      "standard_key": "thyrotoxicosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "结缔组织病",
+      "standard_name": "结缔组织病",
+      "standard_key": "connective_tissue_diseas",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "强直性脊柱炎",
+      "standard_name": "强直性脊柱炎",
+      "standard_key": "ankylosing_spondylitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "系统性红斑狼疮",
+      "standard_name": "系统性红斑狼疮",
+      "standard_key": "systemic_lupus_erythem",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "白细胞尿",
+      "standard_name": "白细胞尿",
+      "standard_key": "leucocyturia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "蛋白尿",
+      "standard_name": "蛋白尿",
+      "standard_key": "proteinuria",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "重复肾",
+      "standard_name": "重复肾",
+      "standard_key": "duplex_kidney",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "孤立肾",
+      "standard_name": "孤立肾",
+      "standard_key": "single_kidney",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "马蹄肾",
+      "standard_name": "马蹄肾",
+      "standard_key": "horseshoe_kidney",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "肾病综合征",
+      "standard_name": "肾病综合征",
+      "standard_key": "nephrotic_syndrome",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肾结石",
+      "standard_name": "肾结石",
+      "standard_key": "nephrolithiasis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "肾切除术",
+      "standard_name": "肾切除术",
+      "standard_key": "nephrectomy",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "focal_proliferative_glomerulonephritis",
+      "standard_name": "局灶增生性肾小球肾炎",
+      "standard_key": "focal_proliferative_glomerulonephritis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "IgA肾病",
+      "standard_name": "IgA肾病",
+      "standard_key": "iga_nephropathy",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "mesenchymal_proliferative_glomerulonephritis",
+      "standard_name": "系膜增生性肾小球肾炎",
+      "standard_key": "mesenchymal_proliferative_glomerulonephritis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "crescentic_glomerulonephritis",
+      "standard_name": "新月体性肾小球肾炎",
+      "standard_key": "crescentic_glomerulonephritis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "focal_segmental_glomerulonephritis",
+      "standard_name": "局灶节段性肾小球肾炎",
+      "standard_key": "focal_segmental_glomerulonephritis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肾透析",
+      "standard_name": "肾透析",
+      "standard_key": "renal_dialysis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "慢性肾功能不全",
+      "standard_name": "慢性肾功能不全",
+      "standard_key": "chronic_renal_insufficienc",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肾功能衰竭",
+      "standard_name": "肾功能衰竭",
+      "standard_key": "renal_failure",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肾囊肿",
+      "standard_name": "肾囊肿",
+      "standard_key": "renal_cysts",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肾积水",
+      "standard_name": "肾积水",
+      "standard_key": "hydronephrosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "尿道炎",
+      "standard_name": "尿道炎",
+      "standard_key": "urethritis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "结石",
+      "standard_name": "结石",
+      "standard_key": "calculus",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "膀胱炎",
+      "standard_name": "膀胱炎",
+      "standard_key": "cystitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "多囊肾病",
+      "standard_name": "多囊肾病",
+      "standard_key": "polycystic_kidney_disease",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "传染性单核细胞增多症",
+      "standard_name": "传染性单核细胞增多症",
+      "standard_key": "infectious_mononucl",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "地中海贫血",
+      "standard_name": "地中海贫血",
+      "standard_key": "thalassaemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "红细胞增多症",
+      "standard_name": "红细胞增多症",
+      "standard_key": "erythrocytosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "过敏性紫癜",
+      "standard_name": "过敏性紫癜",
+      "standard_key": "henoch",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "脾切除术",
+      "standard_name": "脾切除术",
+      "standard_key": "splenectomy",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "缺铁性贫血",
+      "standard_name": "缺铁性贫血",
+      "standard_key": "iron_deficiency_anaemia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "血友病",
+      "standard_name": "血友病",
+      "standard_key": "haemophilia",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "出血性贫血",
+      "standard_name": "出血性贫血",
+      "standard_key": "hemorrhagic_anemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "血小板增多症",
+      "standard_name": "血小板增多症",
+      "standard_key": "thrombocytosis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "血小板减少性紫癜",
+      "standard_name": "血小板减少性紫癜",
+      "standard_key": "thrombocytopenic_purp",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "再生障碍性贫血",
+      "standard_name": "再生障碍性贫血",
+      "standard_key": "aplastic_anemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "白血病",
+      "standard_name": "白血病",
+      "standard_key": "leukaemia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "脊髓灰质炎",
+      "standard_name": "脊髓灰质炎",
+      "standard_key": "poliomyelitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "帕金森病",
+      "standard_name": "帕金森病",
+      "standard_key": "parkinsons_disease",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "唐氏综合征",
+      "standard_name": "唐氏综合征",
+      "standard_key": "down_syndrome",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "痴呆",
+      "standard_name": "痴呆",
+      "standard_key": "dementia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "老年性痴呆",
+      "standard_name": "老年性痴呆",
+      "standard_key": "senile_dementia",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "重症肌无力",
+      "standard_name": "重症肌无力",
+      "standard_key": "myasthenia_gravis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "disease_抑郁症",
+      "standard_name": "抑郁症",
+      "standard_key": "",
+      "is_alias": true,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "精神分裂症",
+      "standard_name": "精神分裂症",
+      "standard_key": "schizophrenia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "焦虑症",
+      "standard_name": "焦虑症",
+      "standard_key": "anxiety_disorder",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "慢性疲劳综合征",
+      "standard_name": "慢性疲劳综合征",
+      "standard_key": "chronic_fatigue_syndro",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "器质性精神障碍",
+      "standard_name": "器质性精神障碍",
+      "standard_key": "organic_mental_disorder",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "躯体形式障碍",
+      "standard_name": "躯体形式障碍",
+      "standard_key": "somatoform_disorder",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "人格障碍",
+      "standard_name": "人格障碍",
+      "standard_key": "personality_disorders",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "进食障碍",
+      "standard_name": "进食障碍",
+      "standard_key": "eating_disorders",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "适应障碍",
+      "standard_name": "适应障碍",
+      "standard_key": "adjustment_disorder",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "双相情感障碍",
+      "standard_name": "双相情感障碍",
+      "standard_key": "bipolar_affective_disor",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "性别认同障碍",
+      "standard_name": "性别认同障碍",
+      "standard_key": "gender_identity_disorde",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "抑郁发作",
+      "standard_name": "抑郁发作",
+      "standard_key": "depressive_episode",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "自杀未遂",
+      "standard_name": "自杀未遂",
+      "standard_key": "suicide_attempt",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "环形情感障碍",
+      "standard_name": "环形情感障碍",
+      "standard_key": "cyclothymia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "癫痫",
+      "standard_name": "癫痫",
+      "standard_key": "epilepsy",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "海绵状脑病",
+      "standard_name": "海绵状脑病",
+      "standard_key": "bse_bovine_spongiform_en",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "白癜风",
+      "standard_name": "白癜风",
+      "standard_key": "vitiligo",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "丹毒",
+      "standard_name": "丹毒",
+      "standard_key": "erysipelas",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "非典型痣综合征",
+      "standard_name": "非典型痣综合征",
+      "standard_key": "atypical_mole_syndrom",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "皮肤真菌病",
+      "standard_name": "皮肤真菌病",
+      "standard_key": "dermatomycosis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "湿疹",
+      "standard_name": "湿疹",
+      "standard_key": "eczema",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "银屑病",
+      "standard_name": "银屑病",
+      "standard_key": "psoriasis_vulgaris",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "鱼鳞病",
+      "standard_name": "鱼鳞病",
+      "standard_key": "ichthyosis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "硬皮病",
+      "standard_name": "硬皮病",
+      "standard_key": "scleroderma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "白化病",
+      "standard_name": "白化病",
+      "standard_key": "albinism",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "妊娠",
+      "standard_name": "妊娠",
+      "standard_key": "pregnancy",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "卵巢囊肿",
+      "standard_name": "卵巢囊肿",
+      "standard_key": "ovarian_cyst",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "卵巢巧克力囊肿",
+      "standard_name": "卵巢巧克力囊肿",
+      "standard_key": "chocolate_cyst_of_ovar",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "流产",
+      "standard_name": "流产",
+      "standard_key": "abortion",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "乳腺结节",
+      "standard_name": "乳腺结节",
+      "standard_key": "breast_nodules",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "乳腺纤维腺瘤",
+      "standard_name": "乳腺纤维腺瘤",
+      "standard_key": "fibroadenoma_of_breast",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "乳腺炎",
+      "standard_name": "乳腺炎",
+      "standard_key": "mastitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "前庭大腺炎",
+      "standard_name": "前庭大腺炎",
+      "standard_key": "bartholinitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "月经失调",
+      "standard_name": "月经失调",
+      "standard_key": "menstrual_disorders",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "阴道炎",
+      "standard_name": "阴道炎",
+      "standard_key": "colpitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "子宫内膜异位症",
+      "standard_name": "子宫内膜异位症",
+      "standard_key": "endometriosis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "子宫腺肌症",
+      "standard_name": "子宫腺肌症",
+      "standard_key": "adenomyosis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "附件炎",
+      "standard_name": "附件炎",
+      "standard_key": "adnexitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "宫颈炎",
+      "standard_name": "宫颈炎",
+      "standard_key": "cervicitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "子宫肌瘤",
+      "standard_name": "子宫肌瘤",
+      "standard_key": "fibroid",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "畸胎瘤",
+      "standard_name": "畸胎瘤",
+      "standard_key": "teratoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "颈椎滑囊炎",
+      "standard_name": "颈椎滑囊炎",
+      "standard_key": "cervical_bursa",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "妊娠期糖尿病",
+      "standard_name": "妊娠期糖尿病",
+      "standard_key": "gestational_diabetes_me",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "子痫",
+      "standard_name": "子痫",
+      "standard_key": "eclampsia",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "妊娠期高血压",
+      "standard_name": "妊娠期高血压",
+      "standard_key": "hypertension_in_pregnan",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "附睾炎",
+      "standard_name": "附睾炎",
+      "standard_key": "epididymitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "睾丸炎",
+      "standard_name": "睾丸炎",
+      "standard_key": "orchitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "睾丸切除术",
+      "standard_name": "睾丸切除术",
+      "standard_key": "orchiectomy",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "前列腺炎",
+      "standard_name": "前列腺炎",
+      "standard_key": "prostatitis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "隐睾",
+      "standard_name": "隐睾",
+      "standard_key": "cryptorchism",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "disease_臀纹不对称",
+      "standard_name": "臀纹不对称",
+      "standard_key": "",
+      "is_alias": true,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "抽搐",
+      "standard_name": "抽搐",
+      "standard_key": "convulsion",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "disease_腹股沟疝",
+      "standard_name": "腹股沟疝",
+      "standard_key": "",
+      "is_alias": true,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "鞘膜积液",
+      "standard_name": "鞘膜积液",
+      "standard_key": "hydrocele",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "手部疾病",
+      "standard_name": "手部疾病",
+      "standard_key": "hand",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "新生儿黄疸",
+      "standard_name": "新生儿黄疸",
+      "standard_key": "jaundice_of_the_newborn",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "早产儿",
+      "standard_name": "早产儿",
+      "standard_key": "prematureinfant",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "白内障",
+      "standard_name": "白内障",
+      "standard_key": "cataract",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "泪囊炎",
+      "standard_name": "泪囊炎",
+      "standard_key": "dacryocystitis",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "青光眼",
+      "standard_name": "青光眼",
+      "standard_key": "glaucoma",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "失明",
+      "standard_name": "失明",
+      "standard_key": "blindness",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "斜视",
+      "standard_name": "斜视",
+      "standard_key": "strabismus",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "远视",
+      "standard_name": "远视",
+      "standard_key": "hyperopia",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "听力障碍",
+      "standard_name": "听力障碍",
+      "standard_key": "hearing_impairment",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "颅脑外伤",
+      "standard_name": "颅脑外伤",
+      "standard_key": "traumatic_brain_injury",
+      "is_alias": false,
+      "rule_count": 5
+    },
+    {
+      "raw_value": "漏斗胸",
+      "standard_name": "漏斗胸",
+      "standard_key": "pectus_excavatum",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "颈椎病",
+      "standard_name": "颈椎病",
+      "standard_key": "cervical_spondylosis",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "肩周炎",
+      "standard_name": "肩周炎",
+      "standard_key": "scapulohumeral_periarthrit",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "韧带损伤",
+      "standard_name": "韧带损伤",
+      "standard_key": "ligament_injury",
+      "is_alias": false,
+      "rule_count": 6
+    },
+    {
+      "raw_value": "股骨头坏死",
+      "standard_name": "股骨头坏死",
+      "standard_key": "femoral_head_necrosis",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "软骨肉瘤",
+      "standard_name": "软骨肉瘤",
+      "standard_key": "chondrosarcoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "胆脂瘤",
+      "standard_name": "胆脂瘤",
+      "standard_key": "cholesteatoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "转移瘤",
+      "standard_name": "转移瘤",
+      "standard_key": "metastases",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "脑膜瘤",
+      "standard_name": "脑膜瘤",
+      "standard_key": "meningioma_brain",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "肉瘤",
+      "standard_name": "肉瘤",
+      "standard_key": "sarcoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "松果体瘤",
+      "standard_name": "松果体瘤",
+      "standard_key": "pinealoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "沙样瘤",
+      "standard_name": "沙样瘤",
+      "standard_key": "psammoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "髓母细胞瘤",
+      "standard_name": "髓母细胞瘤",
+      "standard_key": "medulloblastoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "室管膜瘤",
+      "standard_name": "室管膜瘤",
+      "standard_key": "ependymoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "室管膜母细胞瘤",
+      "standard_name": "室管膜母细胞瘤",
+      "standard_key": "ependymoblastoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "神经胶质瘤",
+      "standard_name": "神经胶质瘤",
+      "standard_key": "glioma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "癌",
+      "standard_name": "癌",
+      "standard_key": "carcinoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "垂体腺瘤",
+      "standard_name": "垂体腺瘤",
+      "standard_key": "pituitary_adenoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "甲状腺癌",
+      "standard_name": "甲状腺癌",
+      "standard_key": "thyroid_cancer",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "复发性黑色素瘤",
+      "standard_name": "复发性黑色素瘤",
+      "standard_key": "recurrent_melanoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "卡波西肉瘤",
+      "standard_name": "卡波西肉瘤",
+      "standard_key": "kaposis_sarcoma",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "蓝痣",
+      "standard_name": "蓝痣",
+      "standard_key": "blue_naevus",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "痣",
+      "standard_name": "痣",
+      "standard_key": "naevus",
+      "is_alias": false,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "脂肪瘤",
+      "standard_name": "脂肪瘤",
+      "standard_key": "lipoma",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "disease_除甲癌外的恶性肿瘤",
+      "standard_name": "除甲癌外的恶性肿瘤",
+      "standard_key": "",
+      "is_alias": true,
+      "rule_count": 3
+    },
+    {
+      "raw_value": "饮酒",
+      "standard_name": "饮酒",
+      "standard_key": "alcohol_consumption",
+      "is_alias": false,
+      "rule_count": 1
+    },
+    {
+      "raw_value": "吸烟",
+      "standard_name": "吸烟",
+      "standard_key": "smoking",
+      "is_alias": false,
+      "rule_count": 2
+    },
+    {
+      "raw_value": "慢性胃炎",
+      "standard_name": "慢性胃炎",
+      "standard_key": "chronic_gastritis",
+      "is_alias": false,
+      "rule_count": 1
+    }
+  ],
+  "top30_diseases": [
+    "{'rank': 1, 'disease_or_indicator': '高血压', 'standard_key': 'hypertension', 'rule_count': 6, 'products': {'健康险': 2, '重疾险': 2, '寿险': 1, '意外险': 1}, 'raw_condition_values': ['高血压'], 'rule_ids': ['RULE-001', 'RULE-002', 'RULE-013', 'RULE-014', 'RULE-680', 'RULE-681'], 'excel_rows': [3, 4, 15, 16, 682, 683], 'rules': [{'rule_id': 'RULE-001', 'excel_row': 3, 'name': '高血压1级除外承保规则', 'product': '健康险', 'conclusion': '除外责任', 'priority': 10}, {'rule_id': 'RULE-002', 'excel_row': 4, 'name': '高血压2级及以上拒保规则', 'product': '健康险', 'conclusion': '加费承保', 'priority': 5}, {'rule_id': 'RULE-013', 'excel_row': 15, 'name': '重疾险高血压1级加费规则', 'product': '重疾险', 'conclusion': '加费承保', 'priority': 10}, {'rule_id': 'RULE-014', 'excel_row': 16, 'name': '重疾险高血压2级及以上拒保规则', 'product': '重疾险', 'conclusion': '加费承保', 'priority': 5}, {'rule_id': 'RULE-680', 'excel_row': 682, 'name': '高血压核保规则', 'product': '寿险', 'conclusion': '加费承保', 'priority': 2}, {'rule_id': 'RULE-681', 'excel_row': 683, 'name': '高血压核保规则', 'product': '意外险', 'conclusion': '加费承保', 'priority': 2}]}",
+    "{'rank': 2, 'disease_or_indicator': '甲状腺结节', 'standard_key': 'thyroid_nodule', 'rule_count': 6, 'products': {'健康险': 3, '重疾险': 2, '寿险': 1}, 'raw_condition_values': ['甲状腺结节'], 'rule_ids': ['RULE-003', 'RULE-004', 'RULE-015', 'RULE-283', 'RULE-284', 'RULE-285'], 'excel_rows': [5, 6, 17, 285, 286, 287], 'rules': [{'rule_id': 'RULE-003', 'excel_row': 5, 'name': '甲状腺结节TI-RADS3级除外规则', 'product': '健康险', 'conclusion': '除外责任', 'priority': 15}, {'rule_id': 'RULE-004', 'excel_row': 6, 'name': '甲状腺结节TI-RADS4级及以上拒保规则', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-015', 'excel_row': 17, 'name': '重疾险甲状腺结节除外规则', 'product': '重疾险', 'conclusion': '除外责任', 'priority': 12}, {'rule_id': 'RULE-283', 'excel_row': 285, 'name': '甲状腺结节-thyroid nodule-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-284', 'excel_row': 286, 'name': '甲状腺结节-thyroid nodule-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-285', 'excel_row': 287, 'name': '甲状腺结节-thyroid nodule-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 3, 'disease_or_indicator': '支气管炎', 'standard_key': 'bronchitis', 'rule_count': 6, 'products': {'寿险': 2, '重疾险': 2, '健康险': 2}, 'raw_condition_values': ['支气管炎'], 'rule_ids': ['RULE-045', 'RULE-046', 'RULE-047', 'RULE-065', 'RULE-066', 'RULE-067'], 'excel_rows': [47, 48, 49, 67, 68, 69], 'rules': [{'rule_id': 'RULE-045', 'excel_row': 47, 'name': '支气管炎-Bronchitis-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-046', 'excel_row': 48, 'name': '支气管炎-Bronchitis-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-047', 'excel_row': 49, 'name': '支气管炎-Bronchitis-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-065', 'excel_row': 67, 'name': '慢性支气管炎chronic bronchitis-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-066', 'excel_row': 68, 'name': '慢性支气管炎chronic bronchitis-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-067', 'excel_row': 69, 'name': '慢性支气管炎chronic bronchitis-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}",
+    "{'rank': 4, 'disease_or_indicator': '酒精性脂肪肝', 'standard_key': 'alcoholic_fatty_liver', 'rule_count': 6, 'products': {'寿险': 2, '重疾险': 2, '健康险': 2}, 'raw_condition_values': ['酒精性脂肪肝'], 'rule_ids': ['RULE-106', 'RULE-107', 'RULE-108', 'RULE-109', 'RULE-110', 'RULE-111'], 'excel_rows': [108, 109, 110, 111, 112, 113], 'rules': [{'rule_id': 'RULE-106', 'excel_row': 108, 'name': '酒精肝-alcoholic fatty liver-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-107', 'excel_row': 109, 'name': '酒精肝-alcoholic fatty liver-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-108', 'excel_row': 110, 'name': '酒精肝-alcoholic fatty liver-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-109', 'excel_row': 111, 'name': '酒精性脂肪肝-alcoholic fatty liver-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-110', 'excel_row': 112, 'name': '酒精性脂肪肝-alcoholic fatty liver-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-111', 'excel_row': 113, 'name': '酒精性脂肪肝-alcoholic fatty liver-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}",
+    "{'rank': 5, 'disease_or_indicator': '胆道闭锁', 'standard_key': 'biliary_atresia', 'rule_count': 6, 'products': {'寿险': 2, '重疾险': 2, '健康险': 2}, 'raw_condition_values': ['胆道闭锁'], 'rule_ids': ['RULE-132', 'RULE-133', 'RULE-134', 'RULE-135', 'RULE-136', 'RULE-137'], 'excel_rows': [134, 135, 136, 137, 138, 139], 'rules': [{'rule_id': 'RULE-132', 'excel_row': 134, 'name': '胆道闭锁-Biliary atresia-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-133', 'excel_row': 135, 'name': '胆道闭锁-Biliary atresia-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-134', 'excel_row': 136, 'name': '胆道闭锁-Biliary atresia-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-135', 'excel_row': 137, 'name': '胆道发育不全-Biliary atresia-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-136', 'excel_row': 138, 'name': '胆道发育不全-Biliary atresia-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-137', 'excel_row': 139, 'name': '胆道发育不全-Biliary atresia-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}",
+    "{'rank': 6, 'disease_or_indicator': '老年性痴呆', 'standard_key': 'senile_dementia', 'rule_count': 6, 'products': {'寿险': 2, '重疾险': 2, '健康险': 2}, 'raw_condition_values': ['老年性痴呆'], 'rule_ids': ['RULE-439', 'RULE-440', 'RULE-441', 'RULE-442', 'RULE-443', 'RULE-444'], 'excel_rows': [441, 442, 443, 444, 445, 446], 'rules': [{'rule_id': 'RULE-439', 'excel_row': 441, 'name': '老年痴呆-Senile dementia-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-440', 'excel_row': 442, 'name': '老年痴呆-Senile dementia-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-441', 'excel_row': 443, 'name': '老年痴呆-Senile dementia-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-442', 'excel_row': 444, 'name': '阿尔茨海默病-Senile dementia-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-443', 'excel_row': 445, 'name': '阿尔茨海默病-Senile dementia-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-444', 'excel_row': 446, 'name': '阿尔茨海默病-Senile dementia-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}",
+    "{'rank': 7, 'disease_or_indicator': '早产儿', 'standard_key': 'prematureinfant', 'rule_count': 6, 'products': {'寿险': 2, '重疾险': 2, '健康险': 2}, 'raw_condition_values': ['早产儿'], 'rule_ids': ['RULE-574', 'RULE-575', 'RULE-576', 'RULE-577', 'RULE-578', 'RULE-579'], 'excel_rows': [576, 577, 578, 579, 580, 581], 'rules': [{'rule_id': 'RULE-574', 'excel_row': 576, 'name': '早产儿-prematureinfant-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-575', 'excel_row': 577, 'name': '早产儿-prematureinfant-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-576', 'excel_row': 578, 'name': '早产儿-prematureinfant-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-577', 'excel_row': 579, 'name': '低出生体重儿-prematureinfant-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-578', 'excel_row': 580, 'name': '低出生体重儿-prematureinfant-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-579', 'excel_row': 581, 'name': '低出生体重儿-prematureinfant-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 8, 'disease_or_indicator': '韧带损伤', 'standard_key': 'ligament_injury', 'rule_count': 6, 'products': {'寿险': 2, '重疾险': 2, '健康险': 2}, 'raw_condition_values': ['韧带损伤'], 'rule_ids': ['RULE-610', 'RULE-611', 'RULE-612', 'RULE-613', 'RULE-614', 'RULE-615'], 'excel_rows': [612, 613, 614, 615, 616, 617], 'rules': [{'rule_id': 'RULE-610', 'excel_row': 612, 'name': '肌腱损伤-Ligament injury-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-611', 'excel_row': 613, 'name': '肌腱损伤-Ligament injury-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-612', 'excel_row': 614, 'name': '肌腱损伤-Ligament injury-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-613', 'excel_row': 615, 'name': '韧带损伤-Ligament injury-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-614', 'excel_row': 616, 'name': '韧带损伤-Ligament injury-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-615', 'excel_row': 617, 'name': '韧带损伤-Ligament injury-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 9, 'disease_or_indicator': '乙肝', 'standard_key': 'hepatitis_b', 'rule_count': 5, 'products': {'健康险': 2, '重疾险': 2, '寿险': 1}, 'raw_condition_values': ['乙型病毒性肝炎', '乙肝'], 'rule_ids': ['RULE-011', 'RULE-019', 'RULE-166', 'RULE-167', 'RULE-168'], 'excel_rows': [13, 21, 168, 169, 170], 'rules': [{'rule_id': 'RULE-011', 'excel_row': 13, 'name': '乙肝小三阳加费承保规则', 'product': '健康险', 'conclusion': '加费承保', 'priority': 28}, {'rule_id': 'RULE-019', 'excel_row': 21, 'name': '重疾险乙肝大三阳拒保规则', 'product': '重疾险', 'conclusion': '拒保', 'priority': 6}, {'rule_id': 'RULE-166', 'excel_row': 168, 'name': '乙肝-viral hepatitis type B-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-167', 'excel_row': 169, 'name': '乙肝-viral hepatitis type B-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-168', 'excel_row': 170, 'name': '乙肝-viral hepatitis type B-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 10, 'disease_or_indicator': '颅脑外伤', 'standard_key': 'traumatic_brain_injury', 'rule_count': 5, 'products': {'重疾险': 2, '健康险': 2, '寿险': 1}, 'raw_condition_values': ['颅脑外伤'], 'rule_ids': ['RULE-597', 'RULE-598', 'RULE-599', 'RULE-600', 'RULE-601'], 'excel_rows': [599, 600, 601, 602, 603], 'rules': [{'rule_id': 'RULE-597', 'excel_row': 599, 'name': '创伤性脑损伤-Traumatic Brain Injury -重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-598', 'excel_row': 600, 'name': '创伤性脑损伤-Traumatic Brain Injury -医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-599', 'excel_row': 601, 'name': '外伤性硬膜外血肿-Traumatic Brain Injur-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-600', 'excel_row': 602, 'name': '外伤性硬膜外血肿-Traumatic Brain Injur-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-601', 'excel_row': 603, 'name': '外伤性硬膜外血肿-Traumatic Brain Injur-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 11, 'disease_or_indicator': '静脉曲张', 'standard_key': 'varices', 'rule_count': 4, 'products': {'寿险': 1, '重疾险': 1, '健康险': 2}, 'raw_condition_values': ['静脉曲张'], 'rule_ids': ['RULE-077', 'RULE-078', 'RULE-079', 'RULE-254'], 'excel_rows': [79, 80, 81, 256], 'rules': [{'rule_id': 'RULE-077', 'excel_row': 79, 'name': '食道静脉曲张-Varices - Oesophagus-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-078', 'excel_row': 80, 'name': '食道静脉曲张-Varices - Oesophagus-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-079', 'excel_row': 81, 'name': '食道静脉曲张-Varices - Oesophagus-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-254', 'excel_row': 256, 'name': '腿部曲张静脉-Varicose Veins - Legs-医疗', 'product': '健康险', 'conclusion': '除外责任', 'priority': 15}]}",
+    "{'rank': 12, 'disease_or_indicator': '糖尿病', 'standard_key': 'diabetes_mellitus', 'rule_count': 3, 'products': {'健康险': 2, '重疾险': 1}, 'raw_condition_values': ['糖尿病'], 'rule_ids': ['RULE-005', 'RULE-006', 'RULE-016'], 'excel_rows': [7, 8, 18], 'rules': [{'rule_id': 'RULE-005', 'excel_row': 7, 'name': '糖尿病轻度加费承保规则', 'product': '健康险', 'conclusion': '加费承保', 'priority': 20}, {'rule_id': 'RULE-006', 'excel_row': 8, 'name': '糖尿病重度拒保规则', 'product': '健康险', 'conclusion': '拒保', 'priority': 8}, {'rule_id': 'RULE-016', 'excel_row': 18, 'name': '重疾险糖尿病拒保规则', 'product': '重疾险', 'conclusion': '拒保', 'priority': 8}]}",
+    "{'rank': 13, 'disease_or_indicator': 'BMI偏高/肥胖', 'standard_key': 'bmi_elevated', 'rule_count': 3, 'products': {'健康险': 2, '重疾险': 1}, 'raw_condition_values': [], 'rule_ids': ['RULE-007', 'RULE-008', 'RULE-017'], 'excel_rows': [9, 10, 19], 'rules': [{'rule_id': 'RULE-007', 'excel_row': 9, 'name': 'BMI偏高加费承保规则', 'product': '健康险', 'conclusion': '加费承保', 'priority': 10}, {'rule_id': 'RULE-008', 'excel_row': 10, 'name': 'BMI过高拒保规则', 'product': '健康险', 'conclusion': '拒保', 'priority': 10}, {'rule_id': 'RULE-017', 'excel_row': 19, 'name': '重疾险BMI过高拒保规则', 'product': '重疾险', 'conclusion': '拒保', 'priority': 10}]}",
+    "{'rank': 14, 'disease_or_indicator': '慢性阻塞性肺疾病', 'standard_key': 'chronic_obstructive_pu', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['慢性阻塞性肺疾病'], 'rule_ids': ['RULE-033', 'RULE-034', 'RULE-035'], 'excel_rows': [35, 36, 37], 'rules': [{'rule_id': 'RULE-033', 'excel_row': 35, 'name': '慢性阻塞性肺病-Chronic Obstructive Pu-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-034', 'excel_row': 36, 'name': '慢性阻塞性肺病-Chronic Obstructive Pu-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-035', 'excel_row': 37, 'name': '慢性阻塞性肺病-Chronic Obstructive Pu-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 15, 'disease_or_indicator': '气胸', 'standard_key': 'pneumothorax', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['气胸'], 'rule_ids': ['RULE-036', 'RULE-037', 'RULE-038'], 'excel_rows': [38, 39, 40], 'rules': [{'rule_id': 'RULE-036', 'excel_row': 38, 'name': '气胸-Pneumothorax-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-037', 'excel_row': 39, 'name': '气胸-Pneumothorax-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-038', 'excel_row': 40, 'name': '气胸-Pneumothorax-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 16, 'disease_or_indicator': '睡眠呼吸暂停', 'standard_key': 'sleep_apnoea', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['睡眠呼吸暂停'], 'rule_ids': ['RULE-039', 'RULE-040', 'RULE-041'], 'excel_rows': [41, 42, 43], 'rules': [{'rule_id': 'RULE-039', 'excel_row': 41, 'name': '睡眠呼吸暂停-Sleep Apnoea-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-040', 'excel_row': 42, 'name': '睡眠呼吸暂停-Sleep Apnoea-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-041', 'excel_row': 43, 'name': '睡眠呼吸暂停-Sleep Apnoea-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 17, 'disease_or_indicator': '肺炎', 'standard_key': 'pneumonia', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['肺炎'], 'rule_ids': ['RULE-042', 'RULE-043', 'RULE-044'], 'excel_rows': [44, 45, 46], 'rules': [{'rule_id': 'RULE-042', 'excel_row': 44, 'name': '肺炎-Pneumonia-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-043', 'excel_row': 45, 'name': '肺炎-Pneumonia-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-044', 'excel_row': 46, 'name': '肺炎-Pneumonia-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 18, 'disease_or_indicator': '结节', 'standard_key': 'nodules', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['结节'], 'rule_ids': ['RULE-048', 'RULE-049', 'RULE-050'], 'excel_rows': [50, 51, 52], 'rules': [{'rule_id': 'RULE-048', 'excel_row': 50, 'name': '肺结节-Nodules - Lung-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-049', 'excel_row': 51, 'name': '肺结节-Nodules - Lung-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-050', 'excel_row': 52, 'name': '肺结节-Nodules - Lung-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 19, 'disease_or_indicator': '肺纤维化', 'standard_key': 'pulmonary_fibrosis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['肺纤维化'], 'rule_ids': ['RULE-051', 'RULE-052', 'RULE-053'], 'excel_rows': [53, 54, 55], 'rules': [{'rule_id': 'RULE-051', 'excel_row': 53, 'name': '肺纤维化 -Pulmonary Fibrosis-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-052', 'excel_row': 54, 'name': '肺纤维化 -Pulmonary Fibrosis-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-053', 'excel_row': 55, 'name': '肺纤维化 -Pulmonary Fibrosis-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}",
+    "{'rank': 20, 'disease_or_indicator': '咯血', 'standard_key': 'haemoptysis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['咯血'], 'rule_ids': ['RULE-054', 'RULE-055', 'RULE-056'], 'excel_rows': [56, 57, 58], 'rules': [{'rule_id': 'RULE-054', 'excel_row': 56, 'name': '咯血-Haemoptysis-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-055', 'excel_row': 57, 'name': '咯血-Haemoptysis-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-056', 'excel_row': 58, 'name': '咯血-Haemoptysis-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 21, 'disease_or_indicator': '胸腔积液', 'standard_key': 'pleural_effusion', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['胸腔积液'], 'rule_ids': ['RULE-057', 'RULE-058', 'RULE-059'], 'excel_rows': [59, 60, 61], 'rules': [{'rule_id': 'RULE-057', 'excel_row': 59, 'name': '胸腔积液-Pleural effusion-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-058', 'excel_row': 60, 'name': '胸腔积液-Pleural effusion-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-059', 'excel_row': 61, 'name': '胸腔积液-Pleural effusion-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 22, 'disease_or_indicator': 'Barrett食管', 'standard_key': 'barretts_syn', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['Barrett食管'], 'rule_ids': ['RULE-068', 'RULE-069', 'RULE-070'], 'excel_rows': [70, 71, 72], 'rules': [{'rule_id': 'RULE-068', 'excel_row': 70, 'name': '巴雷特氏综合症/巴瑞特氏食道症 -Barrett’s Syn-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-069', 'excel_row': 71, 'name': '巴雷特氏综合症/巴瑞特氏食道症 -Barrett’s Syn-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-070', 'excel_row': 72, 'name': '巴雷特氏综合症/巴瑞特氏食道症 -Barrett’s Syn-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}",
+    "{'rank': 23, 'disease_or_indicator': '闭锁', 'standard_key': 'atresia', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['闭锁'], 'rule_ids': ['RULE-071', 'RULE-072', 'RULE-073'], 'excel_rows': [73, 74, 75], 'rules': [{'rule_id': 'RULE-071', 'excel_row': 73, 'name': '食道闭锁 -Atresia - Oesophagus-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-072', 'excel_row': 74, 'name': '食道闭锁 -Atresia - Oesophagus-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-073', 'excel_row': 75, 'name': '食道闭锁 -Atresia - Oesophagus-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 24, 'disease_or_indicator': '腮腺炎', 'standard_key': 'parotitis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['腮腺炎'], 'rule_ids': ['RULE-074', 'RULE-075', 'RULE-076'], 'excel_rows': [76, 77, 78], 'rules': [{'rule_id': 'RULE-074', 'excel_row': 76, 'name': '腮腺炎-Parotitis-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-075', 'excel_row': 77, 'name': '腮腺炎-Parotitis-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-076', 'excel_row': 78, 'name': '腮腺炎-Parotitis-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 25, 'disease_or_indicator': '萎缩性胃炎', 'standard_key': 'atrophic_gastritis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['萎缩性胃炎'], 'rule_ids': ['RULE-082', 'RULE-083', 'RULE-084'], 'excel_rows': [84, 85, 86], 'rules': [{'rule_id': 'RULE-082', 'excel_row': 84, 'name': '萎缩性胃炎-atrophic gastritis-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-083', 'excel_row': 85, 'name': '萎缩性胃炎-atrophic gastritis-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 25}, {'rule_id': 'RULE-084', 'excel_row': 86, 'name': '萎缩性胃炎-atrophic gastritis-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 25}]}",
+    "{'rank': 26, 'disease_or_indicator': '急性胃炎', 'standard_key': 'acute_gastritis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['急性胃炎'], 'rule_ids': ['RULE-086', 'RULE-087', 'RULE-088'], 'excel_rows': [88, 89, 90], 'rules': [{'rule_id': 'RULE-086', 'excel_row': 88, 'name': '急性胃炎-Acute gastritis-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-087', 'excel_row': 89, 'name': '急性胃炎-Acute gastritis-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-088', 'excel_row': 90, 'name': '急性胃炎-Acute gastritis-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 27, 'disease_or_indicator': '溃疡性结肠炎', 'standard_key': 'ulcerative_colitis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['溃疡性结肠炎'], 'rule_ids': ['RULE-089', 'RULE-090', 'RULE-091'], 'excel_rows': [91, 92, 93], 'rules': [{'rule_id': 'RULE-089', 'excel_row': 91, 'name': '溃疡性结肠炎-Ulcerative colitis-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-090', 'excel_row': 92, 'name': '溃疡性结肠炎-Ulcerative colitis-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-091', 'excel_row': 93, 'name': '溃疡性结肠炎-Ulcerative colitis-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 28, 'disease_or_indicator': '消化道出血', 'standard_key': 'gastrointestinal_bleedin', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['消化道出血'], 'rule_ids': ['RULE-093', 'RULE-094', 'RULE-095'], 'excel_rows': [95, 96, 97], 'rules': [{'rule_id': 'RULE-093', 'excel_row': 95, 'name': '消化道出血-Gastrointestinal Bleedin-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-094', 'excel_row': 96, 'name': '消化道出血-Gastrointestinal Bleedin-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-095', 'excel_row': 97, 'name': '消化道出血-Gastrointestinal Bleedin-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 29, 'disease_or_indicator': '直肠炎', 'standard_key': 'proctitis', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['直肠炎'], 'rule_ids': ['RULE-096', 'RULE-097', 'RULE-098'], 'excel_rows': [98, 99, 100], 'rules': [{'rule_id': 'RULE-096', 'excel_row': 98, 'name': '直肠炎 -Proctitis-寿险', 'product': '寿险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-097', 'excel_row': 99, 'name': '直肠炎 -Proctitis-重疾', 'product': '重疾险', 'conclusion': '延期承保', 'priority': 8}, {'rule_id': 'RULE-098', 'excel_row': 100, 'name': '直肠炎 -Proctitis-医疗', 'product': '健康险', 'conclusion': '延期承保', 'priority': 8}]}",
+    "{'rank': 30, 'disease_or_indicator': '多囊肝', 'standard_key': 'polycystic_liver', 'rule_count': 3, 'products': {'寿险': 1, '重疾险': 1, '健康险': 1}, 'raw_condition_values': ['多囊肝'], 'rule_ids': ['RULE-101', 'RULE-102', 'RULE-103'], 'excel_rows': [103, 104, 105], 'rules': [{'rule_id': 'RULE-101', 'excel_row': 103, 'name': '多囊肝-Polycystic liver-寿险', 'product': '寿险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-102', 'excel_row': 104, 'name': '多囊肝-Polycystic liver-重疾', 'product': '重疾险', 'conclusion': '拒保', 'priority': 5}, {'rule_id': 'RULE-103', 'excel_row': 105, 'name': '多囊肝-Polycystic liver-医疗', 'product': '健康险', 'conclusion': '拒保', 'priority': 5}]}"
+  ]
+}

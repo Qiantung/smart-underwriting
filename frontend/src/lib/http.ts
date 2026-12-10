@@ -7,6 +7,11 @@
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 export const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK === "true";
 
+export function getUploadedFilePreviewUrl(fileId: number, download = false): string {
+  const qs = download ? "?download=true" : "";
+  return `${API_BASE_URL}/api/v1/files/${fileId}${qs}`;
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {}

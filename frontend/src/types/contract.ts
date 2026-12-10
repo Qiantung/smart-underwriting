@@ -156,13 +156,21 @@ export interface RuleUpsertRequest {
   change_reason?: string;
 }
 
+export interface RuleFieldEnumOption {
+  label: string;
+  value: string | boolean | number;
+}
+
 export interface RuleFieldMetaItem {
   field_key: string;
   field_cn: string;
   value_type: "int" | "float" | "bool" | "enum" | "disease_list";
   unit?: string;
+  toubao_element_no?: number | null;
+  note?: string;
   allowed_ops: ConditionOperator[];
-  enum_values?: string[];
+  enum_values?: Array<string | boolean | number>;
+  enum_options?: RuleFieldEnumOption[];
 }
 
 export interface RuleFieldDictionaryResponse {

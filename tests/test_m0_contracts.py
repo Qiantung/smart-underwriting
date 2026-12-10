@@ -63,6 +63,7 @@ def test_openapi_yaml_and_samples_match_pydantic_models() -> None:
         "/api/v1/underwriting/evaluate",
         "/api/v1/underwriting/evaluate-matrix",
         "/api/v1/cases",
+        "/api/v1/files/{file_id}",
         "/api/v1/audit/pending-cases",
         "/api/v1/stats/dashboard",
         "/api/v1/agent-cards/{card_key}",
