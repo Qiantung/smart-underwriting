@@ -1,0 +1,1533 @@
+openapi: 3.1.0
+info:
+  title: 瑞泰人寿·智能对话预核保系统 OpenAPI 接口契约 (M0 冻结版)
+  version: 1.0.0
+  description: |
+    前后端并行开发唯一接口契约。
+    - 成员 A 负责路由组: `System`, `Products`, `Rules`, `Underwriting`, `Cases`, `Audit`, `Stats`, `AgentCards`
+    - 成员 B 负责路由组: `AIChat`, `OCR`, `Knowledge`, `Reports`
+    - 成员 C 对接 C 端移动端接口；成员 D 对接 B 端核保师 PC 管理后台接口。
+servers:
+  - url: http://localhost:8000
+    description: 本地 FastAPI 开发服务器
+  - url: https://api-smart-uw.example.com
+    description: 公网部署 / Cloudflare Tunnel 穿透 HTTPS 地址
+
+tags:
+  - name: System
+    description: "[成员A] 健康检查与无代码编辑器元数据字典"
+  - name: Products
+    description: "[成员A] 保险产品管理与单产品规则覆盖绑定"
+  - name: Rules
+    description: "[成员A] 683条规则管理、递归AST编辑、Excel导入导出、条件自测与What-If影响面回测"
+  - name: Underwriting
+    description: "[成员A] 两段式无冲突核保裁决引擎与同病多险种批量对比"
+  - name: Cases
+    description: "[成员A] 核保案件快照检索、C端历史咨询记录与详情查询"
+  - name: Audit
+    description: "[成员A] 待人工复核工作台、人工改判与监管合规审计时间轴"
+  - name: Stats
+    description: "[成员A] 经营驾驶舱 ECharts 聚合统计"
+  - name: AgentCards
+    description: "[成员A] 销售代理人电子名片存取"
+  - name: AIChat
+    description: "[成员B] 多轮对话采集状态机（9项投保要素 + 13种疾病树状追问）"
+  - name: OCR
+    description: "[成员B] 体检报告 PDF/图片多模态视觉解析"
+  - name: Knowledge
+    description: "[成员B] 权威医学科普、五分类补充资料清单、核保术语人话翻译与改善建议"
+  - name: Reports
+    description: "[成员B] 标准 PDF 核保报告与代理人整合咨询文档/高清长图导出"
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [System]
+      summary: 服务健康检查与规则库状态探测
+      operationId: getHealth
+      responses:
+        "200":
+          description: 服务运行正常
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, rules_count, products_count, timestamp]
+                properties:
+                  status: { type: string, example: "ok" }
+                  version: { type: string, example: "1.0.0-m0" }
+                  rules_count: { type: integer, example: 683 }
+                  products_count: { type: integer, example: 5 }
+                  timestamp: { type: string, example: "2026-12-10 12:00:00" }
+
+  /api/v1/meta/fields:
+    get:
+      tags: [System]
+      summary: 获取无代码规则编辑器字段字典、运算符与标准疾病候选表
+      operationId: getRuleFieldDictionary
+      responses:
+        "200":
+          description: 标准字段与算子字典
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuleFieldDictionaryResponse"
+
+  /api/v1/products:
+    get:
+      tags: [Products]
+      summary: 获取保险产品列表（C端首页产品卡与B端产品管理共用）
+      operationId: listProducts
+      parameters:
+        - name: category
+          in: query
+          schema: { $ref: "#/components/schemas/ProductCategory" }
+        - name: active_only
+          in: query
+          schema: { type: boolean, default: false }
+        - name: keyword
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: 产品列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Product" }
+                  total: { type: integer }
+    post:
+      tags: [Products]
+      summary: 新建保险产品
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductUpsertRequest" }
+      responses:
+        "201":
+          description: 创建成功
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+
+  /api/v1/products/{product_code}:
+    get:
+      tags: [Products]
+      summary: 获取单个保险产品详情
+      operationId: getProduct
+      parameters:
+        - name: product_code
+          in: path
+          required: true
+          schema: { type: string, example: "HEALTH-001" }
+      responses:
+        "200":
+          description: 产品详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+    put:
+      tags: [Products]
+      summary: 更新保险产品信息或上下架状态
+      operationId: updateProduct
+      parameters:
+        - name: product_code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductUpsertRequest" }
+      responses:
+        "200":
+          description: 更新成功
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+
+  /api/v1/products/{product_code}/rules:
+    get:
+      tags: [Products]
+      summary: 查询指定产品生效及关联的规则清单（含险种默认继承 + 单产品覆盖状态）
+      operationId: listProductBoundRules
+      parameters:
+        - name: product_code
+          in: path
+          required: true
+          schema: { type: string, example: "HEALTH-001" }
+        - name: keyword
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: 产品关联规则列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [product_code, default_category, items, active_count]
+                properties:
+                  product_code: { type: string }
+                  default_category: { $ref: "#/components/schemas/ProductCategory" }
+                  active_count: { type: integer }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ProductRuleBindingItem" }
+
+  /api/v1/products/{product_code}/rule-overrides:
+    put:
+      tags: [Products]
+      summary: 更新单产品规则增绑(INCLUDE)或解绑(EXCLUDE)覆盖配置
+      operationId: upsertProductRuleOverrides
+      parameters:
+        - name: product_code
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [overrides]
+              properties:
+                operator_name: { type: string, default: "张规则设置员" }
+                overrides:
+                  type: array
+                  items:
+                    type: object
+                    required: [rule_code, action]
+                    properties:
+                      rule_code: { type: string, example: "UW-CC-010" }
+                      action:
+                        type: string
+                        enum: [INCLUDE, EXCLUDE, DEFAULT]
+                        description: DEFAULT 表示移除单产品覆盖、恢复险种默认继承
+                      reason: { type: string }
+      responses:
+        "200":
+          description: 覆盖配置已更新
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated_count: { type: integer }
+
+  /api/v1/rules:
+    get:
+      tags: [Rules]
+      summary: 分页检索规则库（支持683条规则多维过滤）
+      operationId: listRules
+      parameters:
+        - name: keyword
+          in: query
+          description: 搜索规则编号(UW-CC-xxx)、名称、条件文本或核保描述
+          schema: { type: string }
+        - name: product_category
+          in: query
+          schema: { $ref: "#/components/schemas/ProductCategory" }
+        - name: rule_type
+          in: query
+          schema: { $ref: "#/components/schemas/RuleType" }
+        - name: conclusion
+          in: query
+          schema: { $ref: "#/components/schemas/RuleBaseConclusion" }
+        - name: is_published
+          in: query
+          schema: { type: boolean }
+        - name: has_param_warning
+          in: query
+          schema: { type: boolean }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 10, minimum: 1, maximum: 200 }
+      responses:
+        "200":
+          description: 分页规则列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, page_size]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/RuleItem" }
+                  total: { type: integer, example: 683 }
+                  page: { type: integer }
+                  page_size: { type: integer }
+    post:
+      tags: [Rules]
+      summary: 新建规则（自动生成下一个 UW-CC-xxx 编号并记录审计日志）
+      operationId: createRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuleUpsertRequest" }
+      responses:
+        "201":
+          description: 新建成功
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleItem" }
+
+  /api/v1/rules/export:
+    get:
+      tags: [Rules]
+      summary: 导出规则库为兼容 rule_template_规则模版.xlsx 的 Excel 文件
+      operationId: exportRulesExcel
+      parameters:
+        - name: product_category
+          in: query
+          schema: { $ref: "#/components/schemas/ProductCategory" }
+      responses:
+        "200":
+          description: Excel 二进制流
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+
+  /api/v1/rules/import:
+    post:
+      tags: [Rules]
+      summary: 批量导入符合 rule_template_规则模版.xlsx 10列规范的 Excel 规则文件
+      operationId: importRulesExcel
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                mode:
+                  type: string
+                  enum: [append, replace_all]
+                  default: append
+                operator_name: { type: string, default: "张规则设置员" }
+      responses:
+        "200":
+          description: 导入统计结果
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [imported_count, warning_count, rule_codes]
+                properties:
+                  imported_count: { type: integer }
+                  warning_count: { type: integer }
+                  rule_codes:
+                    type: array
+                    items: { type: string }
+
+  /api/v1/rules/self-test:
+    post:
+      tags: [Rules]
+      summary: 单条规则“条件自测”沙箱（支持已保存规则或正在编辑的递归AST草稿）
+      operationId: selfTestRuleCondition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [condition_ast, test_profile]
+              properties:
+                rule_code: { type: string, example: "UW-CC-023" }
+                condition_ast: { $ref: "#/components/schemas/ConditionNode" }
+                test_profile: { $ref: "#/components/schemas/CustomerProfile" }
+      responses:
+        "200":
+          description: 单条规则求值详情
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matched, hit_elements_text, hit_evidences, referenced_fields]
+                properties:
+                  matched: { type: boolean }
+                  hit_elements_text: { type: string, example: "收缩压=165" }
+                  hit_evidences:
+                    type: array
+                    items: { $ref: "#/components/schemas/AtomHitEvidence" }
+                  referenced_fields:
+                    type: array
+                    items: { type: string }
+
+  /api/v1/rules/{rule_code}:
+    get:
+      tags: [Rules]
+      summary: 获取单条规则详情（含完整递归 AST 条件树）
+      operationId: getRule
+      parameters:
+        - name: rule_code
+          in: path
+          required: true
+          schema: { type: string, example: "UW-CC-023" }
+      responses:
+        "200":
+          description: 规则详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleItem" }
+    put:
+      tags: [Rules]
+      summary: 无代码更新单条规则（实时生效并写入审计日志）
+      operationId: updateRule
+      parameters:
+        - name: rule_code
+          in: path
+          required: true
+          schema: { type: string, example: "UW-CC-023" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuleUpsertRequest" }
+      responses:
+        "200":
+          description: 更新后的规则详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RuleItem" }
+    delete:
+      tags: [Rules]
+      summary: 删除单条规则
+      operationId: deleteRule
+      parameters:
+        - name: rule_code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: boolean }
+                  rule_code: { type: string }
+
+  /api/v1/rules/{rule_code}/what-if:
+    post:
+      tags: [Rules]
+      summary: "[创新③] 规则变更“影响面回测沙箱（What-If）”（保存前重跑全部历史案件对比结论变化）"
+      operationId: simulateRuleWhatIf
+      parameters:
+        - name: rule_code
+          in: path
+          required: true
+          schema: { type: string, example: "UW-CC-023" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RuleUpsertRequest" }
+      responses:
+        "200":
+          description: 历史案件影响面评估报告
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WhatIfSimulationResponse" }
+
+  /api/v1/underwriting/evaluate:
+    post:
+      tags: [Underwriting]
+      summary: 执行两段式确定性预核保裁决（可选持久化案件快照并同步生成同病多险种矩阵）
+      operationId: evaluateUnderwriting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UnderwritingEvaluateRequest" }
+      responses:
+        "200":
+          description: 完整预核保裁决结果与案件快照
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseSnapshot" }
+
+  /api/v1/underwriting/evaluate-matrix:
+    post:
+      tags: [Underwriting]
+      summary: "[创新①] “同病多险种”批量横向评估（一次跑完寿险/健康险/重疾险/意外险代表产品）"
+      operationId: evaluateMultiProductMatrix
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_profile]
+              properties:
+                customer_profile: { $ref: "#/components/schemas/CustomerProfile" }
+                product_codes:
+                  type: array
+                  description: 不传则默认取四大险种首款代表产品 [LIFE-004, HEALTH-001, CI-001, ACC-001]
+                  items: { type: string }
+      responses:
+        "200":
+          description: 四大险种红黄绿横向对比矩阵
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [normalized_profile, matrix]
+                properties:
+                  normalized_profile: { $ref: "#/components/schemas/CustomerProfile" }
+                  matrix:
+                    type: array
+                    items: { $ref: "#/components/schemas/MultiProductMatrixItem" }
+
+  /api/v1/cases:
+    get:
+      tags: [Cases]
+      summary: 分页检索核保结论记录（B端核保结论管理与C端我的咨询记录共用）
+      operationId: listCases
+      parameters:
+        - name: keyword
+          in: query
+          description: 搜索结论编号、会话ID、产品名称、脱敏姓名或手机号
+          schema: { type: string }
+        - name: conclusion
+          in: query
+          description: 按结论过滤（传“加费承保”或“除外责任”时自动兼容匹配“加费承保+除外责任”）
+          schema: { $ref: "#/components/schemas/CaseFinalConclusion" }
+        - name: product_code
+          in: query
+          schema: { type: string }
+        - name: product_category
+          in: query
+          schema: { $ref: "#/components/schemas/ProductCategory" }
+        - name: need_manual_review
+          in: query
+          schema: { type: boolean }
+        - name: review_status
+          in: query
+          schema: { $ref: "#/components/schemas/ReviewStatus" }
+        - name: client_device_id
+          in: query
+          description: C端传入当前设备标识获取“我的历史咨询记录”
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: 核保结论分页列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, page, page_size]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/CaseSummaryItem" }
+                  total: { type: integer }
+                  page: { type: integer }
+                  page_size: { type: integer }
+
+  /api/v1/cases/{case_id}:
+    get:
+      tags: [Cases]
+      summary: 获取单笔案件完整快照详情（同时供 B 端详情页、C 端结论页及成员 B PDF 渲染器读取）
+      operationId: getCaseDetail
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema: { type: integer, example: 149 }
+      responses:
+        "200":
+          description: 完整案件快照
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseSnapshot" }
+    delete:
+      tags: [Cases]
+      summary: 删除单条核保结论记录
+      operationId: deleteCase
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: boolean }
+                  case_id: { type: integer }
+
+  /api/v1/audit/pending-cases:
+    get:
+      tags: [Audit]
+      summary: "[创新④] 获取待人工复核案件队列（高风险拒保延期 / 规则缺参数 / 未覆盖体检异常件）"
+      operationId: listPendingReviewCases
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: 待人工复核队列
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/CaseSummaryItem" }
+                  total: { type: integer }
+
+  /api/v1/audit/cases/{case_id}/review:
+    post:
+      tags: [Audit]
+      summary: "[创新④] 核保师确认初审或人工改判（强制写入监管审计日志时间轴）"
+      operationId: submitManualReview
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ManualReviewRequest" }
+      responses:
+        "200":
+          description: 复核或改判后的完整案件快照
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CaseSnapshot" }
+
+  /api/v1/audit/logs:
+    get:
+      tags: [Audit]
+      summary: "[创新④] 查询监管合规审计时间轴日志（案件或规则变更全留痕）"
+      operationId: listAuditLogs
+      parameters:
+        - name: entity_type
+          in: query
+          schema: { type: string, enum: [CASE, RULE, PRODUCT, SYSTEM] }
+        - name: entity_id
+          in: query
+          schema: { type: string, example: "UW-CC-023" }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: 审计时间轴列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/AuditLogItem" }
+
+  /api/v1/stats/dashboard:
+    get:
+      tags: [Stats]
+      summary: "[创新⑤] 获取智能核保经营驾驶舱聚合统计数据（供 ECharts 渲染）"
+      operationId: getDashboardStats
+      responses:
+        "200":
+          description: 概览驾驶舱指标与图表数据
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardStatsResponse" }
+
+  /api/v1/agent-cards/{card_key}:
+    get:
+      tags: [AgentCards]
+      summary: 获取销售人员电子名片（默认传 'default' 或设备专属 card_key）
+      operationId: getAgentCard
+      parameters:
+        - name: card_key
+          in: path
+          required: true
+          schema: { type: string, example: "default" }
+      responses:
+        "200":
+          description: 电子名片详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentCard" }
+    put:
+      tags: [AgentCards]
+      summary: 保存或更新销售人员电子名片（支持姓名、电话、执业证号、机构与微信二维码）
+      operationId: upsertAgentCard
+      parameters:
+        - name: card_key
+          in: path
+          required: true
+          schema: { type: string, example: "default" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentCardUpsertRequest" }
+      responses:
+        "200":
+          description: 保存后的电子名片
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentCard" }
+
+  /api/v1/ai/sessions:
+    post:
+      tags: [AIChat]
+      summary: "[成员B] 创建多轮智能预核保对话会话（支持选产品直入或纯对话引导双入口）"
+      operationId: createChatSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entry_mode:
+                  type: string
+                  enum: [PRODUCT_FIRST, CHAT_FIRST]
+                  default: PRODUCT_FIRST
+                target_product_code: { type: string, nullable: true, example: "HEALTH-001" }
+                client_device_id: { type: string, default: "anonymous-device" }
+                customer_name: { type: string, default: "测试用户A" }
+                customer_phone: { type: string, default: "13800000001" }
+      responses:
+        "201":
+          description: 会话创建成功并返回开场欢迎消息
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatSessionDetail" }
+
+  /api/v1/ai/sessions/{session_id}:
+    get:
+      tags: [AIChat]
+      summary: "[成员B] 获取会话完整对话历史、已上传附件及当前抽取的客户档案草稿"
+      operationId: getChatSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: 会话详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatSessionDetail" }
+
+  /api/v1/ai/sessions/{session_id}/messages:
+    post:
+      tags: [AIChat]
+      summary: "[成员B] 发送对话消息推进采集状态机（9项投保要素 + 13种疾病树状追问）"
+      operationId: sendChatMessage
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, example: "35岁，男性，办公室文员，身高180.5cm，体重94.5kg，体检有轻度脂肪肝，不抽烟不喝酒" }
+                target_product_code: { type: string, nullable: true }
+      responses:
+        "200":
+          description: AI 回复及最新要素完备度与草稿客户档案
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatTurnResponse" }
+
+  /api/v1/ocr/medical-report:
+    post:
+      tags: [OCR]
+      summary: "[成员B] 上传体检报告 PDF/图片，多模态识别核心指标与阳性异常并回填客户档案"
+      operationId: parseMedicalReport
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                session_id: { type: integer, nullable: true }
+      responses:
+        "200":
+          description: 多模态抽取出的结构化体检数据与合并后的档案
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OcrExtractResponse" }
+
+  /api/v1/knowledge/enrich:
+    post:
+      tags: [Knowledge]
+      summary: "[成员B] 获取权威医学科普、五分类补充资料清单及[创新②]核保术语人话翻译与标体改善建议"
+      operationId: enrichMedicalKnowledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                case_id: { type: integer, nullable: true }
+                diseases:
+                  type: array
+                  items: { type: string }
+                customer_profile: { $ref: "#/components/schemas/CustomerProfile" }
+                conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+                exclusion_part: { type: string }
+                extra_rate: { type: number, nullable: true }
+      responses:
+        "200":
+          description: 科普、资料清单与人话解释聚合数据包
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KnowledgeEnrichmentBundle" }
+
+  /api/v1/reports/cases/{case_id}/standard.pdf:
+    get:
+      tags: [Reports]
+      summary: "[成员B] 在线预览或下载标准《核保结论报告》PDF（双端通用，100%覆盖官方模板全部字段）"
+      operationId: downloadStandardReportPdf
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema: { type: integer, example: 149 }
+        - name: format
+          in: query
+          schema: { type: string, enum: [pdf, html], default: pdf }
+        - name: download
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: 标准核保结论报告 PDF 或预览 HTML
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            text/html:
+              schema: { type: string }
+
+  /api/v1/reports/cases/{case_id}/integrated:
+    post:
+      tags: [Reports]
+      summary: "[成员B] 按需勾选拼装并导出代理人“整合咨询文档”（支持 PDF 或高清长图 PNG + 附加电子名片）"
+      operationId: exportIntegratedConsultationDoc
+      parameters:
+        - name: case_id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/IntegratedDocExportRequest" }
+      responses:
+        "200":
+          description: 整合咨询文档 PDF 或 PNG 高清长图文件流
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+
+components:
+  schemas:
+    ProductCategory:
+      type: string
+      enum: ["寿险", "健康险", "重疾险", "意外险"]
+
+    RuleType:
+      type: string
+      enum: ["投保规则", "核保规则"]
+
+    RuleBaseConclusion:
+      type: string
+      enum: ["标准体承保", "加费承保", "除外责任", "延期承保", "拒保"]
+
+    CaseFinalConclusion:
+      type: string
+      enum: ["标准体承保", "加费承保", "除外责任", "加费承保+除外责任", "延期承保", "拒保"]
+
+    ReviewStatus:
+      type: string
+      enum: ["AUTO_APPROVED", "PENDING_REVIEW", "CONFIRMED", "OVERRIDDEN"]
+
+    RiskTrafficLight:
+      type: string
+      enum: ["GREEN", "YELLOW", "RED"]
+
+    ConditionOperator:
+      type: string
+      enum: ["has", "not_has", "eq", "neq", "gte", "lte", "gt", "lt"]
+
+    ConditionAtomNode:
+      type: object
+      required: [type, field, op, value]
+      properties:
+        type:
+          type: string
+          const: "atom"
+        field:
+          type: string
+          description: 标准原子字段英文 key，如 diseases / systolic_bp / bmi / age / occupation_class
+          example: "systolic_bp"
+        op:
+          $ref: "#/components/schemas/ConditionOperator"
+        value:
+          oneOf:
+            - type: string
+            - type: number
+            - type: boolean
+          example: 160
+        unit:
+          type: string
+          nullable: true
+          example: "mmHg"
+
+    ConditionGroupNode:
+      type: object
+      required: [type, logic, children]
+      properties:
+        type:
+          type: string
+          const: "group"
+        logic:
+          type: string
+          enum: ["AND", "OR"]
+        children:
+          type: array
+          description: 支持任意深度递归嵌套子 ConditionGroupNode 或 ConditionAtomNode
+          items:
+            $ref: "#/components/schemas/ConditionNode"
+
+    ConditionNode:
+      oneOf:
+        - $ref: "#/components/schemas/ConditionGroupNode"
+        - $ref: "#/components/schemas/ConditionAtomNode"
+      discriminator:
+        propertyName: type
+        mapping:
+          group: "#/components/schemas/ConditionGroupNode"
+          atom: "#/components/schemas/ConditionAtomNode"
+
+    CustomerProfile:
+      type: object
+      description: M2 对话/体检报告解析输出并传入 M1 确定性规则引擎的标准客户档案结构
+      properties:
+        customer_name: { type: string, nullable: true, example: "李某某" }
+        customer_phone: { type: string, nullable: true, example: "13800000001" }
+        age: { type: integer, nullable: true, example: 35 }
+        gender: { type: string, enum: ["男性", "女性"], nullable: true, example: "男性" }
+        occupation_name: { type: string, nullable: true, example: "软件工程师" }
+        occupation_class: { type: integer, minimum: 1, maximum: 6, nullable: true, example: 1 }
+        height_cm: { type: number, nullable: true, example: 180.5 }
+        weight_kg: { type: number, nullable: true, example: 94.5 }
+        bmi: { type: number, nullable: true, example: 29.0 }
+        is_smoking: { type: boolean, nullable: true, example: false }
+        is_drinking: { type: boolean, nullable: true, example: false }
+        diseases:
+          type: array
+          items: { type: string }
+          default: []
+          example: ["脂肪肝", "胰腺回声增强", "QRS时限增宽", "屈光不正"]
+        disease_grade: { type: integer, nullable: true, description: "如高血压 1/2/3 级" }
+        disease_severity:
+          type: string
+          nullable: true
+          description: "轻度 / 中度 / 重度（兼容 mild / moderate / severe）"
+          example: "轻度"
+        systolic_bp: { type: integer, nullable: true, example: 133 }
+        diastolic_bp: { type: integer, nullable: true, example: 81 }
+        on_medication: { type: boolean, nullable: true }
+        has_complication: { type: boolean, nullable: true }
+        tirads_grade: { type: integer, nullable: true }
+        nodule_max_diameter_mm: { type: number, nullable: true }
+        fasting_glucose_mmol_l: { type: number, nullable: true }
+        hbv_status:
+          type: string
+          enum: ["small_three_positive", "big_three_positive"]
+          nullable: true
+        liver_function_normal: { type: boolean, nullable: true, example: true }
+        years_since_diagnosis: { type: number, nullable: true }
+        is_pregnant: { type: boolean, nullable: true }
+        pregnancy_complication: { type: boolean, nullable: true }
+        hobby: { type: string, nullable: true, description: "如 extreme_sport" }
+        disability_grade: { type: integer, nullable: true }
+        extra_lab_metrics:
+          type: object
+          additionalProperties: true
+          description: 体检报告补充检验指标（如 ALT=36, Cr=86, 心率=76 等供报告与科普展示）
+
+    Product:
+      type: object
+      required: [product_code, product_name, product_category, coverage_summary, age_range_label, occupation_range_label, is_active]
+      properties:
+        id: { type: integer }
+        product_code: { type: string, example: "HEALTH-001" }
+        product_name: { type: string, example: "安心健康保2024" }
+        product_category: { $ref: "#/components/schemas/ProductCategory" }
+        coverage_summary: { type: string }
+        max_sum_assured_text: { type: string }
+        age_range_label: { type: string, example: "0-65岁" }
+        occupation_range_label: { type: string, example: "1-4类" }
+        is_active: { type: boolean }
+        bound_rules_count: { type: integer, example: 275 }
+        updated_at: { type: string }
+
+    ProductUpsertRequest:
+      type: object
+      required: [product_code, product_name, product_category, coverage_summary, age_range_label]
+      properties:
+        product_code: { type: string }
+        product_name: { type: string }
+        product_category: { $ref: "#/components/schemas/ProductCategory" }
+        coverage_summary: { type: string }
+        max_sum_assured_text: { type: string, default: "" }
+        age_range_label: { type: string }
+        occupation_range_label: { type: string, default: "1-4类" }
+        is_active: { type: boolean, default: true }
+
+    ProductRuleBindingItem:
+      type: object
+      required: [rule_code, rule_name, rule_type, priority, conclusion, binding_source, effective_enabled]
+      properties:
+        rule_code: { type: string, example: "UW-CC-010" }
+        rule_name: { type: string }
+        rule_type: { $ref: "#/components/schemas/RuleType" }
+        priority: { type: integer }
+        conclusion: { $ref: "#/components/schemas/RuleBaseConclusion" }
+        condition_raw: { type: string }
+        binding_source:
+          type: string
+          enum: ["CATEGORY_DEFAULT", "OVERRIDE_INCLUDE", "OVERRIDE_EXCLUDE"]
+        effective_enabled: { type: boolean }
+
+    RuleItem:
+      type: object
+      required: [rule_code, rule_name, product_category, rule_type, priority, risk_group, condition_raw, condition_ast, conclusion, is_published]
+      properties:
+        rule_code: { type: string, example: "UW-CC-001" }
+        legacy_rule_id: { type: string, nullable: true, example: "RULE-001" }
+        excel_row: { type: integer, nullable: true, example: 3 }
+        rule_name: { type: string, example: "高血压1级除外承保规则" }
+        product_category: { $ref: "#/components/schemas/ProductCategory" }
+        rule_type: { $ref: "#/components/schemas/RuleType" }
+        priority: { type: integer, example: 10 }
+        risk_group: { type: string, example: "disease:高血压" }
+        condition_raw: { type: string }
+        condition_ast: { $ref: "#/components/schemas/ConditionNode" }
+        conclusion: { $ref: "#/components/schemas/RuleBaseConclusion" }
+        extra_rate: { type: number, nullable: true }
+        exclusion_part: { type: string, nullable: true }
+        defer_months: { type: integer, nullable: true }
+        description: { type: string }
+        is_published: { type: boolean }
+        has_param_warning: { type: boolean }
+        referenced_fields:
+          type: array
+          items: { type: string }
+        updated_at: { type: string }
+
+    RuleUpsertRequest:
+      type: object
+      required: [rule_name, product_category, rule_type, priority, condition_ast, conclusion]
+      properties:
+        rule_name: { type: string }
+        product_category: { $ref: "#/components/schemas/ProductCategory" }
+        rule_type: { $ref: "#/components/schemas/RuleType" }
+        priority: { type: integer, default: 10 }
+        risk_group: { type: string, nullable: true, description: "不传则由后端按条件树自动推导" }
+        condition_ast: { $ref: "#/components/schemas/ConditionNode" }
+        conclusion: { $ref: "#/components/schemas/RuleBaseConclusion" }
+        extra_rate: { type: number, nullable: true }
+        exclusion_part: { type: string, nullable: true }
+        defer_months: { type: integer, nullable: true }
+        description: { type: string, default: "" }
+        is_published: { type: boolean, default: true }
+        operator_name: { type: string, default: "张规则设置员" }
+        change_reason: { type: string, default: "后台无代码规则调整" }
+
+    AtomHitEvidence:
+      type: object
+      required: [field, field_cn, op, threshold, actual_value, display_text]
+      properties:
+        field: { type: string, example: "bmi" }
+        field_cn: { type: string, example: "BMI" }
+        op: { $ref: "#/components/schemas/ConditionOperator" }
+        threshold:
+          oneOf: [{ type: string }, { type: number }, { type: boolean }]
+        actual_value:
+          oneOf: [{ type: string }, { type: number }, { type: boolean }, { type: array, items: { type: string } }]
+        display_text: { type: string, example: "BMI=29.0" }
+
+    HitRuleDetail:
+      type: object
+      required: [rule_code, rule_name, rule_type, risk_group, priority, conclusion, rule_description, hit_elements_text, is_group_winner]
+      properties:
+        rule_code: { type: string, example: "UW-CC-010" }
+        legacy_rule_id: { type: string, nullable: true, example: "RULE-010" }
+        rule_name: { type: string, example: "脂肪肝轻度除外责任规则" }
+        rule_type: { $ref: "#/components/schemas/RuleType" }
+        risk_group: { type: string, example: "disease:脂肪肝" }
+        priority: { type: integer, example: 22 }
+        conclusion: { $ref: "#/components/schemas/RuleBaseConclusion" }
+        extra_rate: { type: number, nullable: true }
+        exclusion_part: { type: string, nullable: true }
+        defer_months: { type: integer, nullable: true }
+        rule_description: { type: string, example: "脂肪肝轻度除外责任" }
+        hit_elements_text: { type: string, example: "疾病=脂肪肝，病情程度=轻度" }
+        hit_evidences:
+          type: array
+          items: { $ref: "#/components/schemas/AtomHitEvidence" }
+        is_group_winner: { type: boolean }
+        overridden_by_rule_code: { type: string, nullable: true }
+
+    MultiProductMatrixItem:
+      type: object
+      required: [product_code, product_name, product_category, conclusion, traffic_light, hit_rule_codes, summary_tip]
+      properties:
+        product_code: { type: string, example: "HEALTH-001" }
+        product_name: { type: string, example: "安心健康保2024" }
+        product_category: { $ref: "#/components/schemas/ProductCategory" }
+        decision_stage: { type: string, enum: ["STAGE_1_ELIGIBILITY", "STAGE_2_UNDERWRITING"] }
+        conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+        traffic_light: { $ref: "#/components/schemas/RiskTrafficLight" }
+        extra_rate: { type: number, nullable: true }
+        exclusion_part: { type: string, default: "-" }
+        defer_months: { type: integer, nullable: true }
+        hit_rule_codes:
+          type: array
+          items: { type: string }
+        need_manual_review: { type: boolean }
+        summary_tip: { type: string, example: "加费15% + 除外脂肪肝及其并发症" }
+
+    RiskHighlightItem:
+      type: object
+      required: [label, level, detail]
+      properties:
+        label: { type: string, example: "BMI 29.0 (肥胖)" }
+        level: { $ref: "#/components/schemas/RiskTrafficLight" }
+        detail: { type: string, example: "触发健康险 UW-CC-007 加费 15%，接近重疾险 BMI≥30 拒保线" }
+
+    AuthoritativeSourceItem:
+      type: object
+      required: [source_name, article_title, url, last_updated]
+      properties:
+        source_name: { type: string, example: "默沙东诊疗手册大众版" }
+        article_title: { type: string, example: "脂肪性肝病 - 肝脏及胆囊疾病" }
+        url: { type: string, format: uri }
+        last_updated: { type: string, example: "2025-08-04" }
+
+    RequiredMaterialsByCategory:
+      type: object
+      required: [outpatient_records, inpatient_records, blood_and_lab, imaging, pathology]
+      properties:
+        outpatient_records: { type: array, items: { type: string } }
+        inpatient_records: { type: array, items: { type: string } }
+        blood_and_lab: { type: array, items: { type: string } }
+        imaging: { type: array, items: { type: string } }
+        pathology: { type: array, items: { type: string } }
+
+    DiseaseKnowledgeCard:
+      type: object
+      required: [disease_name, plain_explanation, jargon_translation, required_materials, missing_material_impact, authoritative_sources]
+      properties:
+        disease_id: { type: string, nullable: true, example: "DIS_015" }
+        disease_name: { type: string, example: "脂肪肝" }
+        plain_explanation: { type: string }
+        underwriting_focus: { type: string }
+        jargon_translation: { type: string }
+        reversible_advice: { type: string, nullable: true }
+        required_materials: { $ref: "#/components/schemas/RequiredMaterialsByCategory" }
+        missing_material_impact: { type: string }
+        authoritative_sources:
+          type: array
+          items: { $ref: "#/components/schemas/AuthoritativeSourceItem" }
+
+    KnowledgeEnrichmentBundle:
+      type: object
+      required: [overall_jargon_translation, reversible_actions, disease_cards]
+      properties:
+        overall_jargon_translation:
+          type: string
+          description: 针对本案最终结论的通俗大白话总结解释
+        reversible_actions:
+          type: array
+          description: 可逆指标标体改善行动建议清单
+          items: { type: string }
+        disease_cards:
+          type: array
+          items: { $ref: "#/components/schemas/DiseaseKnowledgeCard" }
+
+    UnderwritingEvaluateRequest:
+      type: object
+      required: [product_code, customer_profile]
+      properties:
+        product_code: { type: string, example: "HEALTH-001" }
+        session_id: { type: integer, nullable: true, example: 267 }
+        client_device_id: { type: string, default: "anonymous-device" }
+        customer_profile: { $ref: "#/components/schemas/CustomerProfile" }
+        dialogue_summary: { type: string, default: "" }
+        persist_case: { type: boolean, default: true }
+        include_multi_product_matrix: { type: boolean, default: true }
+
+    CaseSummaryItem:
+      type: object
+      required: [case_id, task_id, customer_name_masked, customer_phone_masked, product_code, product_name, conclusion, elements_display_text, exclusion_part, extra_fee_display, need_manual_review, review_status, created_at]
+      properties:
+        case_id: { type: integer, example: 149 }
+        task_id: { type: integer, example: 150 }
+        session_id: { type: integer, nullable: true, example: 267 }
+        customer_name_masked: { type: string, example: "测试用户A" }
+        customer_phone_masked: { type: string, example: "138****0001" }
+        product_code: { type: string, example: "HEALTH-001" }
+        product_name: { type: string, example: "安心健康保2024" }
+        product_category: { $ref: "#/components/schemas/ProductCategory" }
+        conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+        elements_display_text: { type: string }
+        exclusion_part: { type: string, example: "脂肪肝及其并发症" }
+        extra_fee_display: { type: string, example: "加费比例: 15%" }
+        defer_display: { type: string, example: "-" }
+        need_manual_review: { type: boolean }
+        work_order_no: { type: string, example: "WO-20261210-0001" }
+        review_status: { $ref: "#/components/schemas/ReviewStatus" }
+        hit_rule_codes_str: { type: string, example: "UW-CC-007, UW-CC-010" }
+        created_at: { type: string, example: "2026-12-10 15:36:40" }
+
+    CaseSnapshot:
+      allOf:
+        - $ref: "#/components/schemas/CaseSummaryItem"
+        - type: object
+          required: [decision_stage, initial_conclusion, customer_profile, hit_rules, disclaimer]
+          properties:
+            decision_stage: { type: string, enum: ["STAGE_1_ELIGIBILITY", "STAGE_2_UNDERWRITING", "MANUAL_OVERRIDE"] }
+            initial_conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+            extra_rate: { type: number, nullable: true }
+            defer_months: { type: integer, nullable: true }
+            manual_review_reasons:
+              type: array
+              items: { type: string }
+            uncovered_findings:
+              type: array
+              items: { type: string }
+            customer_profile: { $ref: "#/components/schemas/CustomerProfile" }
+            hit_rules:
+              type: array
+              description: 生效的组内优胜规则列表（直接渲染进报告《核保规则详情》表）
+              items: { $ref: "#/components/schemas/HitRuleDetail" }
+            overridden_rules:
+              type: array
+              description: 同风险维度被高优先级规则覆盖的候选规则列表（供核保师查看完整推理路径）
+              items: { $ref: "#/components/schemas/HitRuleDetail" }
+            risk_highlights:
+              type: array
+              items: { $ref: "#/components/schemas/RiskHighlightItem" }
+            multi_product_matrix:
+              type: array
+              items: { $ref: "#/components/schemas/MultiProductMatrixItem" }
+            knowledge_enrichment:
+              $ref: "#/components/schemas/KnowledgeEnrichmentBundle"
+            dialogue_summary: { type: string }
+            disclaimer: { type: string }
+            reviewed_by: { type: string, nullable: true }
+            review_comment: { type: string, nullable: true }
+            reviewed_at: { type: string, nullable: true }
+            uploaded_files:
+              type: array
+              items:
+                type: object
+                properties:
+                  file_id: { type: integer }
+                  file_name: { type: string }
+                  mime_type: { type: string }
+                  preview_url: { type: string }
+            audit_timeline:
+              type: array
+              items: { $ref: "#/components/schemas/AuditLogItem" }
+
+    WhatIfCaseDiff:
+      type: object
+      required: [case_id, customer_name_masked, product_name, before_conclusion, after_conclusion, before_hit_rules, after_hit_rules]
+      properties:
+        case_id: { type: integer }
+        customer_name_masked: { type: string }
+        product_name: { type: string }
+        elements_display_text: { type: string }
+        before_conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+        after_conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+        before_hit_rules: { type: string }
+        after_hit_rules: { type: string }
+
+    WhatIfSimulationResponse:
+      type: object
+      required: [rule_code, total_scanned_cases, affected_cases_count, summary_text, transition_counts, affected_cases]
+      properties:
+        rule_code: { type: string }
+        total_scanned_cases: { type: integer }
+        affected_cases_count: { type: integer }
+        summary_text: { type: string, example: "本次修改将影响 4 笔历史案件，其中 3 笔由拒保变为标准体承保" }
+        transition_counts:
+          type: array
+          items:
+            type: object
+            properties:
+              from_conclusion: { type: string }
+              to_conclusion: { type: string }
+              count: { type: integer }
+        affected_cases:
+          type: array
+          items: { $ref: "#/components/schemas/WhatIfCaseDiff" }
+
+    ManualReviewRequest:
+      type: object
+      required: [action, reviewer_name, reason]
+      properties:
+        action:
+          type: string
+          enum: ["CONFIRM", "OVERRIDE"]
+        reviewer_name: { type: string, example: "陈资深核保师" }
+        reason: { type: string, example: "已核验客户心内科复查报告，心电图QRS轻度增宽排除器质性心脏病，确认维持加费15%+脂肪肝除外承保。" }
+        override_conclusion: { $ref: "#/components/schemas/CaseFinalConclusion" }
+        override_extra_rate: { type: number, nullable: true }
+        override_exclusion_part: { type: string, nullable: true }
+        override_defer_months: { type: integer, nullable: true }
+
+    AuditLogItem:
+      type: object
+      required: [id, entity_type, entity_id, action, actor_name, actor_role, reason, created_at]
+      properties:
+        id: { type: integer }
+        entity_type: { type: string }
+        entity_id: { type: string }
+        action: { type: string }
+        actor_name: { type: string }
+        actor_role: { type: string }
+        reason: { type: string }
+        before_snapshot: { type: object, nullable: true }
+        after_snapshot: { type: object, nullable: true }
+        created_at: { type: string }
+
+    DashboardStatsResponse:
+      type: object
+      required: [kpis, conclusion_distribution, top_hit_rules, category_funnel]
+      properties:
+        kpis:
+          type: object
+          required: [total_cases, total_rules, auto_pass_rate, pending_review_count]
+          properties:
+            total_cases: { type: integer }
+            total_rules: { type: integer, example: 683 }
+            auto_pass_rate: { type: number, example: 78.5 }
+            pending_review_count: { type: integer }
+        conclusion_distribution:
+          type: array
+          items:
+            type: object
+            properties:
+              conclusion: { type: string }
+              count: { type: integer }
+              percentage: { type: number }
+        top_hit_rules:
+          type: array
+          items:
+            type: object
+            properties:
+              rule_code: { type: string }
+              rule_name: { type: string }
+              product_category: { type: string }
+              hit_count: { type: integer }
+        category_funnel:
+          type: array
+          items:
+            type: object
+            properties:
+              product_category: { type: string }
+              sessions_count: { type: integer }
+              evaluated_count: { type: integer }
+              insurable_count: { type: integer }
+
+    AgentCard:
+      type: object
+      required: [card_key, agent_name, phone, license_no, organization]
+      properties:
+        card_key: { type: string, example: "default" }
+        agent_name: { type: string, example: "林瑞泰" }
+        phone: { type: string, example: "139-1088-6688" }
+        license_no: { type: string, example: "02002811000080002026" }
+        organization: { type: string, example: "瑞泰人寿保险有限公司 · 北京分公司营业总部" }
+        title: { type: string }
+        wechat_id: { type: string }
+        wechat_qr_url: { type: string }
+        slogan: { type: string }
+        updated_at: { type: string }
+
+    AgentCardUpsertRequest:
+      type: object
+      required: [agent_name, phone, license_no, organization]
+      properties:
+        agent_name: { type: string }
+        phone: { type: string }
+        license_no: { type: string }
+        organization: { type: string }
+        title: { type: string, default: "资深保险规划顾问" }
+        wechat_id: { type: string, default: "" }
+        wechat_qr_url: { type: string, default: "" }
+        slogan: { type: string, default: "" }
+
+    RuleFieldMetaItem:
+      type: object
+      required: [field_key, field_cn, value_type, allowed_ops]
+      properties:
+        field_key: { type: string, example: "systolic_bp" }
+        field_cn: { type: string, example: "收缩压" }
+        value_type: { type: string, enum: ["int", "float", "bool", "enum", "disease_list"] }
+        unit: { type: string }
+        allowed_ops:
+          type: array
+          items: { $ref: "#/components/schemas/ConditionOperator" }
+        enum_options:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              value: { oneOf: [{ type: string }, { type: boolean }, { type: number }] }
+
+    RuleFieldDictionaryResponse:
+      type: object
+      required: [fields, operators, common_diseases]
+      properties:
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/RuleFieldMetaItem" }
+        operators:
+          type: array
+          items:
+            type: object
+            properties:
+              op: { $ref: "#/components/schemas/ConditionOperator" }
+              label_cn: { type: string }
+              symbol: { type: string }
+        common_diseases:
+          type: array
+          items: { type: string }
+
+    ChatMessageItem:
+      type: object
+      required: [id, role, content_type, content, created_at]
+      properties:
+        id: { type: integer }
+        role: { type: string, enum: ["user", "assistant", "system"] }
+        content_type: { type: string, enum: ["text", "file_upload", "ocr_card", "confirm_card", "conclusion_card"] }
+        content: { type: string }
+        structured_payload: { type: object, nullable: true }
+        created_at: { type: string }
+
+    ChatSessionDetail:
+      type: object
+      required: [session_id, entry_mode, status, turn_count, completeness_score, missing_elements, draft_profile, messages]
+      properties:
+        session_id: { type: integer }
+        entry_mode: { type: string }
+        target_product_code: { type: string, nullable: true }
+        status: { type: string }
+        turn_count: { type: integer }
+        completeness_score: { type: number }
+        missing_elements:
+          type: array
+          items: { type: string }
+        draft_profile: { $ref: "#/components/schemas/CustomerProfile" }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/ChatMessageItem" }
+
+    ChatTurnResponse:
+      type: object
+      required: [session_id, reply_message, turn_count, completeness_score, missing_elements, ready_to_confirm, draft_profile]
+      properties:
+        session_id: { type: integer }
+        reply_message: { $ref: "#/components/schemas/ChatMessageItem" }
+        turn_count: { type: integer }
+        completeness_score: { type: number }
+        missing_elements:
+          type: array
+          items: { type: string }
+        ready_to_confirm: { type: boolean }
+        recommended_product_code: { type: string, nullable: true }
+        draft_profile: { $ref: "#/components/schemas/CustomerProfile" }
+
+    OcrExtractResponse:
+      type: object
+      required: [file_id, file_name, extracted_profile_patch, positive_findings, raw_summary]
+      properties:
+        file_id: { type: integer }
+        file_name: { type: string }
+        extracted_profile_patch: { $ref: "#/components/schemas/CustomerProfile" }
+        positive_findings:
+          type: array
+          items: { type: string }
+        raw_summary: { type: string }
+        merged_session_profile: { $ref: "#/components/schemas/CustomerProfile" }
+
+    IntegratedDocExportRequest:
+      type: object
+      required: [format, include_conclusion, include_medical_science, include_material_checklist, attach_agent_card]
+      properties:
+        format:
+          type: string
+          enum: ["pdf", "png"]
+          default: "pdf"
+        include_conclusion: { type: boolean, default: true }
+        include_medical_science: { type: boolean, default: true }
+        include_material_checklist: { type: boolean, default: true }
+        attach_agent_card: { type: boolean, default: true }
+        agent_card_key: { type: string, default: "default" }

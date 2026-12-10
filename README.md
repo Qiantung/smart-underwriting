@@ -1,0 +1,62 @@
+# 瑞泰人寿 · 智能对话预核保系统（`smart-underwriting`）
+
+> 《保险运营程序设计与实践》作业四 — 基于 Vibe Coding 的智能对话预核保工具系统（C 端移动端 App + B 端核保师 PC 管理后台）。
+> **当前里程碑状态**：**`M0 工程底座与全量契约已冻结（v1.0.0-m0）`**，支持 5 位成员零冲突并行开发。
+
+---
+
+## 一、五人分工与代码独占目录（开工必读 [`AGENTS.md`](./AGENTS.md)）
+
+| 成员 | 模块职责 | 代码独占目录 | 核心交付物 |
+| :--- | :--- | :--- | :--- |
+| **成员 A** | **M0** 工程底座与契约 + **M1** 683条确定性规则引擎与核心业务后端 + 统一部署 | `docs/contracts/`、`backend/app/{core,db,schemas,products,rules,engine,cases,cards,audit,stats}/`、`deploy/` | `schema.sql`、`openapi.yaml`、683条规则引擎、What-If回测、多险种测算、电子名片与合规审计 API |
+| **成员 B** | **M2** AI多轮对话状态机 & 体检报告多模态解析 & 医学知识解释 + **M3** PDF/长图渲染后端 | `backend/app/{ai,ocr,knowledge,reports}/` | 9要素+13病种追问 API、《体检报告.pdf》识别 API、科普/资料/人话翻译 API、标准报告与整合文档导出 API |
+| **成员 C** | **M4** C端移动端 App & Capacitor Android `.apk` + **M3** 两套报告静态 HTML/CSS 视觉模板 | `frontend/src/mobile/`、`frontend/public/`、`backend/app/templates/*.html` | 移动端全流程界面、Android `.apk` 安装包、`standard_report.html` + `integrated_doc.html`（Day 7–8 交 B） |
+| **成员 D** | **M5** B端核保师 PC 管理后台（React + `shadcn/ui` + ECharts） | `frontend/src/admin/` | 经营驾驶舱、683条规则库、**递归嵌套 AST 无代码编辑器** & 条件自测 & What-If弹窗、产品绑定、人工复核审计台 |
+| **成员 E** | **M6** 前置知识库/黄金测试集 + 全流程黑盒质检 + ≥8份规范 PDF 报告样本 + 全案工程文档 | `tests/`、`docs/`（除 `contracts/` 外） | 35病种知识库、28组黄金测试集、字段准确率（≥90%）验收单、四大险种标体+非标体 PDF 报告样本集、终版文档包 |
+
+---
+
+## 二、M0 冻结核心契约清单（全员开发唯一真源）
+
+1. **AI 防越界铁律**：[`AGENTS.md`](./AGENTS.md)
+2. **需求说明书（PRD）**：[`docs/requirement.md`](./docs/requirement.md)
+3. **系统架构设计说明书**：[`docs/architecture.md`](./docs/architecture.md)
+4. **排期与验收切片计划**：[`docs/plan.md`](./docs/plan.md)
+5. **数据库表结构与 5 款官方种子产品**：[`docs/contracts/schema.sql`](./docs/contracts/schema.sql)
+6. **前后端全量 REST 接口契约（OpenAPI 3.1）**：[`docs/contracts/openapi.yaml`](./docs/contracts/openapi.yaml)
+7. **跨模块 3 份标准 JSON 样例**：
+   - [`01_customer_profile_and_field_dict.json`](./docs/contracts/samples/01_customer_profile_and_field_dict.json)（M2→M1 标准客户档案 & 25 项规则原子字段字典）
+   - [`02_rule_ast_tree_samples.json`](./docs/contracts/samples/02_rule_ast_tree_samples.json)（`UW-CC-xxx` 任意深度递归嵌套 AST 条件树样例）
+   - [`03_case_report_snapshot.json`](./docs/contracts/samples/03_case_report_snapshot.json)（标准核保报告 + 代理人整合咨询文档完整渲染快照样例）
+8. **前端 TypeScript 全局契约类型**：[`frontend/src/types/contract.ts`](./frontend/src/types/contract.ts)
+
+---
+
+## 三、本地快速启动指南
+
+### 1. 启动后端（成员 A / B）
+```powershell
+cd backend
+pip install -r requirements.txt
+Copy-Item .env.example .env
+python -m uvicorn app.main:app --reload --port 8000
+```
+- 健康检查：`http://127.0.0.1:8000/api/v1/health`
+- 在线接口文档：`http://127.0.0.1:8000/docs`
+
+### 2. 启动前端（成员 C / D）
+```powershell
+cd frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+- 双端导航页：`http://localhost:5173/`
+- C 端移动端入口：`http://localhost:5173/mobile`
+- B 端核保师管理后台入口：`http://localhost:5173/admin`
+
+### 3. 运行契约与测试校验（成员 A / E）
+```powershell
+pytest tests/
+```

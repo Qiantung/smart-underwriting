@@ -1,0 +1,122 @@
+{
+  "_contract_meta": {
+    "contract_name": "02_rule_ast_tree_samples",
+    "version": "1.0.0-m0",
+    "description": "任意深度递归嵌套 AST 规则条件树标准样例。供成员 A（M1 解析与求值引擎）与成员 D（M5 B端无代码递归可视化规则编辑器）严格对齐。",
+    "rule_code_convention": "官方统一编号 UW-CC-001 ~ UW-CC-683（对应 rule_export_规则清单.xlsx 第 3 ~ 685 行）"
+  },
+  "samples": [
+    {
+      "scenario": "1. 原始笔误保留演示规则（课堂现场无代码修正主角）",
+      "rule_code": "UW-CC-023",
+      "legacy_rule_id": "RULE-023",
+      "excel_row": 25,
+      "rule_name": "意外险年龄超限拒保规则",
+      "product_category": "意外险",
+      "rule_type": "投保规则",
+      "priority": 1,
+      "risk_group": "eligibility:age",
+      "condition_raw": "年龄大于等于0 且 年龄小于等于65",
+      "condition_ast": {
+        "type": "group",
+        "logic": "AND",
+        "children": [
+          { "type": "atom", "field": "age", "op": "gte", "value": 0, "unit": "周岁" },
+          { "type": "atom", "field": "age", "op": "lte", "value": 65, "unit": "周岁" }
+        ]
+      },
+      "conclusion": "拒保",
+      "extra_rate": null,
+      "exclusion_part": null,
+      "defer_months": null,
+      "description": "投保年龄大于65周岁，不符合投保要求",
+      "demo_fix_target_ast": {
+        "type": "group",
+        "logic": "AND",
+        "children": [
+          { "type": "atom", "field": "age", "op": "gte", "value": 66, "unit": "周岁" }
+        ]
+      }
+    },
+    {
+      "scenario": "2. 二层嵌套 AST 样例（修正 UW-CC-002 高血压2级：AND 内嵌 OR 子条件组）",
+      "rule_code": "UW-CC-002",
+      "legacy_rule_id": "RULE-002",
+      "excel_row": 4,
+      "rule_name": "高血压2级及以上加费规则（修正嵌套示例）",
+      "product_category": "健康险",
+      "rule_type": "核保规则",
+      "priority": 5,
+      "risk_group": "disease:高血压",
+      "condition_raw": "疾病患有高血压 且 (收缩压大于等于160 或 舒张压大于等于100)",
+      "condition_ast": {
+        "type": "group",
+        "logic": "AND",
+        "children": [
+          { "type": "atom", "field": "diseases", "op": "has", "value": "高血压" },
+          {
+            "type": "group",
+            "logic": "OR",
+            "children": [
+              { "type": "atom", "field": "systolic_bp", "op": "gte", "value": 160, "unit": "mmHg" },
+              { "type": "atom", "field": "diastolic_bp", "op": "gte", "value": 100, "unit": "mmHg" }
+            ]
+          }
+        ]
+      },
+      "conclusion": "加费承保",
+      "extra_rate": 20,
+      "exclusion_part": null,
+      "defer_months": null,
+      "description": "高血压2级加费承保，加费比例20%。"
+    },
+    {
+      "scenario": "3. 三层深度嵌套 AST 样例（验证编辑器与引擎对无限层括号嵌套的支持能力）",
+      "rule_code": "UW-CC-684",
+      "legacy_rule_id": null,
+      "excel_row": null,
+      "rule_name": "高血压1级未服药无并发症精细除外规则（三层嵌套示范）",
+      "product_category": "健康险",
+      "rule_type": "核保规则",
+      "priority": 9,
+      "risk_group": "disease:高血压",
+      "condition_raw": "疾病患有高血压 且 是否服药等于否 且 是否有并发症等于否 且 ((收缩压大于等于140 且 收缩压小于等于159) 或 (舒张压大于等于90 且 舒张压小于等于99))",
+      "condition_ast": {
+        "type": "group",
+        "logic": "AND",
+        "children": [
+          { "type": "atom", "field": "diseases", "op": "has", "value": "高血压" },
+          { "type": "atom", "field": "on_medication", "op": "eq", "value": false },
+          { "type": "atom", "field": "has_complication", "op": "eq", "value": false },
+          {
+            "type": "group",
+            "logic": "OR",
+            "children": [
+              {
+                "type": "group",
+                "logic": "AND",
+                "children": [
+                  { "type": "atom", "field": "systolic_bp", "op": "gte", "value": 140, "unit": "mmHg" },
+                  { "type": "atom", "field": "systolic_bp", "op": "lte", "value": 159, "unit": "mmHg" }
+                ]
+              },
+              {
+                "type": "group",
+                "logic": "AND",
+                "children": [
+                  { "type": "atom", "field": "diastolic_bp", "op": "gte", "value": 90, "unit": "mmHg" },
+                  { "type": "atom", "field": "diastolic_bp", "op": "lte", "value": 99, "unit": "mmHg" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "conclusion": "除外责任",
+      "extra_rate": null,
+      "exclusion_part": "高血压及其并发症",
+      "defer_months": null,
+      "description": "单纯收缩期或舒张期1级高血压且未服药无并发症，除外相关责任承保。"
+    }
+  ]
+}

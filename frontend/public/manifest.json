@@ -1,0 +1,10 @@
+{
+  "name": "瑞泰人寿·智能预核保助手",
+  "short_name": "瑞泰智核保",
+  "description": "面向客户与代理人的智能对话预核保与多险种方案比选工具",
+  "start_url": "/mobile",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1d4ed8",
+  "orientation": "portrait"
+}

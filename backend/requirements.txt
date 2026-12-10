@@ -1,0 +1,20 @@
+# 核心 Web 框架与数据校验 (成员 A & B 共用)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+python-multipart>=0.0.12
+python-dotenv>=1.0.1
+
+# Excel 683条规则导入导出 (成员 A - M1)
+openpyxl>=3.1.5
+
+# AI 大模型、PDF转高清图与报告导出 (成员 B - M2 & M3 按需使用)
+httpx>=0.27.2
+openai>=1.52.0
+pypdfium2>=4.30.0
+Jinja2>=3.1.4
+playwright>=1.48.0
+
+# 自动化测试 (成员 A & E)
+pytest>=8.3.0
+pyyaml>=6.0.2

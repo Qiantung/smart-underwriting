@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: smart-underwriting-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
+      - key: LLM_CHAT_MODEL
+        value: gpt-4o
+      - key: LLM_VISION_MODEL
+        value: gpt-4o

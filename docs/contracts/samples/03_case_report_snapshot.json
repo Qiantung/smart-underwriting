@@ -1,0 +1,224 @@
+{
+  "_contract_meta": {
+    "contract_name": "03_case_report_snapshot",
+    "version": "1.0.0-m0",
+    "description": "完整核保案件与报告/整合咨询文档渲染快照标准样例（对应真实《体检报告.pdf》投保安心健康保2024 HEALTH-001 案例 TC-026）。供成员 C 绘制 standard_report.html / integrated_doc.html、成员 B 渲染 PDF/长图、成员 D 展示案件详情弹窗共用。"
+  },
+  "case_snapshot": {
+    "case_id": 181,
+    "task_id": 182,
+    "session_id": 373,
+    "customer_name_masked": "李*某",
+    "customer_phone_masked": "138****0001",
+    "product_code": "HEALTH-001",
+    "product_name": "安心健康保2024",
+    "product_category": "健康险",
+    "decision_stage": "STAGE_2_UNDERWRITING",
+    "initial_conclusion": "加费承保+除外责任",
+    "conclusion": "加费承保+除外责任",
+    "elements_display_text": "年龄: 35，性别: 男性，职业类别: 1，身高: 180.5cm，体重: 94.5kg，BMI: 29.0，收缩压: 133，舒张压: 81，疾病: 脂肪肝(轻度)、胰腺回声增强、QRS时限增宽、屈光不正，吸烟: 否，饮酒: 否",
+    "exclusion_part": "脂肪肝及其并发症",
+    "extra_rate": 15,
+    "extra_fee_display": "加费比例: 15%",
+    "defer_months": null,
+    "defer_display": "-",
+    "need_manual_review": true,
+    "manual_review_reasons": [
+      "客户存在当前险种规则库未直接覆盖的体检阳性异常项：胰腺回声增强、QRS时限增宽，按风控合规要求推送人工核保师复核。"
+    ],
+    "work_order_no": "WO-20261210-0181",
+    "review_status": "PENDING_REVIEW",
+    "hit_rule_codes_str": "UW-CC-007, UW-CC-010",
+    "uncovered_findings": [
+      "胰腺回声增强",
+      "QRS时限增宽",
+      "屈光不正"
+    ],
+    "created_at": "2026-12-10 15:36:40",
+    "disclaimer": "本核保结论由智能核保系统自动生成，仅供参考。最终承保结论以保险公司正式核保意见为准。",
+    "dialogue_summary": "客户35岁男性（1类办公室职业），上传爱康国宾《体检报告.pdf》识别出：身高180.5cm、体重94.5kg（BMI 29.0）、血压133/81mmHg、肝功能ALT 36 U/L（正常）、肌酐86 μmol/L（正常），超声提示轻至中度脂肪肝及胰腺回声增强，心电图提示窦性心律伴QRS时限增宽。经多轮追问确认客户不吸烟、不饮酒、目前未服药、无心悸胸痛症状及糖尿病史。",
+    "customer_profile": {
+      "customer_name": "李某某",
+      "customer_phone": "13810240001",
+      "age": 35,
+      "gender": "男性",
+      "occupation_name": "软件工程师",
+      "occupation_class": 1,
+      "height_cm": 180.5,
+      "weight_kg": 94.5,
+      "bmi": 29.0,
+      "is_smoking": false,
+      "is_drinking": false,
+      "diseases": ["脂肪肝", "胰腺回声增强", "QRS时限增宽", "屈光不正"],
+      "disease_severity": "轻度",
+      "systolic_bp": 133,
+      "diastolic_bp": 81,
+      "on_medication": false,
+      "has_complication": false,
+      "liver_function_normal": true
+    },
+    "hit_rules": [
+      {
+        "rule_code": "UW-CC-007",
+        "legacy_rule_id": "RULE-007",
+        "rule_name": "BMI偏高加费承保规则",
+        "rule_type": "核保规则",
+        "risk_group": "metric:bmi",
+        "priority": 10,
+        "conclusion": "加费承保",
+        "extra_rate": 15,
+        "exclusion_part": null,
+        "defer_months": null,
+        "rule_description": "BMI在27到32中之间，加费承保，加费比例15%。",
+        "hit_elements_text": "BMI=29.0",
+        "hit_evidences": [
+          { "field": "bmi", "field_cn": "BMI", "op": "gte", "threshold": 27, "actual_value": 29.0, "display_text": "BMI=29.0 (≥27)" },
+          { "field": "bmi", "field_cn": "BMI", "op": "lte", "threshold": 32, "actual_value": 29.0, "display_text": "BMI=29.0 (≤32)" }
+        ],
+        "is_group_winner": true,
+        "overridden_by_rule_code": null
+      },
+      {
+        "rule_code": "UW-CC-010",
+        "legacy_rule_id": "RULE-010",
+        "rule_name": "脂肪肝轻度除外责任规则",
+        "rule_type": "核保规则",
+        "risk_group": "disease:脂肪肝",
+        "priority": 22,
+        "conclusion": "除外责任",
+        "extra_rate": null,
+        "exclusion_part": "脂肪肝及其并发症",
+        "defer_months": null,
+        "rule_description": "脂肪肝轻度除外责任",
+        "hit_elements_text": "疾病=脂肪肝，病情程度=轻度",
+        "hit_evidences": [
+          { "field": "diseases", "field_cn": "疾病", "op": "has", "threshold": "脂肪肝", "actual_value": ["脂肪肝"], "display_text": "疾病=脂肪肝" },
+          { "field": "disease_severity", "field_cn": "病情程度", "op": "eq", "threshold": "轻度", "actual_value": "轻度", "display_text": "病情程度=轻度" }
+        ],
+        "is_group_winner": true,
+        "overridden_by_rule_code": null
+      }
+    ],
+    "overridden_rules": [],
+    "risk_highlights": [
+      { "label": "BMI 29.0（肥胖）", "level": "YELLOW", "detail": "落入健康险 [27, 32] 区间触发 15% 加费；临界低于重疾险 BMI≥30 拒保阈值。" },
+      { "label": "轻至中度脂肪肝（肝功 ALT 36 正常）", "level": "YELLOW", "detail": "健康险对脂肪肝及其并发症作除外责任处理；寿险与重疾险可正常承保。" },
+      { "label": "胰腺回声增强 & 心电图 QRS 时限增宽", "level": "RED", "detail": "规则库无直接自动放行条目，已触发工单 WO-20261210-0181 转人工核保师结合专科复查确认。" },
+      { "label": "血压 133/81 mmHg & 血尿常规正常", "level": "GREEN", "detail": "各项基础生化及尿常规阴性，无明显靶器官损害迹象。" }
+    ],
+    "multi_product_matrix": [
+      {
+        "product_code": "LIFE-004",
+        "product_name": "定期寿险家庭版",
+        "product_category": "寿险",
+        "decision_stage": "STAGE_2_UNDERWRITING",
+        "conclusion": "标准体承保",
+        "traffic_light": "GREEN",
+        "extra_rate": null,
+        "exclusion_part": "-",
+        "defer_months": null,
+        "hit_rule_codes": [],
+        "need_manual_review": true,
+        "summary_tip": "标准体预判（建议人工复核胰腺回声增强与QRS增宽）"
+      },
+      {
+        "product_code": "HEALTH-001",
+        "product_name": "安心健康保2024",
+        "product_category": "健康险",
+        "decision_stage": "STAGE_2_UNDERWRITING",
+        "conclusion": "加费承保+除外责任",
+        "traffic_light": "YELLOW",
+        "extra_rate": 15,
+        "exclusion_part": "脂肪肝及其并发症",
+        "defer_months": null,
+        "hit_rule_codes": ["UW-CC-007", "UW-CC-010"],
+        "need_manual_review": true,
+        "summary_tip": "加费15% + 除外脂肪肝及其并发症"
+      },
+      {
+        "product_code": "CI-001",
+        "product_name": "守护重疾保终身版",
+        "product_category": "重疾险",
+        "decision_stage": "STAGE_2_UNDERWRITING",
+        "conclusion": "标准体承保",
+        "traffic_light": "GREEN",
+        "extra_rate": null,
+        "exclusion_part": "-",
+        "defer_months": null,
+        "hit_rule_codes": [],
+        "need_manual_review": true,
+        "summary_tip": "标准体预判（BMI 29.0 临界低于重疾险 30 拒保线）"
+      },
+      {
+        "product_code": "ACC-001",
+        "product_name": "出行意外保综合计划",
+        "product_category": "意外险",
+        "decision_stage": "STAGE_2_UNDERWRITING",
+        "conclusion": "标准体承保",
+        "traffic_light": "GREEN",
+        "extra_rate": null,
+        "exclusion_part": "-",
+        "defer_months": null,
+        "hit_rule_codes": [],
+        "need_manual_review": false,
+        "summary_tip": "修正 UW-CC-023 后：1类职业且无意外高危因素，标准体承保"
+      }
+    ],
+    "knowledge_enrichment": {
+      "overall_jargon_translation": "“加费承保（15%）+ 除外责任（脂肪肝及其并发症）”的意思是：您的保单依然可以正常生效保障绝大多数大病和住院医疗！其中因为 BMI 29.0 偏胖导致整体代谢风险略高，保费比标准人群上浮 15%；同时仅对‘脂肪肝及其直接引发的并发症’住院费用免除赔付，其他与脂肪肝无关的意外、感染、恶性肿瘤或心脑血管治疗依然正常按合同理赔。",
+      "reversible_actions": [
+        "【减重降 BMI 取消 15% 加费】您身高 180.5cm，只要通过低糖低脂饮食+每周 150 分钟有氧运动，将体重从 94.5kg 安全减至 87.5kg 以下（BMI < 27.0），即可退出健康险 UW-CC-007 加费区间！",
+        "【逆转轻度脂肪肝解除除外】减重 5%~10% 并严格忌酒 3~6 个月后复查肝脏彩超与肝功能，若脂肪肝消退且转氨酶持续正常，可提交复查报告申请取消除外责任、恢复标准体承保。"
+      ],
+      "disease_cards": [
+        {
+          "disease_id": "DIS_015",
+          "disease_name": "脂肪肝",
+          "plain_explanation": "脂肪肝是指甘油三酯等脂质在肝细胞内过度蓄积所引起的肝脏病变，常见于超重肥胖、高脂高糖饮食或缺乏运动人群。早期单纯性轻至中度脂肪肝无明显症状且完全可逆，但长期放任可能进展为脂肪性肝炎或肝纤维化。",
+          "underwriting_focus": "超声分级（轻/中/重度）、是否酒精性或合并转氨酶升高（NASH）、血糖血脂与BMI指标。",
+          "jargon_translation": "健康险对轻度脂肪肝通常先除外脂肪肝及其并发症治疗责任，其余疾病正常保障。",
+          "reversible_advice": "严格控糖减重 5%-10% 并坚持有氧运动 3-6 个月后复查肝脏B超与肝功正常，可申请复议标体。",
+          "required_materials": {
+            "outpatient_records": ["近1年体检总检报告或消化科门诊随访记录"],
+            "inpatient_records": [],
+            "blood_and_lab": ["近期肝功能全套（ALT、AST、GGT、胆红素）", "血脂四项及空腹血糖"],
+            "imaging": ["近期肝脏B超报告（明确脂肪肝分级及门静脉情况）"],
+            "pathology": []
+          },
+          "missing_material_impact": "缺少肝功能生化报告将无法排除脂肪性肝炎（NASH），可能导致结论从除外降级为延期或拒保。",
+          "authoritative_sources": [
+            {
+              "source_name": "默沙东诊疗手册大众版",
+              "article_title": "脂肪性肝病 - 肝脏及胆囊疾病",
+              "url": "https://www.msdmanuals.cn/home/liver-and-gallbladder-disorders/manifestations-of-liver-disease/steatotic-liver-disease",
+              "last_updated": "2025-08-04"
+            }
+          ]
+        }
+      ]
+    },
+    "audit_timeline": [
+      {
+        "id": 1,
+        "entity_type": "CASE",
+        "entity_id": "181",
+        "action": "AUTO_EVALUATE",
+        "actor_name": "确定性核保引擎 v1.0",
+        "actor_role": "SYSTEM_ENGINE",
+        "reason": "前置投保规则通过；命中 UW-CC-007(加费15%) 与 UW-CC-010(除外脂肪肝)；检测到未覆盖异常[胰腺回声增强, QRS时限增宽]，自动生成工单 WO-20261210-0181 转人工复核。",
+        "created_at": "2026-12-10 15:36:40"
+      }
+    ]
+  },
+  "agent_card_for_integrated_doc": {
+    "card_key": "default",
+    "agent_name": "林瑞泰",
+    "phone": "139-1088-6688",
+    "license_no": "02002811000080002026",
+    "organization": "瑞泰人寿保险有限公司 · 北京分公司营业总部",
+    "title": "高级核保风险规划师",
+    "wechat_id": "ruitai_advisor_01",
+    "wechat_qr_url": "",
+    "slogan": "前置客观预核保 · 不留拒保记录 · 协助定制最优保障组合"
+  }
+}

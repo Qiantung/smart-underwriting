@@ -1,0 +1,27 @@
+# Python & SQLite
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+backend/.env
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+backend/data/uploads/*
+!backend/data/uploads/.gitkeep
+
+# Node & Vite & Capacitor
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/ios/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+*.log
