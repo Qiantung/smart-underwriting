@@ -1,0 +1,182 @@
+{# B 端渲染上下文：case=CaseSnapshot，agent_card=已按 agent_card_key 查询的名片，
+   options=IntegratedDocExportRequest。也可直接展开样例 JSON 和请求字段传入。
+   图片和 PDF 共用本模板，format 由导出服务处理。 #}
+{% autoescape true %}
+{% set case = case | default(case_snapshot) %}
+{% set card = agent_card | default(agent_card_for_integrated_doc | default(none)) %}
+{% set opts = options | default({}) %}
+{% set conclusion_on = opts.include_conclusion | default(include_conclusion | default(true)) %}
+{% set science_on = opts.include_medical_science | default(include_medical_science | default(true)) %}
+{% set materials_on = opts.include_material_checklist | default(include_material_checklist | default(true)) %}
+{% set card_on = opts.attach_agent_card | default(attach_agent_card | default(true)) %}
+{% set knowledge = case.knowledge_enrichment | default({}, true) %}
+{% set diseases = knowledge.disease_cards | default([], true) %}
+{% set groups = [('outpatient_records','门诊记录'), ('inpatient_records','住院记录'),
+                 ('blood_and_lab','血检生化'), ('imaging','影像检查'), ('pathology','病理报告')] %}
+{% macro reference() %}案件 {{ case.case_id }}{% if case.created_at | default(none) %} · {{ (case.created_at|string)[:10]|replace('-', '.') }}{% endif %}{% endmacro %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>预核保咨询摘要</title>
+<style>
+* { box-sizing: border-box; }
+html { font-size: 16px; background: white; }
+body { margin: 0; color: #123d39; font: 1.5rem/1.55 "Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif; overflow-wrap: anywhere; }
+main { max-width: 62.5rem; margin: auto; background: #f1f8f5; padding-bottom: 1.6rem; }
+header { position: relative; background: #d8f5eb; padding: 2.55rem 5.5% 6.8rem; border-radius: 0 0 3rem 3rem; }
+h1,h2,h3,p,ul { margin: 0; }
+h1 { margin: 1.2rem 0 .8rem; font-size: 3.4rem; line-height: 1.14; }
+h2 { font-size: 1.9rem; line-height: 1.35; }
+h3 { color: #007968; font-size: 2rem; }
+.brand,.eyebrow,.code { color: #007968; font-size: 1.25rem; font-weight: 700; }
+.subtitle { max-width: 81%; font-size: 1.38rem; }
+.seal { position: absolute; right: 8.5%; top: 4.3rem; width: 7.5rem; height: 8.5rem; }
+.content { position: relative; margin: -4.4rem 5.3% 0; }
+.panel,.agent,.review { margin-bottom: 1.25rem; border-radius: 1.35rem; padding: 1.65rem 1.9rem; background: white; }
+.summary { padding-bottom: 2.6rem; }
+.decision { margin: .55rem 0 1rem; font-size: 2.45rem; }
+.metric { display: inline-block; margin: 0 2.2rem .3rem 0; font-size: 1.45rem; }
+.metric small,.source,.meta,footer { color: #486763; }
+.metric strong { color: #007968; font-size: 2.45rem; margin-left: .65rem; }
+.rule,.item { display: flex; align-items: baseline; margin-top: 1rem; gap: 1.2rem; }
+.rule { font-size: 1.28rem; }
+.code { flex: 0 0 8.7rem; }
+.review { background: #fff0d8; font-size: 1.3rem; }
+.review strong { color: #854b12; margin-right: 1.25rem; }
+.chapter + .chapter { border-top: 1px solid #a6dccf; margin-top: 2.25rem; padding-top: 2rem; }
+.chapter h2 { display: flex; align-items: center; gap: 1.1rem; }
+.icon { width: 3.25rem; height: 3.25rem; padding: .55rem; border-radius: .8rem; color: #007968; background: #d8f5eb; }
+.disease { margin-top: 1.75rem; }
+.disease p { margin-top: 1rem; }
+.source,.meta,footer { font-size: 1.12rem; }
+.source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 1.65rem; }
+a { color: #24675f; text-underline-offset: .18em; }
+.item { margin: 1.55rem 0; }
+.item::before { content: ""; flex: 0 0 .8rem; height: .8rem; background: #007968; border-radius: 100%; }
+.item b { flex: 0 0 9.6rem; }
+.muted { color: #486763; font-size: 1.18rem; }
+.agent { background: #d8f5eb; display: flow-root; }
+.agent h2 { display: inline-block; margin: .4rem 1.8rem .45rem 0; }
+.agent .org { font-size: 1.25rem; }
+.qr { float: right; width: 7rem; height: 7rem; object-fit: contain; padding: .35rem; background: white; }
+.case-ref { clear: both; text-align: right; }
+footer { border-top: 2px solid #a6dccf; margin-top: 2rem; padding-top: 1rem; }
+.demo { text-align: right; }
+@media screen and (max-width: 650px) {
+  html { font-size: 12px; }
+  h1 { font-size: 2.65rem; } .seal { width: 4.5rem; height: 5rem; right: 5%; }
+  .content { margin-left: 4%; margin-right: 4%; }
+  .panel,.agent,.review { padding: 1.4rem; }
+  .item b { flex-basis: 5rem; } .rule,.item { gap: .65rem; }
+}
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  html { font-size: 9.6px; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  header,.summary,.agent,.review,.rule,.item,.source,footer { break-inside: avoid; }
+  h1,h2,h3 { break-after: avoid; }
+  .panel { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  p { orphans: 2; widows: 2; }
+}
+</style>
+</head>
+<body><main>
+<header>
+  <p class="brand">瑞泰人寿　/　预核保服务</p>
+  <h1>预核保咨询摘要</h1>
+  <p class="subtitle">{{ case.customer_name_masked }}　/　{{ case.product_name }}　/　{{ case.product_code }}</p>
+  <svg class="seal" viewBox="0 0 120 136" aria-hidden="true">
+    <rect x="13" width="94" height="111" rx="15" fill="#a6dccf"/>
+    <rect y="12" width="94" height="111" rx="15" fill="white"/>
+    <path d="M22 50h51 M22 66h39" stroke="#007968" stroke-width="4"/>
+    <circle cx="85" cy="106" r="28" fill="#007968"/>
+    <path d="m71 105 10 10 18-19" fill="none" stroke="white" stroke-width="4"/>
+  </svg>
+</header>
+<div class="content">
+{% if conclusion_on %}
+  <section class="panel summary">
+    <p class="eyebrow">预核保参考结论</p><h2 class="decision">{{ case.conclusion }}</h2>
+    {% if case.extra_rate | default(none) is not none %}
+      <p class="metric"><small>加费比例</small><strong>{{ case.extra_rate }}%</strong></p>
+    {% elif case.extra_fee_display | default('-') not in [none, '', '-'] %}
+      <p class="metric">{{ case.extra_fee_display }}</p>
+    {% endif %}
+    {% if case.exclusion_part | default('-') not in [none, '', '-'] %}
+      <p class="metric"><small>除外范围</small>　{{ case.exclusion_part }}</p>
+    {% endif %}
+    {% if case.defer_months | default(none) is not none %}<p class="metric">延期 {{ case.defer_months }} 个月</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>结论依据</h2>
+    {% for rule in case.hit_rules | default([], true) %}
+      <p class="rule"><b class="code">{{ rule.rule_code }}</b><span>{{ rule.hit_elements_text | default('', true) }}{% if rule.hit_elements_text | default('') %} · {% endif %}{{ rule.rule_description | default(rule.rule_name, true) }}</span></p>
+    {% else %}<p class="muted">案件快照未记录命中规则。</p>{% endfor %}
+  </section>
+  {% if case.need_manual_review | default(false) %}
+    <aside class="review"><strong>{{ '待人工复核' if case.review_status | default('') == 'PENDING_REVIEW' else '人工复核记录' }}</strong>
+      {{ case.manual_review_reasons | default([], true) | join(' ') }}
+    </aside>
+  {% endif %}
+{% endif %}
+{% if science_on or materials_on %}
+<div class="panel">
+  {% if science_on %}
+  <section class="chapter">
+    <h2><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 5q8-2 14 2 6-4 14-2v21q-8-2-14 2-6-4-14-2z M16 7v21" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>疾病科普</h2>
+    {% for disease in diseases %}
+    <article class="disease">
+      <h3>{{ disease.disease_name }}是什么？</h3>
+      <p>{{ disease.plain_explanation }}</p>
+      {% if disease.underwriting_focus | default('') %}<p>核保关注：{{ disease.underwriting_focus }}</p>{% endif %}
+      {% for source in disease.authoritative_sources | default([], true) %}
+        <div class="source"><span>来源　{% if (source.url | default('', true)).startswith(('https://','http://')) %}<a href="{{ source.url }}">{{ source.source_name }}《{{ source.article_title }}》</a>{% else %}{{ source.source_name }}《{{ source.article_title }}》{% endif %}</span>
+        {% if source.last_updated | default('') %}<span>更新　{{ source.last_updated }}</span>{% endif %}</div>
+      {% endfor %}
+    </article>
+    {% else %}<p class="muted">本次咨询暂无疾病科普资料。</p>{% endfor %}
+  </section>
+  {% endif %}
+  {% if materials_on %}
+  <section class="chapter">
+    <h2><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="m2 8 2 2 4-5 M12 8h18 M2 16l2 2 4-5 M12 16h18 M2 24l2 2 4-5 M12 24h18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>建议补充资料</h2>
+    {% set found = namespace(any=false) %}
+    {% for key,label in groups %}
+      {% set group = namespace(entries=[]) %}
+      {% for disease in diseases %}
+        {% set materials = disease.required_materials | default({}, true) %}
+        {% set group.entries = group.entries + (materials[key] | default([], true) | list) %}
+      {% endfor %}
+      {% if group.entries %}
+        {% set found.any = true %}
+        <div class="item"><b>{{ label }}</b><span>{{ group.entries | unique | join('；') }}</span></div>
+      {% endif %}
+    {% endfor %}
+    {% if not found.any %}<p class="muted">案件快照暂无补充资料清单。</p>{% endif %}
+    {% for disease in diseases if disease.missing_material_impact | default('') %}
+      <p class="muted">{{ disease.disease_name }} · {{ disease.missing_material_impact }}</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% if card_on and card %}
+<section class="agent">
+  {% if card.wechat_qr_url | default('', true) %}<img class="qr" src="{{ card.wechat_qr_url }}" alt="代理人微信二维码">{% endif %}
+  <p class="eyebrow">销售人员电子名片</p>
+  <h2>{{ card.agent_name }}</h2><span>{{ card.phone | default('', true) }}</span>
+  <p class="org">{{ card.organization | default('', true) }}</p>
+  {% if card.license_no | default('') %}<p class="meta">执业证号　{{ card.license_no }}</p>{% endif %}
+  <p class="meta case-ref">{{ reference() }}</p>
+</section>
+{% endif %}
+<footer>
+  {% if not (card_on and card) %}<p>{{ reference() }}</p>{% endif %}
+  <p>{{ case.disclaimer | default('本核保结论由智能核保系统自动生成，仅供参考。最终承保结论以保险公司正式核保意见为准。', true) }}</p>
+  {% if is_demo | default(false) %}<p class="demo">课程演示样例</p>{% endif %}
+</footer>
+</div></main></body>
+</html>
+{% endautoescape %}
