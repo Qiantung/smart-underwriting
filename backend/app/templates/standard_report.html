@@ -1,0 +1,117 @@
+{# 标准报告渲染上下文：case 为 GET /api/v1/cases/{case_id} 返回的 CaseSnapshot。
+   使用 03_case_report_snapshot.json 时，传入 case=sample["case_snapshot"]。 #}
+{% autoescape true %}
+{% set rules = case.hit_rules | default([], true) %}
+{% set knowledge = case.knowledge_enrichment | default({}, true) %}
+{% set groups = [('outpatient_records','门诊病历'), ('inpatient_records','住院记录'),
+                 ('blood_and_lab','血检生化'), ('imaging','影像心电'), ('pathology','病理报告')] %}
+{% set levels = {'RED':'红色', 'YELLOW':'黄色', 'GREEN':'绿色'} %}
+{% set statuses = {'AUTO_APPROVED':'自动审核通过', 'PENDING_REVIEW':'待人工复核',
+                   'CONFIRMED':'人工确认初审结论', 'OVERRIDDEN':'人工改判'} %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>核保结论报告 · {{ case.case_id }}</title>
+  <style>
+    @page { size: A4 portrait; margin: 25mm 24mm 20mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #222; font: 10pt/1.5 "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", sans-serif; }
+    main { max-width: 210mm; margin: auto; background: white; }
+    h1 { margin: 0 0 6mm; font-size: 21pt; text-align: center; }
+    h2 { margin: 5mm 0 2.5mm 1.8mm; font-size: 15pt; }
+    h3 { margin: 4mm 0 1mm; font-size: 11pt; }
+    h1, h2, h3 { break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { border: .2mm solid #888; padding: 2.4mm 2.6mm; vertical-align: middle; overflow-wrap: anywhere; }
+    th { background: #f2f2f2; text-align: left; }
+    .label { width: 13.5%; }
+    thead th { background: #eee; text-align: center; }
+    thead { display: table-header-group; }
+    tr, li { break-inside: avoid; }
+    p, ul { margin: 1.2mm 0; }
+    ul { padding-left: 1.6em; }
+    .note { white-space: pre-line; }
+    .level { font-weight: bold; }
+    .RED { color: #9b2828; } .YELLOW { color: #815900; } .GREEN { color: #25623c; }
+    @media screen {
+      body { background: #f1f1f1; }
+      main { padding: 25mm 24mm 20mm; min-height: 297mm; }
+    }
+    @media screen and (max-width: 640px) {
+      main { padding: 18px 10px; }
+      th, td { padding: 5px; }
+    }
+    @media print {
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .supplement { break-before: page; }
+      .supplement > h2:first-child { margin-top: 0; }
+    }
+  </style>
+</head>
+<body><main>
+  <h1>核保结论报告</h1>
+  <h2 id="details">核保详情</h2>
+  <table aria-labelledby="details">
+    <colgroup><col class="label"><col><col class="label"><col></colgroup>
+    <tbody>
+      <tr><th>结论编号</th><td>{{ case.case_id }}</td><th>核保结论</th><td>{{ case.conclusion }}</td></tr>
+      <tr><th>用户姓名</th><td>{{ case.customer_name_masked | default('-', true) }}</td><th>手机号</th><td>{{ case.customer_phone_masked | default('-', true) }}</td></tr>
+      <tr><th>咨询产品</th><td>{{ case.product_name }}</td><th>产品编码</th><td>{{ case.product_code }}</td></tr>
+      <tr><th>会话ID</th><td>{{ case.session_id if case.session_id is defined and case.session_id is not none else '-' }}</td><th>任务ID</th><td>{{ case.task_id }}</td></tr>
+      <tr><th>核保要素</th><td colspan="3">{{ case.elements_display_text | default('-', true) }}</td></tr>
+      <tr><th>除外部位</th><td colspan="3">{{ case.exclusion_part | default('-', true) }}</td></tr>
+      <tr><th>加费信息</th><td colspan="3">{{ case.extra_fee_display | default(('加费比例: %s%%' | format(case.extra_rate)) if case.extra_rate | default(none) is not none else '-', true) }}</td></tr>
+      <tr><th>延期月数</th><td>{{ case.defer_display | default((case.defer_months|string ~ '个月') if case.defer_months | default(none) is not none else '-', true) }}</td><th>是否转人工</th><td>{{ '是' if case.need_manual_review else '否' }}</td></tr>
+      <tr><th>工单号</th><td>{{ case.work_order_no | default('-', true) }}</td><th>创建时间</th><td>{{ case.created_at | string | replace('T', ' ') }}</td></tr>
+      <tr><th>核保规则</th><td colspan="3">{{ case.hit_rule_codes_str | default(rules | map(attribute='rule_code') | join(', ') or '-', true) }}</td></tr>
+      <tr><th>免责声明</th><td colspan="3">{{ case.disclaimer | default('本核保结论由智能核保系统自动生成，仅供参考。最终承保结论以保险公司正式核保意见为准。', true) }}</td></tr>
+    </tbody>
+  </table>
+  <h2 id="rules">核保规则详情</h2>
+  <table aria-labelledby="rules">
+    <colgroup><col style="width:12%"><col style="width:25%"><col style="width:37.5%"><col></colgroup>
+    <thead><tr><th scope="col">规则ID</th><th scope="col">规则名称</th><th scope="col">核保描述</th><th scope="col">命中要素</th></tr></thead>
+    <tbody>
+    {% for rule in rules %}
+      <tr><td>{{ rule.rule_code }}</td><td>{{ rule.rule_name }}</td><td>{{ rule.rule_description | default('-', true) }}</td><td>{{ rule.hit_elements_text | default('-', true) }}</td></tr>
+    {% else %}
+      <tr><td colspan="4">本案无生效的命中规则。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <section class="supplement">
+    <h2>核保补充说明</h2>
+    <h3>对话问答摘要</h3>
+    <p class="note">{{ case.dialogue_summary | default('暂无问答摘要。', true) }}</p>
+    <h3>核心风险点</h3>
+    <ul>
+      {% for risk in case.risk_highlights | default([], true) %}
+      <li><span class="level {{ risk.level if risk.level in levels else '' }}">{{ levels.get(risk.level, '未分级') }}</span> · <strong>{{ risk.label }}</strong>　{{ risk.detail }}</li>
+      {% else %}<li>案件快照暂无风险标注。</li>{% endfor %}
+    </ul>
+    <h3>建议补充资料</h3>
+    {% set found = namespace(materials=false) %}
+    {% for disease in knowledge.disease_cards | default([], true) %}
+      {% set materials = disease.required_materials | default({}, true) %}
+      {% for key, label in groups if materials[key] | default([], true) %}
+        {% set found.materials = true %}
+        <p><strong>{{ disease.disease_name }} · {{ label }}</strong>　{{ materials[key] | join('；') }}</p>
+      {% endfor %}
+      {% if disease.missing_material_impact | default('') %}<p>缺项影响：{{ disease.missing_material_impact }}</p>{% endif %}
+    {% endfor %}
+    {% if not found.materials %}<p>案件快照暂无补充资料清单。</p>{% endif %}
+    {% if case.need_manual_review or case.review_status | default('') in ['CONFIRMED','OVERRIDDEN'] %}
+    <h3>人工复核</h3>
+    <p>复核状态：{{ statuses.get(case.review_status | default(''), '未记录') }}</p>
+    {% for reason in case.manual_review_reasons | default([], true) %}<p>{{ reason }}</p>{% endfor %}
+    {% if case.review_status | default('') == 'OVERRIDDEN' %}<p>初审结论：{{ case.initial_conclusion }}　改判结论：{{ case.conclusion }}</p>{% endif %}
+    {% if case.review_comment | default('') %}<p>复核意见：{{ case.review_comment }}</p>{% endif %}
+    {% if case.reviewed_by | default('') %}<p>复核人：{{ case.reviewed_by }}</p>{% endif %}
+    {% if case.reviewed_at | default('') %}<p>复核时间：{{ case.reviewed_at }}</p>{% endif %}
+    {% endif %}
+  </section>
+</main></body>
+</html>
+{% endautoescape %}
