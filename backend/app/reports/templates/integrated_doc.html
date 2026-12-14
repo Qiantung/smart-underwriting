@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>整合咨询文档</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body class="doc doc--integrated">
+  <header class="doc__header">
+    <div class="brand"><div class="brand__mark">瑞</div><div><h1>代理人整合咨询文档</h1><p class="brand__sub">INTEGRATED CONSULTATION DOCUMENT</p></div></div>
+    <div class="doc__meta">案件编号：<strong>{{ data.case_id or '-' }}</strong><br>客户：<strong>{{ data.customer_name_masked or '-' }}</strong></div>
+  </header>
+
+  {% if options.include_conclusion %}
+  <section class="panel">
+    <h2>核保结论摘要</h2>
+    <p class="conclusion__verdict">{{ data.conclusion or data.final_conclusion or '-' }}</p>
+    <p>{{ data.elements_display_text or '' }}</p>
+    {% if data.dialogue_summary %}<p class="muted">问答摘要：{{ data.dialogue_summary }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if options.include_medical_science %}
+  <section class="panel">
+    <h2>医学科普与人话解释</h2>
+    <p>{{ (data.knowledge_enrichment or {}).overall_jargon_translation or '暂无。' }}</p>
+    {% for card in (data.knowledge_enrichment or {}).disease_cards or [] %}
+      <h3>{{ card.disease_name }}</h3><p>{{ card.plain_explanation }}</p>
+      <p class="muted">术语翻译：{{ card.jargon_translation or '-' }}</p>
+    {% else %}<p class="muted">暂无疾病科普卡片。</p>{% endfor %}
+  </section>
+  {% endif %}
+
+  {% if options.include_material_checklist %}
+  <section class="panel">
+    <h2>补充资料清单</h2>
+    {% for card in (data.knowledge_enrichment or {}).disease_cards or [] %}
+      <h3>{{ card.disease_name }}</h3>
+      {% for k, v in (card.required_materials or {}).items() %}
+        {% if v %}<p class="material"><strong>{{ {'outpatient_records':'门诊','inpatient_records':'住院','blood_and_lab':'血检化验','imaging':'影像','pathology':'病理'}.get(k, k) }}：</strong>{{ v|join('；') }}</p>{% endif %}
+      {% endfor %}
+      <p class="muted">缺失影响：{{ card.missing_material_impact or '-' }}</p>
+    {% else %}<p class="muted">暂无补充资料清单。</p>{% endfor %}
+  </section>
+  {% endif %}
+
+  {% if options.attach_agent_card and agent_card %}
+  <section class="panel">
+    <h2>专属顾问电子名片</h2>
+    <div class="agent-card">
+      {% if agent_card.wechat_qr_url %}<img class="agent-card__qr" src="{{ agent_card.wechat_qr_url }}" alt="二维码">{% endif %}
+      <div>
+        <div class="agent-card__name">{{ agent_card.agent_name }}</div>
+        <div>{{ agent_card.title }} · {{ agent_card.organization }}</div>
+        <div>电话：{{ agent_card.phone }}　执业证号：{{ agent_card.license_no }}</div>
+        <div>微信：{{ agent_card.wechat_id or '-' }}</div>
+        <div class="muted">{{ agent_card.slogan }}</div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <footer class="disclaimer"><strong>免责声明：</strong>{{ data.disclaimer or '本核保结论由智能核保系统自动生成，仅供参考。最终承保结论以保险公司正式核保意见为准。' }}</footer>
+</body>
+</html>

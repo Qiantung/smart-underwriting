@@ -1,0 +1,98 @@
+{
+  "_meta": {
+    "name": "成员B本地兜底医学知识库",
+    "version": "1.0.0",
+    "description": "成员E medical_knowledge.json 尚未交付时的本地最小可用知识库；外部文件优先加载。"
+  },
+  "diseases": {
+    "脂肪肝": {
+      "disease_id": "DIS_015",
+      "disease_name": "脂肪肝",
+      "aliases": ["脂肪肝", "肝脂肪浸润", "轻至中度脂肪肝"],
+      "plain_explanation": "脂肪肝是肝细胞内脂肪沉积过多形成的常见体检异常，多数人没有明显不适，常通过腹部超声发现。它与体重、血脂、血糖和饮酒习惯密切相关。",
+      "underwriting_focus": "核保主要关注脂肪肝程度、肝功能是否异常、是否伴有血糖血脂异常或并发症。",
+      "jargon_translation": "简单说，就是肝脏里堆了点油；轻度且肝功能正常时，通常重点看体重和代谢指标。",
+      "reversible_advice": "控制体重、规律有氧运动、减少精制糖和酒精摄入，3-6个月后复查肝功与超声。",
+      "required_materials": {
+        "outpatient_records": ["近半年门诊病历或复查记录"],
+        "inpatient_records": [],
+        "blood_and_lab": ["肝功能ALT/AST", "空腹血糖", "血脂四项"],
+        "imaging": ["腹部彩超报告"],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少肝功能或超声分级时，无法判断脂肪肝程度及是否伴随代谢异常。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "脂肪性肝病 - 肝脏及胆囊疾病",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/liver-and-gallbladder-disorders/fatty-liver-disease",
+          "last_updated": "2025-08-04"
+        }
+      ]
+    },
+    "甲状腺结节": {
+      "disease_id": "DIS_021",
+      "disease_name": "甲状腺结节",
+      "aliases": ["甲状腺结节", "甲状腺肿物"],
+      "plain_explanation": "甲状腺结节是甲状腺内出现的局灶性病变，绝大多数为良性，通过超声和TI-RADS分级评估风险。",
+      "underwriting_focus": "核保关注结节大小、TI-RADS分级、是否有淋巴结异常及甲功情况。",
+      "jargon_translation": "TI-RADS分级类似结节的‘风险评分’，数字越高代表需要进一步评估的可能性越大。",
+      "reversible_advice": "按医嘱定期复查甲状腺超声；避免盲目穿刺或服药，保持规律作息。",
+      "required_materials": {
+        "outpatient_records": ["内分泌科或甲状腺外科门诊记录"],
+        "inpatient_records": [],
+        "blood_and_lab": ["甲状腺功能三项或五项"],
+        "imaging": ["甲状腺彩超报告（含TI-RADS分级与结节最大径）"],
+        "pathology": ["如有穿刺：细针穿刺病理报告"]
+      },
+      "missing_material_impact": "缺少TI-RADS分级和结节大小时，无法完成结节风险分层。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "甲状腺结节 - 内分泌疾病",
+          "url": "https://www.msdmanuals.cn/home/endocrine-disorders/thyroid-disorders/thyroid-nodules",
+          "last_updated": "2025-07-18"
+        }
+      ]
+    },
+    "高血压": {
+      "disease_id": "DIS_003",
+      "disease_name": "高血压",
+      "aliases": ["高血压", "血压高"],
+      "plain_explanation": "高血压是以体循环动脉压升高为主要表现的慢性疾病，诊断需要多次规范测量。",
+      "underwriting_focus": "核保关注血压水平、分级、是否服药控制、有无心脑肾并发症。",
+      "jargon_translation": "血压像水管里的水压，长期水压偏高会增加心脏和血管负担。",
+      "reversible_advice": "低盐饮食、规律运动、控制体重，按医嘱规范测量并记录家庭血压。",
+      "required_materials": {
+        "outpatient_records": ["近3个月门诊血压记录"],
+        "inpatient_records": [],
+        "blood_and_lab": ["肾功能", "电解质", "尿常规"],
+        "imaging": ["心电图", "心脏超声（如有）"],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少规范血压记录或并发症筛查结果时，难以判断控制情况。",
+      "authoritative_sources": [
+        {
+          "source_name": "世界卫生组织",
+          "article_title": "高血压",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+          "last_updated": "2025-06-12"
+        }
+      ]
+    }
+  },
+  "jargon_translations": {
+    "标准体承保": "按常规条件承保，不额外加费，也不单独除外某个部位或疾病。",
+    "加费承保": "可以承保，但因为风险高于平均，保费在标准保费基础上增加一定比例。",
+    "除外责任": "可以承保，但某些特定疾病或部位相关的理赔不在保障范围内，其他责任通常不受影响。",
+    "延期承保": "当前信息不足以判断风险，需要过一段时间、复查后再决定是否承保。",
+    "拒保": "根据当前规则与资料，暂时无法提供该险种保障。",
+    "BMI": "身体质量指数，用体重除以身高平方得到的数值，用来粗略判断是否超重或肥胖。",
+    "TI-RADS": "甲状腺影像报告与数据系统，用分级描述甲状腺结节的超声风险。"
+  },
+  "reversible_actions": {
+    "BMI": ["把BMI逐步降到正常范围", "每周累计150分钟中等强度有氧运动", "减少含糖饮料和夜宵"],
+    "脂肪肝": ["控制体重5%-10%", "戒酒或显著减少饮酒", "3-6个月复查肝功能和腹部超声"],
+    "血压": ["家庭血压规范监测", "每日盐摄入控制在5g以下", "规律作息并控制体重"]
+  }
+}
