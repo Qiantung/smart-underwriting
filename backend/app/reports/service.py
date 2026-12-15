@@ -15,18 +15,29 @@ from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
-from PIL import Image
-from pypdfium2 import PdfDocument
 
+from app.cases.service import get_case_snapshot_by_id
 from app.db.session import db_session
 
 _TEMPLATE_DIR = Path(__file__).with_name("templates")
-_CSS_TEXT = (_TEMPLATE_DIR / "report.css").read_text(encoding="utf-8")
+_OFFICIAL_TEMPLATE_DIR = Path(__file__).resolve().parents[1] / "templates"
+_TEMPLATE_DIRS = [
+    str(path) for path in (_OFFICIAL_TEMPLATE_DIR, _TEMPLATE_DIR) if path.is_dir()
+]
 _ENV = Environment(
-    loader=FileSystemLoader(str(_TEMPLATE_DIR)),
+    loader=FileSystemLoader(_TEMPLATE_DIRS or [str(_TEMPLATE_DIR)]),
     autoescape=select_autoescape(["html", "xml"]),
 )
 DISCLAIMER = "本核保结论由智能核保系统自动生成，仅供参考。最终承保结论以保险公司正式核保意见为准。"
+
+
+def _load_css_text() -> str:
+    """回退模板（reports/templates）需内联 report.css；官方模板自带样式无需注入。"""
+    css_path = _TEMPLATE_DIR / "report.css"
+    try:
+        return css_path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
 
 _ALIASES = {
     "final_conclusion": "conclusion",
@@ -83,7 +94,10 @@ def render_html(report: dict[str, Any], *, kind: str = "standard",
     data = normalize_report(report)
     template_name = "integrated_doc.html" if kind == "integrated" else "standard_report.html"
     template = _ENV.get_template(template_name)
-    return template.render(
+    template_path = Path(template.filename).resolve()
+    uses_fallback_template = template_path.parent == _TEMPLATE_DIR.resolve()
+    html = template.render(
+        case=data,
         data=data,
         traffic=_risk_traffic(data),
         options={
@@ -94,6 +108,11 @@ def render_html(report: dict[str, Any], *, kind: str = "standard",
         },
         agent_card=agent_card,
     )
+    if uses_fallback_template:
+        css_text = _load_css_text()
+        if css_text:
+            return html.replace("</head>", f"<style>{css_text}</style></head>")
+    return html
 
 
 def _chrome_path() -> str | None:
@@ -123,7 +142,6 @@ def _playwright_pdf(html: str) -> bytes:
         try:
             page = browser.new_page()
             page.set_content(html, wait_until="load")
-            page.add_style_tag(content=_CSS_TEXT)
             return page.pdf(format="A4", print_background=True, margin={
                 "top": "14mm", "bottom": "16mm", "left": "12mm", "right": "12mm",
             })
@@ -143,7 +161,6 @@ def _playwright_png(html: str, scale: float) -> bytes:
         try:
             page = browser.new_page(device_scale_factor=scale, viewport={"width": 1120, "height": 1600})
             page.set_content(html, wait_until="load")
-            page.add_style_tag(content=_CSS_TEXT)
             return page.screenshot(full_page=True, type="png")
         finally:
             browser.close()
@@ -156,6 +173,9 @@ def _weasy_pdf(html: str) -> bytes:
 
 
 def _weasy_png(pdf_bytes: bytes, scale: float) -> bytes:
+    from PIL import Image
+    from pypdfium2 import PdfDocument
+
     doc = PdfDocument(io.BytesIO(pdf_bytes))
     try:
         images = [page.render(scale=scale).to_pil().convert("RGB") for page in doc]
@@ -192,24 +212,14 @@ def render_png(report: dict[str, Any], *, scale: float = 2.0, **kwargs: Any) -> 
 
 
 def load_case_report(case_id: int) -> dict[str, Any]:
-    """从 M0 案件表组装标准报告快照；供 GET 契约路由调用。"""
+    """读取标准契约案件快照，供报告路由使用。"""
     with db_session() as conn:
         conn.row_factory = sqlite3.Row
-        row = conn.execute("SELECT * FROM underwriting_cases WHERE id = ?", (case_id,)).fetchone()
-        if not row:
+        case = get_case_snapshot_by_id(conn, case_id)
+        if case is None:
             raise LookupError(f"案件不存在: {case_id}")
-        case = dict(row)
-        hit_rows = conn.execute(
-            "SELECT * FROM case_hit_rules WHERE case_id = ? ORDER BY priority ASC", (case_id,)
-        ).fetchall()
-        audit_rows = conn.execute(
-            "SELECT * FROM audit_logs WHERE entity_type = 'CASE' AND entity_id = ? ORDER BY id", (str(case_id),)
-        ).fetchall()
         card_row = conn.execute("SELECT * FROM agent_cards WHERE is_default = 1 LIMIT 1").fetchone()
-        case["hit_rules"] = [dict(r) for r in hit_rows]
-        case["audit_timeline"] = [dict(r) for r in audit_rows]
         case["agent_card"] = dict(card_row) if card_row else None
-    # M0 表内 dialogue_summary/risk_highlights_json 等字段已在 normalize_report 中统一别名
     return normalize_report(case)
 
 

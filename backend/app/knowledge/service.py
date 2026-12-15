@@ -34,6 +34,7 @@ _CANDIDATE_KB_PATHS = (
     if os.environ.get("KNOWLEDGE_BASE_PATH") else None,
     MEMBER_E_PACK_DIR / "medical_knowledge.json",
     MEMBER_E_PACK_DIR / "medical_knowledge_base.json",
+    Path(__file__).resolve().parents[3] / "deliverables" / "medical_knowledge_base.json",
     Path(__file__).resolve().parents[3] / "docs" / "contracts" / "samples" / "medical_knowledge.json",
     _LOCAL_KB,
 )
@@ -115,7 +116,7 @@ def _normalize_bundle(data: Any) -> dict[str, Any]:
     bundle = _empty_bundle()
     bundle["overall_jargon_translation"] = str(raw.get("overall_jargon_translation") or "")
     actions = raw.get("reversible_actions")
-    bundle["reversible_actions"] = [str(x) for x in actions if isinstance(actions, list) and x]
+    bundle["reversible_actions"] = [str(x) for x in actions if x] if isinstance(actions, list) else []
     cards = raw.get("disease_cards")
     normalized_cards = []
     if isinstance(cards, list):
@@ -129,11 +130,24 @@ def _normalize_bundle(data: Any) -> dict[str, Any]:
 
 def _find_kb_disease(kb: dict[str, Any], disease_name: str) -> tuple[str, dict[str, Any]] | None:
     diseases = kb.get("diseases", {})
-    if disease_name in diseases:
-        return disease_name, diseases[disease_name]
-    for key, item in diseases.items():
+    if isinstance(diseases, dict):
+        exact = diseases.get(disease_name)
+        if isinstance(exact, dict):
+            return disease_name, exact
+        items = ((str(key), item) for key, item in diseases.items())
+    elif isinstance(diseases, list):
+        items = ((str(item.get("disease_name") or ""), item) for item in diseases if isinstance(item, dict))
+    else:
+        return None
+
+    candidates = list(items)
+    for key, item in candidates:
         aliases = item.get("aliases", []) if isinstance(item, dict) else []
-        if disease_name in aliases or disease_name in str(key):
+        if disease_name == key or disease_name in aliases:
+            return key, item
+    for key, item in candidates:
+        aliases = item.get("aliases", []) if isinstance(item, dict) else []
+        if any(disease_name in str(alias) or str(alias) in disease_name for alias in aliases) or disease_name in key or key in disease_name:
             return key, item
     return None
 
@@ -266,7 +280,11 @@ def build_enrichment_bundle(
     else:
         jargon_map = kb.get("jargon_translations", {})
         conclusion_key = (conclusion or "").strip()
-        base_translation = jargon_map.get(
+        card_translations = [
+            card["jargon_translation"] for card in bundle["disease_cards"]
+            if card.get("jargon_translation")
+        ]
+        base_translation = "；".join(card_translations) or jargon_map.get(
             conclusion_key,
             "预核保参考结论仅用于投保前风险沟通，最终以保险公司正式核保意见为准。",
         )
@@ -278,9 +296,14 @@ def build_enrichment_bundle(
 
         action_map = kb.get("reversible_actions", {})
         actions: list[str] = []
-        for key, items in action_map.items():
-            if key in _profile_summary(customer_profile) or key in "、".join(card_names):
-                actions.extend([str(x) for x in items])
+        for card in bundle["disease_cards"]:
+            advice = card.get("reversible_advice")
+            if advice:
+                actions.append(str(advice))
+        if isinstance(action_map, dict):
+            for key, items in action_map.items():
+                if key in _profile_summary(customer_profile) or key in "、".join(card_names):
+                    actions.extend([str(x) for x in items] if isinstance(items, list) else [])
         if not actions:
             actions = [
                 "按医嘱定期复查并将报告留存完整",

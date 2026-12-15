@@ -1,5 +1,4 @@
 """体检报告 PDF/图片多模态解析管道（成员B / M2）。
-
 流程：
 1. 校验扩展名/MIME，保存到 M0 冻结的 backend/data/uploads 目录；
 2. PDF 用 pypdfium2 逐页渲染为高清 PNG（默认 2.5x，约 180~200 DPI）；
@@ -7,7 +6,6 @@
 4. 模型不可用时返回离线结构化兜底结果，保证接口可测；
 5. 抽取结果归一化进 CustomerProfile（与对话采集共用同一档案结构），
    若带 session_id 则回填 sessions.draft_profile_json。
-
 本模块不做任何核保判定。
 """
 from __future__ import annotations
@@ -37,8 +35,8 @@ ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".pdf", ".tif", 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 PDF_EXTENSIONS = {".pdf"}
 
-MODEL_NAME = os.environ.get("LLM_VISION_MODEL", "gpt-4o")
-BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+MODEL_NAME = "gpt-4o"
+BASE_URL = "https://api.openai.com/v1"
 
 
 def _now() -> str:
@@ -109,6 +107,17 @@ def _image_to_data_url(image_bytes: bytes, ext: str = ".jpg") -> str:
 
 def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, Any], str]:
     """调用 OpenAI 兼容视觉模型。无密钥时返回空字典与离线提示。"""
+    try:
+        from dotenv import load_dotenv
+        load_dotenv()
+        # ===== 新增调试打印 =====
+        print("DEBUG api_key:", os.environ.get("LLM_API_KEY"))
+        print("DEBUG vision_model:", os.environ.get("LLM_VISION_MODEL"))
+    except ImportError:
+        pass
+
+    model_name = os.getenv("LLM_VISION_MODEL", MODEL_NAME)
+    base_url = os.getenv("LLM_BASE_URL", BASE_URL).rstrip("/")
     api_key = os.environ.get("LLM_API_KEY")
     if not api_key or api_key.lower().startswith("your_api_key"):
         logger.warning("LLM_API_KEY 未配置，使用离线兜底抽取")
@@ -121,15 +130,17 @@ def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, A
 
     content: list[dict[str, Any]] = [{"type": "text", "text": VISION_USER_HINT}]
     for image_bytes, ext in zip(images, exts):
-        content.append({
-            "type": "image_url",
-            "image_url": {"url": _image_to_data_url(image_bytes, ext), "detail": "high"},
-        })
+        content.append(
+            {
+                "type": "image_url",
+                "image_url": {"url": _image_to_data_url(image_bytes, ext), "detail": "high"},
+            }
+        )
 
     try:
-        client = OpenAI(api_key=api_key, base_url=BASE_URL)
+        client = OpenAI(api_key=api_key, base_url=base_url)
         response = client.chat.completions.create(
-            model=MODEL_NAME,
+            model=model_name,
             messages=[
                 {"role": "system", "content": VISION_EXTRACTION_PROMPT},
                 {"role": "user", "content": content},
@@ -140,15 +151,14 @@ def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, A
         )
         raw = response.choices[0].message.content or "{}"
         data = json.loads(raw)
-        return data if isinstance(data, dict) else {}, f"{MODEL_NAME}:SUCCESS"
+        return data if isinstance(data, dict) else {}, f"{model_name}:SUCCESS"
     except Exception as exc:
         logger.exception("视觉模型调用失败: %s", exc)
-        return {}, f"{MODEL_NAME}:FAILED:{type(exc).__name__}"
+        return {}, f"{model_name}:FAILED:{type(exc).__name__}"
 
 
 def offline_extract_from_filename(filename: str) -> dict[str, Any]:
     """无 API Key 时的显式占位抽取：不编造体检指标，只返回空补丁。
-
     这样接口在无密钥环境仍可跑通并输出结构化 JSON；真实识别需配置 LLM_API_KEY。
     """
     return {
@@ -198,8 +208,15 @@ def normalize_model_output(data: dict[str, Any], filename: str) -> dict[str, Any
     """模型输出 -> 仅含 CustomerProfile 冻结字段的结构化 patch。"""
     patch: dict[str, Any] = {}
     for key in (
-        "customer_name", "customer_phone", "age", "height_cm", "weight_kg", "bmi",
-        "systolic_bp", "diastolic_bp", "disease_severity",
+        "customer_name",
+        "customer_phone",
+        "age",
+        "height_cm",
+        "weight_kg",
+        "bmi",
+        "systolic_bp",
+        "diastolic_bp",
+        "disease_severity",
     ):
         if key in data and data[key] is not None:
             patch[key] = data[key]
@@ -325,8 +342,10 @@ def run_pipeline(
     return {
         "file_id": file_id,
         "file_name": _safe_name(filename),
+        "preview_url": f"/api/v1/files/{file_id}",
         "extracted_profile_patch": patch_profile.model_dump(mode="json"),
         "positive_findings": positive_findings,
         "raw_summary": raw_summary,
         "merged_session_profile": merged_profile.model_dump(mode="json"),
     }
+

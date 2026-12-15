@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import os
 import uuid
 from datetime import datetime
 from typing import Any
@@ -21,6 +22,7 @@ from pydantic import BaseModel, Field
 from app.ai.collector import (
     ELEMENTS,
     apply_disease_tree_answers,
+    build_dialogue_summary,
     calculate_bmi,
     compute_completeness,
     disease_branch_questions,
@@ -142,6 +144,29 @@ def _resolve_product_code(conn: Any, supplied: str | None, current: str | None) 
     return str(row["product_code"])
 
 
+def _recent_user_answers(conn: Any, session_id: int, limit: int = 6) -> list[str]:
+    rows = conn.execute(
+        "SELECT role, content FROM session_messages WHERE session_id = ? ORDER BY id DESC LIMIT 12",
+        (session_id,),
+    ).fetchall()
+    answers = [str(row["content"]).strip() for row in reversed(rows) if str(row["role"]) == "user"]
+    return answers[-limit:]
+
+
+def _build_dialogue_summary(
+    conn: Any,
+    session_id: int,
+    profile: CustomerProfile,
+    missing_elements: list[str] | None = None,
+) -> str:
+    """每轮问答后生成 100~300 字可读摘要，写入 sessions.dialogue_summary。"""
+    return build_dialogue_summary(
+        profile,
+        recent_replies=_recent_user_answers(conn, session_id),
+        missing_elements=missing_elements,
+    )
+
+
 def _apply_product_hint(content: str, product_code: str | None) -> str | None:
     """纯对话入口：从用户描述中识别险种关键词，返回产品编码。"""
     mapping = (
@@ -236,7 +261,8 @@ def send_chat_message(session_id: int, payload: SendMessageRequest) -> dict[str,
             product_code = _apply_product_hint(payload.content, None)
 
         # 2) 结构化抽取并合并到档案草稿（含职业映射与 BMI 派生）
-        patch = extract_profile_patch(payload.content, profile)
+        pending_for_extraction = json.loads(row["missing_elements_json"] or "[]")
+        patch = extract_profile_patch(payload.content, profile, pending_for_extraction)
         if "occupation_class" not in patch and profile.occupation_name and "职业" not in payload.content:
             mapped = map_occupation(profile.occupation_name)
             if mapped["occupation_class"] is not None:
@@ -266,11 +292,12 @@ def send_chat_message(session_id: int, payload: SendMessageRequest) -> dict[str,
             {"type": "question_card", "questions": questions, "missing_elements": missing},
         )
         status_value = "READY_TO_CONFIRM" if ready else "COLLECTING"
+        dialogue_summary = _build_dialogue_summary(conn, session_id, profile, missing)
         conn.execute(
             """
             UPDATE sessions
             SET target_product_code = ?, status = ?, turn_count = ?, completeness_score = ?,
-                missing_elements_json = ?, draft_profile_json = ?, updated_at = ?
+                missing_elements_json = ?, draft_profile_json = ?, dialogue_summary = ?, updated_at = ?
             WHERE id = ?
             """,
             (
@@ -280,6 +307,7 @@ def send_chat_message(session_id: int, payload: SendMessageRequest) -> dict[str,
                 score,
                 json.dumps(missing, ensure_ascii=False),
                 json.dumps(profile.model_dump(mode="json"), ensure_ascii=False),
+                dialogue_summary,
                 _now(),
                 session_id,
             ),
