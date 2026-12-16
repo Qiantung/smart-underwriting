@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { API_BASE_URL, apiRequest } from "@/lib/http";
 import type {
@@ -12,6 +12,7 @@ import { Cases, Products } from "./Operations";
 import { DashboardCharts } from "./Charts";
 
 type Page<T> = { items: T[]; total: number };
+type ImportResult = { imported_count: number; warning_count: number };
 const categories = ["寿险", "健康险", "重疾险", "意外险"];
 const conclusions = [
   "标准体承保",
@@ -24,6 +25,88 @@ const inputClass =
   "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
 const buttonClass =
   "rounded-md bg-emerald-800 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50";
+
+function referencedFields(node: ConditionNode): string[] {
+  if (node.type === "atom") return [node.field];
+  return [...new Set(node.children.flatMap(referencedFields))];
+}
+
+function SelfTestFields({
+  node,
+  dictionary,
+  values,
+  onChange,
+}: {
+  node: ConditionNode;
+  dictionary: RuleFieldDictionaryResponse;
+  values: Record<string, string>;
+  onChange: (values: Record<string, string>) => void;
+}) {
+  const fieldKeys = referencedFields(node);
+  if (!fieldKeys.length) {
+    return <p className="text-sm text-slate-500">请先添加规则条件。</p>;
+  }
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {fieldKeys.map((key) => {
+        const field = dictionary.fields.find((item) => item.field_key === key);
+        if (!field) return null;
+        const value = values[key] ?? "";
+        const options =
+          field.enum_options ||
+          (field.value_type === "bool"
+            ? [
+                { label: "是", value: true },
+                { label: "否", value: false },
+              ]
+            : []);
+        return (
+          <label className="text-sm text-slate-700" key={key}>
+            {field.field_cn}
+            {field.unit ? `（${field.unit}）` : ""}
+            {options.length ? (
+              <select
+                className={`${inputClass} mt-1 w-full`}
+                value={value}
+                onChange={(event) =>
+                  onChange({ ...values, [key]: event.target.value })
+                }
+              >
+                <option value="">未填写</option>
+                {options.map((option) => (
+                  <option
+                    key={String(option.value)}
+                    value={String(option.value)}
+                  >
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                className={`${inputClass} mt-1 w-full`}
+                type={
+                  field.value_type === "int" || field.value_type === "float"
+                    ? "number"
+                    : "text"
+                }
+                value={value}
+                placeholder={
+                  field.value_type === "disease_list"
+                    ? "多个疾病用逗号分隔"
+                    : "未填写"
+                }
+                onChange={(event) =>
+                  onChange({ ...values, [key]: event.target.value })
+                }
+              />
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
 
 function ResultViewer({ value }: { value: string }) {
   const data = JSON.parse(value) as {
@@ -351,7 +434,7 @@ function CreateRule({
           {error}
         </p>
       )}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <input
           className={inputClass}
           placeholder="规则名称"
@@ -466,8 +549,14 @@ export function AdminApp() {
   const [draft, setDraft] = useState<RuleItem | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [profile, setProfile] = useState("{}");
+  const [profile, setProfile] = useState<Record<string, string>>({});
   const [result, setResult] = useState("");
+  const impactDialog = useRef<HTMLDialogElement>(null);
+  const [impact, setImpact] = useState("");
+  useEffect(() => {
+    setImpact("");
+    setResult("");
+  }, [draft]);
   const [reason, setReason] = useState("");
   const [operator, setOperator] = useState("");
   const [busy, setBusy] = useState(false);
@@ -487,9 +576,14 @@ export function AdminApp() {
       .catch((e: Error) => setError(e.message));
   };
   useEffect(() => {
+    if (section !== "dashboard") return;
+    let active = true;
     apiRequest<DashboardStatsResponse>("/api/v1/stats/dashboard")
-      .then(setStats)
-      .catch((e: Error) => setError(e.message));
+      .then((data) => { if (active) setStats(data); })
+      .catch((e: Error) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [section]);
+  useEffect(() => {
     apiRequest<RuleFieldDictionaryResponse>("/api/v1/meta/fields")
       .then(setFields)
       .catch((e: Error) => setError(e.message));
@@ -524,7 +618,7 @@ export function AdminApp() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <div className="flex min-h-screen">
-        <aside className="w-60 shrink-0 bg-emerald-950 px-5 py-7 text-white">
+        <aside className="w-36 shrink-0 bg-emerald-950 px-3 py-7 text-white sm:w-44 lg:w-60 lg:px-5">
           <p className="text-lg font-semibold">瑞泰人寿</p>
           <p className="mt-1 text-xs text-emerald-200">
             智能预核保 · 核保师后台
@@ -541,9 +635,10 @@ export function AdminApp() {
             ).map(([key, label]) => (
               <button
                 key={key}
-                className={`block w-full rounded-lg px-4 py-3 text-left text-sm ${section === key ? "bg-emerald-700" : "hover:bg-emerald-900"}`}
+                className={`block w-full rounded-md px-3 py-3 text-left text-sm ${section === key ? "bg-emerald-800 font-medium" : "text-emerald-100 hover:bg-emerald-900"}`}
                 onClick={() => {
                   setSection(key);
+                  setMessage("");
                   setDraft(null);
                   setError("");
                 }}
@@ -556,7 +651,7 @@ export function AdminApp() {
             返回系统入口
           </Link>
         </aside>
-        <main className="min-w-0 flex-1 p-8">
+        <main className="min-w-0 flex-1 p-4 lg:p-8">
           <header className="mb-8">
             <p className="text-sm text-emerald-700">核保工作台</p>
             <h1 className="mt-1 text-2xl font-semibold">{titles[section]}</h1>
@@ -633,17 +728,19 @@ export function AdminApp() {
               </select>
             </div>
           )}
-          {section === "dashboard" && stats && (
-            <DashboardCharts stats={stats} />
-          )}
           {section === "dashboard" &&
             (stats ? (
               <>
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                   {[
                     ["核保案件", stats.kpis.total_cases],
                     ["规则总数", stats.kpis.total_rules],
-                    ["自动处理比例", `${stats.kpis.auto_pass_rate}%`],
+                    [
+                      "自动处理比例",
+                      stats.kpis.total_cases
+                        ? `${stats.kpis.auto_pass_rate}%`
+                        : "—",
+                    ],
                     ["待人工复核", stats.kpis.pending_review_count],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-xl border bg-white p-5">
@@ -654,27 +751,8 @@ export function AdminApp() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-6 grid grid-cols-2 gap-5">
-                  <div className="rounded-xl border bg-white p-6">
-                    <h2 className="font-semibold">核保结论分布</h2>
-                    {stats.conclusion_distribution.length ? (
-                      stats.conclusion_distribution.map((item) => (
-                        <div
-                          key={item.conclusion}
-                          className="mt-4 flex justify-between text-sm"
-                        >
-                          <span>{item.conclusion}</span>
-                          <span>
-                            {item.count} 件 · {item.percentage}%
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="mt-5 text-sm text-slate-500">
-                        暂无案件数据
-                      </p>
-                    )}
-                  </div>
+                <DashboardCharts stats={stats} />
+                <div className="mt-6">
                   <div className="rounded-xl border bg-white p-6">
                     <h2 className="font-semibold">高频命中规则</h2>
                     {stats.top_hit_rules.length ? (
@@ -760,11 +838,13 @@ export function AdminApp() {
                       const form = new FormData();
                       form.append("file", importFile);
                       form.append("mode", "append");
-                      const data = await apiRequest<unknown>(
+                      const data = await apiRequest<ImportResult>(
                         "/api/v1/rules/import",
                         { method: "POST", body: form },
                       );
-                      setMessage(`导入完成：${JSON.stringify(data)}`);
+                      setMessage(
+                        `已导入 ${data.imported_count} 条规则，其中 ${data.warning_count} 条需要补充结论参数。`,
+                      );
                       await loadRules();
                     })
                   }
@@ -776,7 +856,7 @@ export function AdminApp() {
                 共 {rules.total} 条规则
               </p>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+                <table className="w-full min-w-[700px] text-left text-sm">
                   <thead className="border-b text-slate-500">
                     <tr>
                       {[
@@ -809,6 +889,7 @@ export function AdminApp() {
                             className="text-emerald-700"
                             onClick={() => {
                               setDraft(structuredClone(rule));
+                              setProfile({});
                               setResult("");
                               setReason("");
                               setOperator("");
@@ -854,7 +935,7 @@ export function AdminApp() {
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4 text-sm">
+              <div className="grid gap-4 text-sm sm:grid-cols-2 xl:grid-cols-3">
                 <label>
                   规则名称
                   <input
@@ -949,9 +1030,10 @@ export function AdminApp() {
                 <ConditionEditor
                   node={draft.condition_ast}
                   fields={fields}
-                  onChange={(condition_ast) =>
-                    setDraft({ ...draft, condition_ast })
-                  }
+                  onChange={(condition_ast) => {
+                    setDraft({ ...draft, condition_ast });
+                    setResult("");
+                  }}
                 />
               ) : (
                 <p>字段字典加载失败，请检查后端连接。</p>
@@ -959,19 +1041,58 @@ export function AdminApp() {
               <div>
                 <h3 className="font-semibold">条件自测</h3>
                 <p className="my-2 text-sm text-slate-500">
-                  输入客户档案 JSON，例如 {`{"age": 67}`}
+                  填写测试信息，查看当前条件是否命中。
                 </p>
-                <textarea
-                  className={`${inputClass} h-24 w-full font-mono`}
-                  value={profile}
-                  onChange={(e) => setProfile(e.target.value)}
-                />
+                {fields && (
+                  <SelfTestFields
+                    node={draft.condition_ast}
+                    dictionary={fields}
+                    values={profile}
+                    onChange={(values) => {
+                      setProfile(values);
+                      setResult("");
+                    }}
+                  />
+                )}
                 <button
                   disabled={busy}
-                  className={buttonClass}
+                  className={`${buttonClass} mt-4`}
                   onClick={() =>
                     void act(async () => {
-                      const test_profile = JSON.parse(profile);
+                      const test_profile: Record<string, unknown> = {};
+                      for (const key of referencedFields(draft.condition_ast)) {
+                        const value = profile[key]?.trim();
+                        if (!value) continue;
+                        const meta = fields?.fields.find(
+                          (item) => item.field_key === key,
+                        );
+                        if (
+                          meta?.value_type === "int" ||
+                          meta?.value_type === "float"
+                        ) {
+                          const number = Number(value);
+                          if (
+                            !Number.isFinite(number) ||
+                            (meta.value_type === "int" &&
+                              !Number.isInteger(number))
+                          ) {
+                            throw new Error(`请填写有效的${meta.field_cn}`);
+                          }
+                          test_profile[key] = number;
+                        } else if (meta?.value_type === "bool") {
+                          test_profile[key] = value === "true";
+                        } else if (meta?.value_type === "disease_list") {
+                          test_profile[key] = value
+                            .split(/[，,、]/)
+                            .map((item) => item.trim())
+                            .filter(Boolean);
+                        } else {
+                          test_profile[key] =
+                            meta?.enum_options?.find(
+                              (option) => String(option.value) === value,
+                            )?.value ?? value;
+                        }
+                      }
                       const data = await apiRequest<unknown>(
                         "/api/v1/rules/self-test",
                         {
@@ -1018,7 +1139,8 @@ export function AdminApp() {
                         `/api/v1/rules/${draft.rule_code}/what-if`,
                         { method: "POST", body: JSON.stringify(payload()) },
                       );
-                      setResult(JSON.stringify(data, null, 2));
+                      setImpact(JSON.stringify(data));
+                      impactDialog.current?.showModal();
                     })
                   }
                 >
@@ -1043,6 +1165,13 @@ export function AdminApp() {
                 </button>
               </div>
               {result && <ResultViewer value={result} />}
+              <dialog ref={impactDialog} aria-label="规则变更影响" className="m-auto w-[34rem] max-w-[90vw] rounded-xl p-5 backdrop:bg-slate-900/40">
+                {impact && <ResultViewer value={impact} />}
+                <form method="dialog" className="mt-4 flex items-center justify-between gap-3">
+                  <span className="text-sm text-slate-600">本次回测未修改规则或历史案件。</span>
+                  <button className={buttonClass}>返回编辑</button>
+                </form>
+              </dialog>
             </div>
           )}
         </main>

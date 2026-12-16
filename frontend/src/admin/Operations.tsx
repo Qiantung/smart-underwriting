@@ -113,7 +113,7 @@ export function Products() {
         <h2 className="text-lg font-semibold">
           {selected ? "编辑产品" : "新建产品"}
         </h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {(
             [
               ["product_code", "产品编号"],
@@ -223,7 +223,7 @@ export function Products() {
         </button>
       )}
       {!selected ? (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 lg:grid-cols-2">
           {products.map((p) => (
             <button
               key={p.product_code}
@@ -298,7 +298,7 @@ export function Products() {
             </button>
           </div>
           <div className="max-h-[32rem] overflow-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[700px] text-left text-sm">
               <thead>
                 <tr className="border-b text-slate-500">
                   <th className="p-3">编号 / 名称</th>
@@ -475,37 +475,39 @@ export function Cases({ pending }: { pending: boolean }) {
             </div>
           )}
           <p className="my-4 text-sm text-slate-500">共 {total} 条记录</p>
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b">
-                <th className="p-3">案件</th>
-                <th>客户</th>
-                <th>产品</th>
-                <th>结论</th>
-                <th>复核状态</th>
-                <th>时间</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((c) => (
-                <tr className="border-b" key={c.case_id}>
-                  <td className="p-3">
-                    <button
-                      className="text-emerald-700"
-                      onClick={() => void open(c.case_id)}
-                    >
-                      #{c.case_id}
-                    </button>
-                  </td>
-                  <td>{c.customer_name_masked}</td>
-                  <td>{c.product_name}</td>
-                  <td>{c.conclusion}</td>
-                  <td>{reviewLabels[c.review_status] || c.review_status}</td>
-                  <td>{c.created_at}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead>
+                <tr className="border-b">
+                  <th className="p-3">案件</th>
+                  <th>客户</th>
+                  <th>产品</th>
+                  <th>结论</th>
+                  <th>复核状态</th>
+                  <th>时间</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {items.map((c) => (
+                  <tr className="border-b" key={c.case_id}>
+                    <td className="p-3">
+                      <button
+                        className="text-emerald-700"
+                        onClick={() => void open(c.case_id)}
+                      >
+                        #{c.case_id}
+                      </button>
+                    </td>
+                    <td>{c.customer_name_masked}</td>
+                    <td>{c.product_name}</td>
+                    <td>{c.conclusion}</td>
+                    <td>{reviewLabels[c.review_status] || c.review_status}</td>
+                    <td>{c.created_at}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="mt-4 flex gap-4 text-sm">
             <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
               上一页

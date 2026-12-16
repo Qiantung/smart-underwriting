@@ -2,6 +2,14 @@ import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 import type { DashboardStatsResponse } from "@/types/contract";
 
+function conclusionColor(conclusion: string) {
+  if (conclusion.includes("拒保")) return "#b96c5b";
+  if (conclusion.includes("延期")) return "#d4a454";
+  if (conclusion.includes("加费") || conclusion.includes("除外")) return "#8e8956";
+  if (conclusion.includes("标准")) return "#1e654b";
+  return "#607f75";
+}
+
 export function DashboardCharts({ stats }: { stats: DashboardStatsResponse }) {
   const pieRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -9,9 +17,10 @@ export function DashboardCharts({ stats }: { stats: DashboardStatsResponse }) {
     if (!pieRef.current || !barRef.current) return;
     const pie = echarts.init(pieRef.current);
     const bar = echarts.init(barRef.current);
+    const colors = ["#1e654b", "#8cae97", "#d4a454", "#b96c5b", "#607f75"];
     pie.setOption({
+      color: colors,
       tooltip: { trigger: "item" },
-      legend: { bottom: 0 },
       series: [
         {
           type: "pie",
@@ -19,11 +28,13 @@ export function DashboardCharts({ stats }: { stats: DashboardStatsResponse }) {
           data: stats.conclusion_distribution.map((item) => ({
             name: item.conclusion,
             value: item.count,
+            itemStyle: { color: conclusionColor(item.conclusion) },
           })),
         },
       ],
     });
     bar.setOption({
+      color: colors,
       tooltip: { trigger: "axis" },
       legend: {},
       grid: { left: 40, right: 20, bottom: 40 },
@@ -62,11 +73,26 @@ export function DashboardCharts({ stats }: { stats: DashboardStatsResponse }) {
     };
   }, [stats]);
   return (
-    <div className="mt-6 grid grid-cols-2 gap-5">
+    <div className="mt-6 grid gap-5 xl:grid-cols-2">
       <div className="rounded-xl border bg-white p-6">
         <h2 className="font-semibold">核保结论占比</h2>
         {stats.conclusion_distribution.length ? (
-          <div ref={pieRef} className="h-72" />
+          <>
+            <div ref={pieRef} className="h-64" />
+            <ul className="space-y-2 text-sm text-slate-600">
+              {stats.conclusion_distribution.map((item) => (
+                <li
+                  className="flex justify-between gap-4"
+                  key={item.conclusion}
+                >
+                  <span>{item.conclusion}</span>
+                  <span>
+                    {item.count} 件 · {item.percentage}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <>
             <p className="mt-5 text-sm text-slate-500">暂无案件数据</p>
