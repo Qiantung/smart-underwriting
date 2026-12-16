@@ -551,12 +551,26 @@ def extract_profile_patch(text: str, current: CustomerProfile, pending_elements:
         patch["weight_kg"] = weight
 
     # --- 吸烟 / 饮酒 ---
+    first_habit_pending = next(
+        (
+            "smoking" if k in ("smoking", "is_smoking") else "drinking"
+            for k in (pending_elements or ())
+            if k in ("smoking", "is_smoking", "drinking", "is_drinking")
+        ),
+        None,
+    )
     smoking = _detect_bool(
         content,
         (r"吸烟", r"抽烟", r"烟龄", r"一天[^\d]{0,4}\d+支烟"),
         (r"不吸烟", r"不抽烟", r"没抽过烟", r"从不吸烟", r"无吸烟", r"不吸烟不喝酒"),
     )
-    if smoking is None and content in {"是", "否", "有", "没有", "不抽", "从不"} and (not pending_elements or "smoking" in pending_elements or "is_smoking" in pending_elements):
+    if smoking is None and (
+        content == "不抽"
+        or (
+            content in {"是", "否", "有", "没有", "从不"}
+            and (not pending_elements or first_habit_pending == "smoking")
+        )
+    ):
         smoking = content in {"是", "有"}
     if smoking is not None:
         patch["is_smoking"] = smoking
@@ -565,40 +579,44 @@ def extract_profile_patch(text: str, current: CustomerProfile, pending_elements:
         (r"饮酒", r"喝酒", r"酒龄", r"经常喝"),
         (r"不饮酒", r"不喝酒", r"没喝过酒", r"从不喝酒", r"无饮酒"),
     )
-    if drinking is None and content in {"是", "否", "有", "没有", "不喝", "从不"} and (not pending_elements or "drinking" in pending_elements or "is_drinking" in pending_elements):
+    if drinking is None and (
+        content == "不喝"
+        or (
+            content in {"是", "否", "有", "没有", "从不"}
+            and (not pending_elements or first_habit_pending == "drinking")
+        )
+    ):
         drinking = content in {"是", "有"}
     if drinking is not None:
         patch["is_drinking"] = drinking
 
-    # --- 职业（显式职业词优先；纯“x类”仅在无健康话题干扰时采信）---
+    # --- 职业（显式职业词优先；剔除“平时喜欢潜水”等爱好子句后再匹配职业，避免误改职业类别且不漏同句真实职业）---
+    occ_content = re.sub(
+        r"(?:爱好|嗜好|喜欢|业余|平时|周末|闲暇)[^，,。；;]{0,12}(?:潜水|跳伞|蹦极|攀岩|滑翔|赛车|高山滑雪|翼装|极限运动|越野摩托|冲浪)",
+        "",
+        content,
+    ).strip()
     has_occupation_intent = bool(
-        re.search(r"职业|工作|任职|岗位|我是(?!男|女)", content)
+        re.search(r"职业|工作|任职|岗位|我是(?!男|女)", occ_content)
     )
-    # “平时喜欢潜水/爱好跳伞”属于爱好陈述，不能据此改写职业类别。
-    hobby_statement = bool(
-        re.search(r"爱好|嗜好|喜欢|业余|平时|周末|闲暇", content)
-        and re.search(r"潜水|跳伞|蹦极|攀岩|滑翔|赛车|高山滑雪|翼装|极限运动|越野摩托|冲浪", content)
-    )
-    if hobby_statement:
-        has_occupation_intent = False
-    elif not has_occupation_intent:
+    if not has_occupation_intent and occ_content:
         known_occupation_keywords = tuple(
             kw for rule in OCCUPATION_RULES for kw in rule.keywords
         ) + ("办公室文员", "白领", "文员")
-        has_occupation_intent = any(kw in content for kw in known_occupation_keywords)
-    if not hobby_statement and not has_occupation_intent and re.search(r"[1-6]类|[一二三四五六]类", content):
+        has_occupation_intent = any(kw in occ_content for kw in known_occupation_keywords)
+    if not has_occupation_intent and occ_content and re.search(r"[1-6]类|[一二三四五六]类", occ_content):
         # “TI-RADS 3类”“血压3级”等医学分级不是职业类别，必须排除。
         has_occupation_intent = not re.search(
             r"疾病|结节|体检|异常|高血压|糖尿病|身高|体重|吸烟|抽烟|喝酒|饮酒|血压|级"
             r"|TI-?RADS|RADS|最大径|直径|mm|毫米|厘米|血糖|脂肪肝|息肉|囊肿",
-            content,
+            occ_content,
             re.IGNORECASE,
         )
     # 纯“3类/三类职业”且同句含 TI-RADS 分级时，一律视为疾病分级而非职业类别。
-    if _only_occupation_class_token(content) and parse_tirads_grade(content) is not None:
+    if _only_occupation_class_token(occ_content) and parse_tirads_grade(content) is not None:
         has_occupation_intent = False
-    if has_occupation_intent:
-        occ = map_occupation(content)
+    if has_occupation_intent and occ_content:
+        occ = map_occupation(occ_content)
         if occ["occupation_name"]:
             patch["occupation_name"] = occ["occupation_name"]
         if occ["occupation_class"] is not None:

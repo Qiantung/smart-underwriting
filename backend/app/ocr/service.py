@@ -110,9 +110,6 @@ def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, A
     try:
         from dotenv import load_dotenv
         load_dotenv()
-        # ===== 新增调试打印 =====
-        print("DEBUG api_key:", os.environ.get("LLM_API_KEY"))
-        print("DEBUG vision_model:", os.environ.get("LLM_VISION_MODEL"))
     except ImportError:
         pass
 
