@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>核保结论报告</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body class="doc doc--standard">
+  <header class="doc__header">
+    <div class="brand">
+      <div class="brand__mark">瑞</div>
+      <div>
+        <h1>智能核保结论报告</h1>
+        <p class="brand__sub">RUI TAI LIFE · INTELLIGENT UNDERWRITING REPORT</p>
+      </div>
+    </div>
+    <div class="doc__meta">
+      <div>案件编号：<strong>{{ data.case_id or '-' }}</strong></div>
+      <div>生成时间：<strong>{{ data.created_at or '-' }}</strong></div>
+    </div>
+  </header>
+
+  <section class="panel conclusion">
+    <h2>一、核保结论</h2>
+    <div class="conclusion__main">
+      <div class="conclusion__verdict">{{ data.conclusion or data.final_conclusion or '-' }}</div>
+      <div class="conclusion__badges">
+        <span class="tag tag--{{ traffic|lower }}">风险等级：{{ {'GREEN':'绿','YELLOW':'黄','RED':'红'}.get(traffic, '灰') }}灯</span>
+        {% if data.need_manual_review %}<span class="tag tag--red">需人工复核</span>{% endif %}
+      </div>
+    </div>
+    <table class="kv">
+      <tr><th>产品名称</th><td>{{ data.product_name or '-' }}（{{ data.product_code or '-' }}）</td><th>险类</th><td>{{ data.product_category or '-' }}</td></tr>
+      <tr><th>客户姓名</th><td>{{ data.customer_name_masked or '-' }}</td><th>联系电话</th><td>{{ data.customer_phone_masked or '-' }}</td></tr>
+      <tr><th>初始结论</th><td>{{ data.initial_conclusion or '-' }}</td><th>最终结论</th><td>{{ data.conclusion or data.final_conclusion or '-' }}</td></tr>
+      <tr><th>加费信息</th><td>{{ data.extra_fee_display or '-' }}</td><th>除外部位</th><td>{{ data.exclusion_part or '-' }}</td></tr>
+      <tr><th>延期月数</th><td>{{ data.defer_display or ('%s个月'|format(data.defer_months) if data.defer_months else '-') }}</td><th>是否转人工</th><td>{{ '是' if data.need_manual_review else '否' }}</td></tr>
+      <tr><th>工单号</th><td>{{ data.work_order_no or '-' }}</td><th>复核状态</th><td>{{ data.review_status or '-' }}</td></tr>
+      <tr><th>核保规则</th><td colspan="3">{{ data.hit_rule_codes_str or '-' }}</td></tr>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>二、核保要素</h2>
+    <p class="text-block">{{ data.elements_display_text or '未提供' }}</p>
+  </section>
+
+  <section class="panel">
+    <h2>三、问答摘要</h2>
+    <p class="text-block">{{ data.dialogue_summary or '本次无补充问答记录。' }}</p>
+  </section>
+
+  <section class="panel">
+    <h2>四、红/黄/绿风险标注</h2>
+    <table class="risk-table">
+      <thead><tr><th>风险项</th><th>等级</th><th>说明</th></tr></thead>
+      <tbody>
+      {% for r in data.risk_highlights or [] %}
+        <tr><td>{{ r.label or '-' }}</td><td><span class="tag tag--{{ (r.level or '').lower() }}">{{ {'RED':'红','YELLOW':'黄','GREEN':'绿'}.get(r.level, '-') }}灯</span></td><td>{{ r.detail or '-' }}</td></tr>
+      {% else %}
+        <tr><td colspan="3">暂无风险标注。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>五、核保规则详情</h2>
+    <table class="rule-table">
+      <thead><tr><th>规则ID</th><th>规则名称</th><th>核保描述</th><th>命中要素</th><th>结论</th></tr></thead>
+      <tbody>
+      {% for r in data.hit_rules or [] %}
+        <tr><td>{{ r.rule_code or '-' }}</td><td>{{ r.rule_name or '-' }}</td><td>{{ r.rule_description or '-' }}</td><td>{{ r.hit_elements_text or '-' }}</td><td>{{ r.conclusion or '-' }}</td></tr>
+      {% else %}
+        <tr><td colspan="5">无命中规则。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>六、人话解释与可逆改善建议</h2>
+    <p class="text-block">{{ (data.knowledge_enrichment or {}).overall_jargon_translation or '暂无解释。' }}</p>
+    <ol class="action-list">
+      {% for a in (data.knowledge_enrichment or {}).reversible_actions or [] %}<li>{{ a }}</li>{% endfor %}
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>七、补充资料建议</h2>
+    {% for card in (data.knowledge_enrichment or {}).disease_cards or [] %}
+      <h3>{{ card.disease_name or '疾病' }}</h3>
+      <p>{{ card.plain_explanation or '' }}</p>
+      {% for k, v in (card.required_materials or {}).items() %}
+        {% if v %}<p class="material"><strong>{{ {'outpatient_records':'门诊','inpatient_records':'住院','blood_and_lab':'血检化验','imaging':'影像','pathology':'病理'}.get(k, k) }}：</strong>{{ v|join('；') }}</p>{% endif %}
+      {% endfor %}
+      <p class="muted">缺失影响：{{ card.missing_material_impact or '-' }}</p>
+      <p class="muted">来源：{% for s in card.authoritative_sources or [] %}{{ s.source_name }}（更新 {{ s.last_updated }}）{% if not loop.last %}；{% endif %}{% endfor %}</p>
+    {% else %}
+      <p class="text-block">暂无补充资料建议。</p>
+    {% endfor %}
+  </section>
+
+  <section class="panel panel--matrix">
+    <h2>八、多险种横向对比</h2>
+    <table class="rule-table">
+      <thead><tr><th>险种</th><th>产品</th><th>结论</th><th>加费</th><th>除外</th><th>提示</th></tr></thead>
+      <tbody>
+      {% for m in data.multi_product_matrix or [] %}
+        <tr><td>{{ m.product_category or '-' }}</td><td>{{ m.product_name or '-' }}</td><td><span class="tag tag--{{ (m.traffic_light or '').lower() }}">{{ m.conclusion or '-' }}</span></td><td>{{ m.extra_rate if m.extra_rate is not none else '-' }}</td><td>{{ m.exclusion_part or '-' }}</td><td>{{ m.summary_tip or '-' }}</td></tr>
+      {% else %}
+        <tr><td colspan="6">暂无多险种对比。</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="disclaimer">
+    <strong>免责声明：</strong>{{ data.disclaimer or '本核保结论由智能核保系统自动生成，仅供参考。最终承保结论以保险公司正式核保意见为准。' }}
+  </footer>
+</body>
+</html>
