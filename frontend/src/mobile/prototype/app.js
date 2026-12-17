@@ -22,8 +22,8 @@ function displayedMessage(message){
  if(payload?.type==='welcome'||/^您好测试用户A/.test(message.content)){
    return message.content.replace(/^您好[^，。！!]*[，。！!]?/,'尊敬的用户您好！');
  }
- const question=payload?.questions?.find(item=>typeof item==='string'&&item.trim());
- return question||message.content;
+ const questions=Array.isArray(payload?.questions)?payload.questions.filter(item=>typeof item==='string'&&item.trim()):[];
+ return questions.length>1?questions.map((question,index)=>(index+1)+'. '+question).join('\n'):questions[0]||message.content;
 }
 function bubbles(messages){return messages.map(m=>'<div class="bubble '+(m.role==='user'?'me':'')+'"><i class="avatar">'+ic(m.role==='user'?'person':'leaf')+'</i><span>'+esc(displayedMessage(m))+'</span></div>').join('')}
 const scrollPositions=new Map();function scrollKey(){return [page,record?.case_id,current?.session_id,historyTab].join('|')}
@@ -39,8 +39,22 @@ async function resume(){current=state.sessions.find(s=>!s.case_id);if(current){i
 async function chooseProduct(p){if(live){await liveReply("我选择"+p.product_name,p.product_code);return}delete current.blocked;current.product_code=p.product_code;mobileServices.chat.append(current,'user','我想了解'+p.product_name);const age=(current.draft||current.profile).age;
  if(age&&!ageAllowed(p,normalize('age',age)))current.blocked=age;
  mobileServices.chat.append(current,'assistant',missing(current)[0]?.[3]||'资料已收齐，请核对此产品的准入条件与档案。');persist();render()}
-function home(){const categories=[...new Map(products.map(product=>[product.product_category,product])).values()];return '<section class="hero"><img src="'+asset('willow.webp')+'" alt="柳荫下的江南水岸与小屋"><h1>为家人了解投保可能</h1>'+btn('一键智能咨询　›','new','cream')+'</section><div class="pad"><div class="cats">'+categories.map(p=>'<button data-act="category" data-arg="'+p.product_category+'" aria-pressed="'+(category===p.product_category)+'">'+ic(p.icon)+p.product_category+'</button>').join('')+'</div><h2>'+(category||'精选产品')+'</h2>'+products.filter(p=>!category||category===p.product_category).map(p=>btn('<img src="'+asset(p.image+'.webp')+'" alt=""><span><strong>'+p.product_name+'</strong><br><small><i class="tag">投保年龄</i>'+p.age+' 周岁<br><i class="tag">职业范围</i>'+p.occupation+' 类</small></span><i class="end">'+ic('next')+'</i>','product','product',p.product_code)).join('')+'</div>'}
-function formFields(s){return fields.map(([k,l])=>'<label class="field">'+l+'<input maxlength="160" '+(live?'':'required')+' name="'+k+'" value="'+esc((s.draft||s.profile)[k])+'"></label>').join('')}
+function rangeLabel(value,unit){const label=String(value??'').trim();return esc(!label||label.endsWith(unit.slice(-1))?label:label+' '+unit)}
+function home(){const categories=[...new Map(products.map(product=>[product.product_category,product])).values()];return '<section class="hero"><img src="'+asset('willow.webp')+'" alt="柳荫下的江南水岸与小屋"><h1>为家人了解投保可能</h1>'+btn('一键智能咨询　›','new','cream')+'</section><div class="pad"><div class="cats">'+categories.map(p=>'<button data-act="category" data-arg="'+p.product_category+'" aria-pressed="'+(category===p.product_category)+'">'+ic(p.icon)+p.product_category+'</button>').join('')+'</div><h2>'+(category||'精选产品')+'</h2>'+products.filter(p=>!category||category===p.product_category).map(p=>btn('<img src="'+asset(p.image+'.webp')+'" alt=""><span><strong>'+p.product_name+'</strong><br><small><i class="tag">投保年龄</i>'+rangeLabel(p.age,'周岁')+'<br><i class="tag">职业范围</i>'+rangeLabel(p.occupation,'类')+'</small></span><i class="end">'+ic('next')+'</i>','product','product',p.product_code)).join('')+'</div>'}
+const confirmOptions={gender:['男性','女性'],is_smoking:['不吸烟','吸烟'],is_drinking:['不饮酒','饮酒']};
+function formFields(session){
+ const profile=session.draft||session.profile;
+ const identity=[['customer_name','投保人／被保人姓名','测试用户A','text'],['customer_phone','联系电话','13800000001','tel']].map(([key,label,placeholder,type])=>
+   '<label class="field">'+label+'<input name="'+key+'" type="'+type+'" maxlength="40" placeholder="选填" value="'+esc(profile[key]===placeholder?'':profile[key])+'"></label>').join('');
+ return identity+fields.map(([key,label])=>{
+   const value=key==='gender'?({男:'男性',女:'女性'})[profile[key]]||profile[key]:profile[key];
+   const options=confirmOptions[key];
+   const required=live?'':'required';
+   const control=options?'<select name="'+key+'" '+required+'><option value="">待确认</option>'+options.map(item=>'<option '+(item===value?'selected':'')+'>'+item+'</option>').join('')+'</select>':
+     '<input maxlength="160" '+required+' name="'+key+'" value="'+esc(value)+'">';
+   return '<label class="field">'+label+control+'</label>';
+ }).join('');
+}
 function clinicalControls(session){
  if(!live)return '';
  const profile={...session.serverProfile,...session.ocrAccepted,...session.draft};
@@ -73,7 +87,7 @@ function reviewWarnings(form){
  if(!form.elements.occupation_class.value)box.textContent+=' 职业类别待核实，可保存并进入待核验流程。';box.hidden=!box.textContent
 }
 function optionsForEntry(s){
- const choices=products.map(p=>btn(p.product_category,'choose','outline',p.product_code)).join('');
+ const choices=products.map(p=>btn(esc(p.product_name),'choose','outline',p.product_code)).join('');
  if(s.recommended)return btn('确认推荐产品 · '+products.find(p=>p.product_code===s.recommended).product_name,'choose','primary full',s.recommended)+'<div class="actions">'+choices+'</div>';
  return btn('还没想好，帮我了解险种','guide','outline full')+'<div class="actions">'+choices+'</div>'
 }
@@ -110,7 +124,7 @@ const s=current,t=value.trim();if(!t)return;
  if(healthKeys.includes(f[0])&&affirmOnly(val)){mobileServices.chat.append(s,'assistant',detailPrompts[f[0]])}else if(err)mobileServices.chat.append(s,'assistant',err+' '+f[3]);else if(f[0]==='age'&&!ageAllowed(productOf(s),val)){s.profile.age=val;s.blocked=val}else{s.profile[f[0]]=val;if(s.draft)s.draft[f[0]]=val;mobileServices.chat.append(s,'assistant',missing(s)[0]?.[3]||'资料已收齐，请核对下方档案。')}
  persist();render();main.scrollTop=main.scrollHeight
 }
-function picker(label,type,accept,capture=''){return '<label class="pick" tabindex="0">'+ic(type)+label+'<input hidden type="file" data-file="'+type+'" accept="'+accept+'" '+capture+'></label>'}
+function picker(label,type,accept,capture=''){if(page==='upload'&&type!=='file'&&nativeBridge())return btn(ic(type)+label,'native-photo','pick',type);return '<label class="pick" tabindex="0">'+ic(type)+label+'<input hidden type="file" data-file="'+type+'" accept="'+accept+'" '+capture+'></label>'}
 function fileList(s){const files=[...s.attachments,...mobileServices.supplements.list(s)];return files.length?files.map(f=>'<div class="file">'+ic('file')+'<div><strong>'+esc(f.name)+'</strong><br><small>'+esc(f.status==='ready'?(f.supplement?(live?'已保存本机 · 尚未提交':mobileServices.supplements.status())+' · '+(f.material||'待关联缺项'):'文件已添加 · '+(f.remoteFileId||f.id.startsWith('remote-')?'原件可查看':'待解析')+' · '+Math.ceil(f.size/1024)+' KB'):f.status==='loading'?'正在读取…':f.error||'读取失败')+'</small></div>'+ (f.status==='ready'?btn('查看','openfile','soft end',f.id):f.status==='failed'&&page==='upload'?btn('重选','retry','outline end',f.id):'')+(page==='upload'&&f.status!=='loading'&&(!uploadOrigin||f.supplement)?btn('移除','removefile','outline',f.id):'')+'</div>').join(''):'<p class="muted">尚未添加影像。</p>'}
 function supplementEntry(s){
  return s.assessment?.materials?.length?btn(live?'补充资料（仅保存本机）':'为本案补充资料','supplement','outline full'):''
@@ -127,13 +141,17 @@ function upload(){
  btn(supplement?'返回本案':'返回咨询','backchat','primary full')+'</div>'
 }
 const ocrFields=[['height_cm','身高（cm）'],['weight_kg','体重（kg）'],['exam_findings','本次体检异常']];
+function ocrLabel(key){
+ const labels={customer_name:'姓名',customer_phone:'手机号',age:'年龄',gender:'性别',bmi:'BMI',systolic_bp:'收缩压（mmHg）',diastolic_bp:'舒张压（mmHg）',diseases:'阳性异常／疾病',on_medication:'是否用药',occupation_class:'职业类别',occupation_name:'职业',is_smoking:'是否吸烟',is_drinking:'是否饮酒'};
+ return labels[key]||[...ocrFields,...clinicalFields].find(row=>row[0]===key)?.[1]||key;
+}
 function ocrPanel(s){
  if(!s.ocr&&live)return '';
  if(!s.ocr)return btn('使用示例体检摘录','ocr','outline full');
  const data=s.ocr.result,previous={...s.profile,...s.draft};
  if(s.ocr.confirmed)return '<section class="card"><h3>识别结果 · 客户已确认</h3><p>'+esc(s.ocr.confirmed)+'</p></section>';
  const suggested=ocrSuggestions(data);
- const choices=live?Object.keys(suggested).map(key=>[key,ocrFields.find(row=>row[0]===key)?.[1]||key]):ocrFields;
+ const choices=live?Object.keys(suggested).map(key=>[key,ocrLabel(key)]):ocrFields;
  if(live&&!choices.length)return '<section class="card"><h3>原件已上传 · 无可回填字段</h3><small>'+esc(data.file_name)+'</small><p>'+esc(data.raw_summary)+'</p></section>';
  return '<form class="card" id="ocrform"><h3>解析结果 · 待客户核对</h3><small>'+esc(data.file_name)+'</small><p>'+esc(data.raw_summary)+'</p>'+
  choices.map(([key,label])=>'<section><label class="check"><input type="checkbox" name="use_'+key+'" '+((previous[key]??s.serverProfile?.[key])!=null&&(previous[key]??s.serverProfile?.[key])!==''?'':'checked')+'>回填'+label+'</label><label class="field">识别值<input name="'+key+'" maxlength="160" value="'+esc(suggested[key])+'"></label><small>档案现值：'+esc(previous[key]??s.serverProfile?.[key]??'尚未填写')+'</small></section>').join('')+
@@ -219,7 +237,8 @@ function mine(){
    :historyPage.opening?'<p role="status">正在打开案件…</p>'
    :live&&historyPage.items.length<historyPage.total?btn('加载更多','history-more'):'';
  return banner('我的咨询','历史咨询与代理人服务')+'<div class="pad"><h2>历史咨询记录</h2>'+rows.map(caseRow).join('')+(status||(!rows.length?'<p>暂无咨询记录</p>':''))+
- '<h2>代理人服务</h2>'+btn(ic('person')+'　销售人员电子名片　›','card','outline full')+'</div>';
+ '<h2>代理人服务</h2>'+btn(ic('person')+'　销售人员电子名片　›','card','outline full')+
+ '<details class="card"><summary>连接设置（服务器地址）</summary><form id="connectionform"><label class="field">后端地址<input name="server" type="url" placeholder="http://192.168.1.10:8000" value="'+esc(storedApi)+'"></label><p>留空使用构建配置。地址栏的 api 参数优先。</p><button class="primary">保存并重连</button></form></details></div>';
 }
 function extraHistory(s){return '<p>职业类别 · '+esc(s.profile.occupation_class||'待核实')+'</p><p>体检异常 · '+esc(s.profile.exam_findings||'未填写')+'</p><p>资料说明 · '+esc(s.profile.missing_document||'未填写')+'</p>'}
 function detail(){const s=record;return banner(productOf(s).product_name,'案件 '+s.case_id)+'<div class="pad"><div class="tabs">'+['完整对话','上传影像','核保报告'].map(t=>btn(t,'tab',historyTab===t?'active':'',t)).join('')+'</div>'+(historyTab==='完整对话'?bubbles(s.messages)+'<section class="card"><h3>最终确认档案</h3>'+fields.map(([k,l])=>'<p>'+l+' · '+esc(s.profile[k])+'</p>').join('')+extraHistory(s)+'<p>复查资料 · '+esc(followUp(s.profile))+'</p></section>':historyTab==='上传影像'?fileList(s):!s.assessment?'<p>旧版记录未保存评估快照。可新建咨询验证本版报告。</p>':'<div class="card"><h3>'+esc(s.assessment.conclusion)+'</h3>'+assessmentStatus(s.assessment)+btn('预览及下载标准报告','report','outline full')+btn('查看结论与整合导出','result','primary full')+'</div>')+supplementEntry(s)+'</div>'}
@@ -237,7 +256,7 @@ async function prepareArtifact(target,options,format){
  target.textContent='正在生成成品…';
  const file=live&&!record.demo&&record.case_id!==complexExample.case_id
   ? {blob:await (options
-    ? api('/reports/cases/'+record.case_id+'/integrated','POST',{...options,format,agent_card_key:state.card.card_key||deviceKey()},true)
+    ? api('/reports/cases/'+record.case_id+'/integrated','POST',{...options,format,agent_card_key:state.cardSaved?(state.card.card_key||deviceKey()):'default'},true)
     : api('/reports/cases/'+record.case_id+'/standard.pdf?download=false','GET',undefined,true)),
     name:(options?'整合咨询文档':'标准预核保报告')+'-'+record.case_id+'.'+format}
   : await mobileServices.reports.build(record,options,mobileServices.cards.get(state),format);
@@ -245,8 +264,9 @@ async function prepareArtifact(target,options,format){
  const expected=format==='pdf'?'application/pdf':'image/png';
  if(!file.blob.size||file.blob.type!==expected)throw Error('服务端返回的文件类型与所选格式不一致');
  artifact={...file,url:URL.createObjectURL(file.blob)};
- const preview=document.createElement(format==='pdf'?'object':'img');
- if(format==='pdf'){preview.type='application/pdf';preview.data=artifact.url;preview.style.height='52vh'}
+ const preview=document.createElement(format==='pdf'?'p':'img');
+ if(format==='pdf'&&file.canvas){preview.replaceChildren(file.canvas);file.canvas.style.width='100%'}
+ else if(format==='pdf')preview.textContent='PDF 已生成，可打开、下载或转发。';
  else {preview.src=artifact.url;preview.alt='整合咨询长图成品'}
  preview.style.width='100%';
  const link=document.createElement('a');link.href=artifact.url;link.target='_blank';link.rel='noopener';link.textContent='打开实际文件';
@@ -262,23 +282,44 @@ async function previewExport(){
  try{await prepareArtifact(target,options,f.elements.format.value)}
  catch(err){if(target.isConnected)target.textContent=err.message}
 }
+function liveReport(item){return live&&!item.demo&&item.case_id!==complexExample.case_id}
+async function previewStandard(target,item){
+ if(!liveReport(item))return prepareArtifact(target,null,'pdf');
+ const html=await api('/reports/cases/'+item.case_id+'/standard.pdf?format=html','GET',undefined,'html');
+ if(!target.isConnected)return;
+ const preview=document.createElement('iframe');
+ preview.title='标准报告网页预览';
+ preview.setAttribute('sandbox','');
+ preview.style.cssText='width:100%;height:62vh;border:0';
+ preview.srcdoc=html;
+ target.replaceChildren(preview);
+}
 async function exportDoc(action){
- const item=artifact;if(!item){notice('请先等待成品预览完成');return}
+ let item=artifact;
+ if(!item&&action==='save'&&page==='report'&&liveReport(record)){
+   const id=record.case_id;
+   const blob=await api('/reports/cases/'+id+'/standard.pdf?download=true','GET',undefined,true);
+   if(blob.type!=='application/pdf'||!blob.size)throw Error('服务端没有返回有效 PDF');
+   if(page!=='report'||record.case_id!==id)return;
+   item={blob,name:'标准预核保报告-'+id+'.pdf'};
+ }
+ if(!item){notice('请先等待成品预览完成');return}
  if(action==='share'){
+ if(nativeBridge())return nativeBridge().shareFile(item.blob,item.name);
  const file=new File([item.blob],item.name,{type:item.blob.type});
  if(!navigator.share||!navigator.canShare?.({files:[file]})){notice('当前浏览器不支持文件分享，可点击下载此成品。');return}
  try{await navigator.share({files:[file],title:item.name})}catch(e){notice(e.name==='AbortError'?'已取消分享':'分享失败，可下载后转发。')}return
  }
- downloadFile(item.blob,item.name)
+ await downloadFile(item.blob,item.name)
 }
-dialog.addEventListener('close',()=>{if(page!=='report')clearPreview()});
+dialog.addEventListener('close',()=>{if(!dialog.open&&page!=='report')clearPreview()});
 const titles={home:'瑞泰人寿 ｜ 预核保',chat:'瑞泰人寿 ｜ 预核保',upload:'添加体检报告',result:'预核保结果',report:'标准报告预览',mine:'我的',detail:'咨询详情',agent:'我的电子名片'};
 function render(){
  $('header').className=page==='home'?'home':'';$('header').innerHTML=(page==='home'?'<img src="'+asset('leaf.webp')+'" alt="">':btn(ic('back'),'back',''))+titles[page];
  const active=page==='home'?'home':['mine','detail','agent'].includes(page)?'mine':'consult';
  $('nav').innerHTML=[['home','首页','home'],['consult','咨询','chat'],['mine','我的','person']].map(([a,l,i])=>btn(ic(i)+l,a,a===active?'active':'')).join('');
  const screens={home,chat,upload,result:results,mine,detail,agent,report:()=>'<div class="pad"><div id="preview" class="loading">正在生成报告…</div>'+btn('下载 PDF 到设备','save','primary full')+'</div>'};main.innerHTML=screens[page]();if($('#confirm'))reviewWarnings($('#confirm'));
- if(page==='report'){const target=$('#preview');prepareArtifact(target,null,'pdf').catch(()=>{target.textContent='报告生成失败，请返回后重试。'})}
+ if(page==='report'){const target=$('#preview');previewStandard(target,record).catch(()=>{target.textContent='报告生成失败，请返回后重试。'})}
 }
 function back(){if(page==='upload'){action('backchat');return}go(({chat:'home',upload:'chat',result:resultOrigin,report:fromReport,mine:'home',detail:'mine',agent:'mine'})[page]||'home')}
 async function action(a,v){
@@ -286,13 +327,20 @@ async function action(a,v){
  else if(a==='history-more')await loadHistory();
  else if(a==='back'){back();if(live&&page==='mine'&&!historyPage.page)await loadHistory()}else if(a==='close')dialog.close();else if(a==='consult')await resume();
  else if(a==='category'){category=category===v?'':v;render()}
- else if(a==='product'){const p=products.find(x=>x.product_code===v);modal(p.product_name,'<p>投保年龄 '+p.age+' 周岁　职业范围 '+p.occupation+' 类</p>'+btn('咨询这款产品','new','primary full',v))}
+ else if(a==='product'){const p=products.find(x=>x.product_code===v);modal(p.product_name,'<p>投保年龄 '+rangeLabel(p.age,'周岁')+'　职业范围 '+rangeLabel(p.occupation,'类')+'</p>'+btn('咨询这款产品','new','primary full',v))}
  else if(a==='new')await newChat(v);
  else if(a==='choose')await chooseProduct(products.find(p=>p.product_code===v));
  else if(a==='guide' )await reply('还没想好，帮我了解险种');
  else if(a==='reselect'){current.product_code='';delete current.blocked;delete current.recommended;persist();go('chat')}
  else if(a==='complex'){record=structuredClone(complexExample);resultOrigin='mine';go('result')}
  else if(a==='ocr')await addOcrSample();
+ else if(a==='native-photo'){
+   const supplementary=!!uploadOrigin,owner=supplementary?record:current;
+   try{
+     const file=await nativeBridge().pickPhoto(v==='camera');
+     if(page==='upload'&&(supplementary?record:current)===owner)await attach(file,null,owner,supplementary);
+   }catch(err){if(!/cancel/i.test(err.message))throw err}
+ }
  else if(a==='supplement'&&record.assessment.materials.length){uploadOrigin=page;go('upload')}
  else if(a==='failonce'){current.simulateFailure=true;notice('下一次评估将模拟失败，可重试')}else if(a==='quick' )await reply(v);
  else if(a==='fixage'){delete current.blocked;delete current.profile.age;if(current.draft)delete current.draft.age;persist();render()}
@@ -321,8 +369,28 @@ async function action(a,v){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)action(b.dataset.act,b.dataset.arg).catch(err=>notice(err.message||'操作失败，请重试'))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('pick'))e.target.querySelector('input').click()});
 document.addEventListener('input',e=>{if(e.target.form?.id==='confirm'){const form=e.target.form;if(!live&&e.target.name==='occupation_name')form.elements.occupation_class.value=occupationClass(e.target.value);current.draft=Object.fromEntries(new FormData(form));reviewWarnings(form);persist()}if(e.target.form?.id==='cardform'&&e.target.name)editedCard[e.target.name]=e.target.value});
+function liveDialogueEdits(session,values){
+ const base=session.profile;
+ const labels=[...fields,...clinicalFields,['occupation_class','职业类别']];
+ const changes=labels.filter(([key])=>key in values&&String(base[key]??'')!==values[key])
+   .map(([key,label])=>label+'：'+(values[key]||'待确认'));
+ return changes.length?'客户确认档案时更正：'+changes.join('、')+'。':'';
+}
 document.addEventListener('submit',async e=>{
- e.preventDefault();const f=e.target;if(f.id==='answer'){await reply(f.querySelector('input').value).catch(err=>notice(err.message));return}
+ e.preventDefault();const f=e.target;
+ if(f.id==='connectionform'){
+   try{
+     const entered=f.elements.server.value.trim();
+     if(entered){
+       const url=new URL(entered);
+       if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash||url.pathname!=='/')throw Error('请输入后端根地址，例如 http://192.168.1.10:8000');
+       localStorage.setItem(connectionKey,url.origin);
+     }else localStorage.removeItem(connectionKey);
+     if(window===parent)location.reload();else parent.location.reload();
+   }catch(err){notice(err.message)}
+   return;
+ }
+if(f.id==='answer'){await reply(f.querySelector('input').value).catch(err=>notice(err.message));return}
  if(f.id==='ocrform'){
  const data=new FormData(f),patch={};
  for(const [key,label] of (live?[...data.keys()].filter(key=>key.startsWith("use_")).map(key=>[key.slice(4),key.slice(4)]):ocrFields)){if(!data.has('use_'+key))continue;
@@ -337,7 +405,7 @@ document.addEventListener('submit',async e=>{
  }
  }
  Object.assign(current.profile,patch);if(current.draft)Object.assign(current.draft,patch);
- current.ocr.confirmed=Object.entries(patch).map(([key,value])=>(ocrFields.find(row=>row[0]===key)?.[1]||key)+' '+value).join('、');
+ current.ocr.confirmed=Object.entries(patch).map(([key,value])=>(ocrLabel(key))+' '+value).join('、');
  mobileServices.chat.append(current,'user',(live?'已核对识别结果：':'已核对示例识别结果：')+current.ocr.confirmed);persist();render();return
  }
  if(f.id==='confirm'){if(current.case_id||current.submitting||f.dataset.busy)return;const values=Object.fromEntries(new FormData(f));for(const [key,value] of Object.entries(values)){values[key]=normalize(key,value);const err=fields.some(([k])=>k===key)&&(!live||values[key])?inputError(key,values[key]):'';if(err){notice(err);f.elements[key].focus();return}}
@@ -347,7 +415,7 @@ document.addEventListener('submit',async e=>{
  if(session.attachments.some(a=>a.status==='loading')){notice('请等待附件添加完成');return}
  current.submitting=true;f.dataset.busy='1';const submit=f.querySelector('button[type=submit],button:not([type])');submit.disabled=true;submit.textContent='正在评估…';const snapshot=structuredClone(session);snapshot.collected_profile={...session.profile};snapshot.profile={...values,follow_up:followUp(values)};delete snapshot.draft;
  snapshot.profile.on_medication=medicationStatus(values.medication_notes);
- snapshot.customer_profile={age:values.age?Number(values.age):null,gender:values.gender==='女'?'女性':values.gender==='男'?'男性':values.gender||null,occupation_name:values.occupation_name,occupation_class:values.occupation_class?Number(values.occupation_class):null,height_cm:values.height_cm?Number(values.height_cm):null,weight_kg:values.weight_kg?Number(values.weight_kg):null,on_medication:snapshot.profile.on_medication,diseases:!values.diseases||noHistory(values.diseases)?[]:values.diseases.split(/[、,，]/).filter(Boolean)};
+ snapshot.customer_profile={customer_name:values.customer_name||null,customer_phone:values.customer_phone||null,age:values.age?Number(values.age):null,gender:values.gender==='女'?'女性':values.gender==='男'?'男性':values.gender||null,occupation_name:values.occupation_name,occupation_class:values.occupation_class?Number(values.occupation_class):null,height_cm:values.height_cm?Number(values.height_cm):null,weight_kg:values.weight_kg?Number(values.weight_kg):null,on_medication:snapshot.profile.on_medication,diseases:!values.diseases||noHistory(values.diseases)?[]:values.diseases.split(/[、,，]/).filter(Boolean)};
  snapshot.health_states=Object.fromEntries(healthKeys.map(k=>[k,healthState(k,values[k])]));delete snapshot.submitting;snapshot.customer_profile.bmi=values.height_cm&&values.weight_kg?Number((Number(values.weight_kg)/(Number(values.height_cm)/100)**2).toFixed(1)):null;
  snapshot.dialogue_summary=dialogueSummary(snapshot);
  try{
@@ -364,7 +432,7 @@ document.addEventListener('submit',async e=>{
      if(!(key in snapshot.customer_profile))profile[key]=value;
    }
    Object.assign(profile,clinicalValues(values));
-   const data=await api('/underwriting/evaluate','POST',{product_code:session.product_code,session_id:session.session_id,client_device_id:deviceKey(),customer_profile:profile,dialogue_summary:snapshot.dialogue_summary,persist_case:true,include_multi_product_matrix:true});
+   const data=await api('/underwriting/evaluate','POST',{product_code:session.product_code,session_id:session.session_id,client_device_id:deviceKey(),customer_profile:profile,dialogue_summary:liveDialogueEdits(session,values),persist_case:true,include_multi_product_matrix:true});
    Object.assign(snapshot,caseView(data,snapshot));
    try{data.knowledge_enrichment=await api('/knowledge/enrich','POST',{case_id:data.case_id});Object.assign(snapshot,caseView(data,snapshot))}
    catch(err){notice('案件已生成，知识服务暂不可用：'+err.message)}
@@ -374,7 +442,7 @@ document.addEventListener('submit',async e=>{
  resultOrigin='mine';record=snapshot;mobileServices.history.save(state,session,snapshot);persist();go('result')
  }catch(err){notice('评估未完成，档案草稿已保留。'+(live?err.message:'请重试。'))}finally{delete session.submitting;delete session.simulateFailure;submit.disabled=false;submit.textContent='确认并预核保';delete f.dataset.busy;persist()}}
 
- if(f.id==='cardform'){const err=cardError(editedCard);if(err){notice(err);return}try{mobileServices.cards.save(state,live?await api('/agent-cards/'+deviceKey(),'PUT',editedCard):editedCard)}catch(err){notice(err.message);return}persist();go('mine');notice('电子名片已保存')}
+ if(f.id==='cardform'){const err=cardError(editedCard);if(err){notice(err);return}try{mobileServices.cards.save(state,live?await api('/agent-cards/'+deviceKey(),'PUT',editedCard):editedCard)}catch(err){notice(err.message);return}if(live)state.cardSaved=true;persist();go('mine');notice('电子名片已保存')}
 });
 document.addEventListener('change',async e=>{const input=e.target;if(input.form?.id==='options')clearPreview();if(input.name==='attach_agent_card'){const box=$('#card-summary');box.hidden=!input.checked;box.textContent=state.card.agent_name+' · '+(state.card.phone||'尚未填写电话')+(cardError(state.card)?'。请先到「我的」完善并保存名片。':'');return}if(!input.dataset.file)return;const files=[...input.files];if(!files.length)return;
  if(page==='agent'){try{if(files[0].size>10*1024*1024)throw Error();const url=URL.createObjectURL(files[0]);let img;try{img=await loadImage(url)}finally{URL.revokeObjectURL(url)}const c=document.createElement('canvas');const scale=Math.min(1,512/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);editedCard.wechat_qr_url=c.toDataURL('image/png');render()}catch{notice('请选择 10 MB 以内可读取的二维码图片。')}}

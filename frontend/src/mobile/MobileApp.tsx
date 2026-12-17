@@ -1,4 +1,8 @@
 import { useEffect } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
+import { Directory, Filesystem } from '@capacitor/filesystem'
+import { Share } from '@capacitor/share'
 import { API_BASE_URL, USE_MOCK_DATA } from '@/lib/http'
 import shell from './prototype/screen.html?raw'
 import styles from './prototype/style.css?raw'
@@ -20,6 +24,46 @@ const documentText = shell
   .replace('/*API*/', () => 'const mobileRuntimeConfig = ' + runtimeConfig + ';\n' + api)
   .replace('/*APP*/', () => app)
   .split('ASSET/').join(base + '/')
+
+async function shareFile(blob: Blob, filename: string) {
+  const data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1])
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+  const safeName = filename.replace(/[\\/:*?"<>|]/g, '_')
+  const { uri } = await Filesystem.writeFile({
+    path: safeName,
+    data,
+    directory: Directory.Cache,
+  })
+  try {
+    await Share.share({ title: filename, url: uri, dialogTitle: '保存或转发文件' })
+  } catch (error) {
+    if (!(error instanceof Error) || !/cancel/i.test(error.message)) throw error
+  }
+}
+
+async function pickPhoto(fromCamera: boolean) {
+  const photo = await Camera.getPhoto({
+    resultType: CameraResultType.Uri,
+    source: fromCamera ? CameraSource.Camera : CameraSource.Photos,
+    quality: 85,
+    saveToGallery: false,
+  })
+  if (!photo.webPath) throw new Error('未能读取图片')
+  const response = await fetch(photo.webPath)
+  if (!response.ok) throw new Error('未能读取图片')
+  const blob = await response.blob()
+  const format = photo.format === 'png' ? 'png' : 'jpeg'
+  return new File([blob], '体检影像-' + Date.now() + '.' + format, { type: 'image/' + format })
+}
+
+const nativeHost = window as Window & {
+  __WILLOW_NATIVE__?: { isNative: boolean; shareFile: typeof shareFile; pickPhoto: typeof pickPhoto }
+}
+if (Capacitor.isNativePlatform()) nativeHost.__WILLOW_NATIVE__ = { isNative: true, shareFile, pickPhoto }
 
 export function MobileApp() {
   useEffect(() => {

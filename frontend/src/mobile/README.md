@@ -26,3 +26,27 @@
 独立 HTML 默认走 Mock，带 `?api=...` 时连接真实后端。放置源码后，在仓库根目录运行 `python -X utf8 frontend/src/mobile/prototype/preview.py` 可生成独立 HTML。
 
 正式 PDF／PNG 由 B 的后端接口返回。两套正式报告模板已在远程 M4 分支的 `backend/app/templates/`，合流后以实际成品核对版式。正式补件提交和复评仍待接口，本机补件只保存在当前浏览器。APK 打包与真机能力另行验收。
+
+## 组长验收清单修订版
+
+本包中的 Android 原生工程已生成，解压后可直接同步。构建需要兼容 Gradle 的 JDK 17 与 Android SDK，先在 Android Studio 配置 SDK 路径和 Gradle JDK。
+
+```powershell
+Set-Location frontend
+npm install
+npm run typecheck
+npm run build
+npx cap sync android
+npx cap open android
+```
+
+正式 HTTPS 包使用默认设置。课程临时局域网联调时，在同一个 PowerShell 中先设 `$env:WILLOW_ANDROID_LAN='1'`，然后执行 `npx cap sync android` 和 `android\gradlew.bat` 的构建流程。该开关同时控制 WebView scheme 和 Manifest 的明文流量。请让 A 配置本地后端监听局域网网卡并允许 `http://localhost` 来源。真机在「我的 → 连接设置」输入该电脑的局域网后端根地址。明文模式供测试数据与临时局域网使用。
+
+```powershell
+Set-Location android
+.\gradlew.bat assembleDebug
+```
+
+APK 预期位于 `frontend/android/app/build/outputs/apk/debug/app-debug.apk`。安装后核对照片拍摄、系统选图、PDF/PNG 保存应用或分享目标、取消分享及切换后端。Camera 调用使用系统选择器且 `saveToGallery=false`，按 Capacitor Camera 6 的要求使用系统授权机制。报告写入原生缓存后由系统分享面板提供保存或转发路径。
+
+验证基线为 M4 `33b927e` 与 `origin/main` `1d6f018` 的本地合流。交付包按仓库路径解压，正式报告模板沿用 M4 分支已有两份文件。

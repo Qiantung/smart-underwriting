@@ -60,5 +60,6 @@ function pdfBlob(canvas){
  positions[n+2]=len;push((n+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>\nstream\n');push(data);push('\nendstream\nendobj\n')});
  const xref=len;push('xref\n0 '+positions.length+'\n0000000000 65535 f \n');positions.slice(1).forEach(pos=>push(String(pos).padStart(10,'0')+' 00000 n \n'));push('trailer\n<< /Size '+positions.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})
 }
-function downloadFile(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+function nativeBridge(){const bridge=window.parent?.__WILLOW_NATIVE__;return bridge?.isNative?bridge:null}
+async function downloadFile(blob,name){const bridge=nativeBridge();if(bridge)return bridge.shareFile(blob,name);const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
 

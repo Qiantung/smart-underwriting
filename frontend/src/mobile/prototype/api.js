@@ -2,8 +2,10 @@
 const requestedApi = new URLSearchParams(location.search).get('api') ||
   (window !== parent ? new URLSearchParams(parent.location.search).get('api') : '');
 const runtimeConfig = typeof mobileRuntimeConfig === 'undefined' ? null : mobileRuntimeConfig;
-const live = Boolean(requestedApi) || (runtimeConfig !== null && !runtimeConfig.useMock);
-const apiBase = (requestedApi || runtimeConfig?.apiBase || '').replace(/\/$/, '');
+const connectionKey='willow-server-address';
+const storedApi=localStorage.getItem(connectionKey)||'';
+const live = Boolean(requestedApi||storedApi) || (runtimeConfig !== null && !runtimeConfig.useMock);
+const apiBase = (requestedApi || storedApi || runtimeConfig?.apiBase || '').replace(/\/$/, '');
 const deviceKey = () => state.deviceId ??= 'm4-' + Array.from(crypto.getRandomValues(new Uint32Array(4)), n=>n.toString(16)).join('-');
 async function api(path, method='GET', body, binary=false) {
   const options = {method};
@@ -18,7 +20,7 @@ async function api(path, method='GET', body, binary=false) {
     const failure=Error(typeof error.detail === 'string' ? error.detail : path + ' 请求失败（' + response.status + '）');
     failure.status=response.status;throw failure;
   }
-  return binary ? response.blob() : response.json();
+  return binary==='html' ? response.text() : binary ? response.blob() : response.json();
 }
 function profileView(p, missing=[]) {
   return {...p,
@@ -28,6 +30,8 @@ function profileView(p, missing=[]) {
     is_drinking:p.is_drinking==null?'':p.is_drinking?'饮酒':'不饮酒'};
 }
 function applySession(session, data) {
+  const target=data.target_product_code||data.recommended_product_code;
+  if(!session.product_code&&products.some(p=>p.product_code===target))session.product_code=target;
   session.serverProfile={...data.draft_profile,...session.ocrBaseline,...session.ocrAccepted};
   const view=profileView(session.serverProfile,data.missing_elements);
  session.profile={...session.profile,...view};
@@ -38,7 +42,7 @@ function applySession(session, data) {
  }
   session.serverMissing=data.missing_elements;
   session.score=data.completeness_score;
-  session.ready=data.ready_to_confirm ?? data.missing_elements.length===0;
+  session.ready=data.ready_to_confirm ?? (data.status==='READY_TO_CONFIRM'||data.missing_elements.length===0);
   if(data.messages) session.messages=data.messages;
 }
 const apiMaterialLabels = {outpatient_records:'门诊',inpatient_records:'住院',blood_and_lab:'血检/生化',imaging:'影像/心电',pathology:'病理'};
@@ -80,6 +84,6 @@ function clinicalValues(values){
  }));
 }
 async function readAgentCard(){
- try{return await api('/agent-cards/'+deviceKey())}
+ try{return await api('/agent-cards/'+(state.cardSaved?deviceKey():'default'))}
  catch(err){if(err.status===404)return {...defaultCard,agent_name:'',organization:'',card_key:deviceKey()};throw err}
 }
