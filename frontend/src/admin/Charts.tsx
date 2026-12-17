@@ -1,6 +1,22 @@
 import { useEffect, useRef } from "react";
-import * as echarts from "echarts";
+import * as echarts from "echarts/core";
+import { BarChart, PieChart } from "echarts/charts";
+import {
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+} from "echarts/components";
+import { CanvasRenderer } from "echarts/renderers";
 import type { DashboardStatsResponse } from "@/types/contract";
+
+echarts.use([
+  PieChart,
+  BarChart,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent,
+  CanvasRenderer,
+]);
 
 function conclusionColor(conclusion: string) {
   if (conclusion.includes("拒保")) return "#b96c5b";
@@ -101,7 +117,7 @@ export function DashboardCharts({ stats }: { stats: DashboardStatsResponse }) {
         )}
       </div>
       <div className="rounded-xl border bg-white p-6">
-        <h2 className="font-semibold">险种咨询与核保</h2>
+        <h2 className="font-semibold">四大险种咨询与核保转化漏斗</h2>
         <div ref={barRef} className="h-72" />
       </div>
     </div>
