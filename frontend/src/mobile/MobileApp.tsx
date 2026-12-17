@@ -1,51 +1,49 @@
-import { Link } from "react-router-dom";
-import { MessageSquareHeart, ShieldCheck, Smartphone } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useEffect } from 'react'
+import { API_BASE_URL, USE_MOCK_DATA } from '@/lib/http'
+import shell from './prototype/screen.html?raw'
+import styles from './prototype/style.css?raw'
+import data from './prototype/mock.js?raw'
+import report from './prototype/report.js?raw'
+import api from './prototype/api.js?raw'
+import app from './prototype/app.js?raw'
 
-/**
- * [成员 C 独占工作区入口] frontend/src/mobile/
- * M4：C端移动端 App（双入口首页、多轮对话与拍照上传体检报告、客户信息确认卡片、多险种对比、科普/资料清单、电子名片与整合导出）
- */
+const base = import.meta.env.BASE_URL + 'mobile-demo/assets'
+const runtimeConfig = JSON.stringify({
+  apiBase: API_BASE_URL,
+  useMock: USE_MOCK_DATA,
+}).replace(/</g, '\\u003c')
+
+const documentText = shell
+  .replace('/*STYLE*/', () => styles)
+  .replace('/*DATA*/', () => data)
+  .replace('/*REPORT*/', () => report)
+  .replace('/*API*/', () => 'const mobileRuntimeConfig = ' + runtimeConfig + ';\n' + api)
+  .replace('/*APP*/', () => app)
+  .split('ASSET/').join(base + '/')
+
 export function MobileApp() {
-  return (
-    <div className="mx-auto min-h-screen max-w-md bg-slate-50 p-4">
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <Badge variant="default">M4 · 成员 C 独占目录</Badge>
-            <Smartphone className="h-5 w-5 text-primary" />
-          </div>
-          <CardTitle className="mt-2 flex items-center gap-2 text-lg">
-            <ShieldCheck className="h-5 w-5 text-primary" />
-            瑞泰智核保 · 移动端骨架已就绪
-          </CardTitle>
-          <CardDescription>
-            请在 <code>frontend/src/mobile/</code> 内开发 C 端移动端页面，类型定义直接从{" "}
-            <code>@/types/contract</code> 导入。
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm text-slate-600">
-          <div className="rounded-lg bg-slate-100 p-3">
-            <p className="font-medium text-slate-800">核心模块开发清单：</p>
-            <ul className="mt-1 list-inside list-disc space-y-1 text-xs">
-              <li>双入口首页（5款分类产品卡 + 一键智能咨询）</li>
-              <li>多轮对话流 + 拍照/上传《体检报告.pdf》 + 客户信息确认卡片</li>
-              <li>核保结论 + 同病多险种红黄绿矩阵 + 科普/资料清单/人话解释</li>
-              <li>销售人员电子名片设置 + 整合咨询文档勾选导出弹窗</li>
-            </ul>
-          </div>
-          <div className="flex gap-2">
-            <Button className="w-full" asChild>
-              <Link to="/">
-                <MessageSquareHeart className="h-4 w-4" />
-                返回双端导航页
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
+  useEffect(() => {
+    const existingManifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
+    const previousManifestHref = existingManifest?.getAttribute('href')
+    const manifest = existingManifest ?? document.createElement('link')
+    manifest.rel = 'manifest'
+    manifest.href = import.meta.env.BASE_URL + 'mobile-demo/manifest.json'
+    const icon = document.createElement('link')
+    icon.rel = 'apple-touch-icon'
+    icon.href = base + '/icon.png'
+    if (!existingManifest) document.head.append(manifest)
+    document.head.append(icon)
+    return () => {
+      if (!existingManifest) manifest.remove()
+      else if (previousManifestHref == null) manifest.removeAttribute('href')
+      else manifest.setAttribute('href', previousManifestHref)
+      icon.remove()
+    }
+  }, [])
+  return <iframe title="柳荫护家 · 移动端预核保" srcDoc={documentText}
+    allow="camera; web-share"
+    style={{display:'block', width:'100%', height:'100dvh', border:0}} />
 }
+
+export default MobileApp
+

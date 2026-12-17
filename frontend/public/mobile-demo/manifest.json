@@ -1,0 +1,12 @@
+{
+  "id": "/mobile/",
+  "name": "柳荫护家 · 瑞泰预核保",
+  "short_name": "柳荫护家",
+  "lang": "zh-CN",
+  "start_url": "/mobile/",
+  "scope": "/mobile/",
+  "display": "standalone",
+  "background_color": "#fafbf6",
+  "theme_color": "#104f3e",
+  "icons": [{"src":"assets/icon.png","sizes":"192x192","type":"image/png"}]
+}
