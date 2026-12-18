@@ -210,3 +210,100 @@ def test_accident_elements_and_real_pdf_ocr_pipeline(client: TestClient) -> None
     preview_res = client.get(ocr_json["preview_url"])
     assert preview_res.status_code == 200
     assert preview_res.content[:4] == b"%PDF"
+
+
+def test_knowledge_anti_404_verified_kb_and_msd_search_fallback(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.knowledge.service as ks
+
+    # 1. 模拟仅克隆 Git 仓库（无外部成员E目录），验证仓库内置 medical_knowledge.json 完整包含 35 病种与 60 条权威 URL
+    monkeypatch.setattr(ks, "_CANDIDATE_KB_PATHS", (ks._LOCAL_KB,))
+    kb = ks.load_knowledge_base()
+    assert isinstance(kb["diseases"], list)
+    assert len(kb["diseases"]) == 35
+    verified_urls = {
+        s["url"]
+        for item in kb["diseases"]
+        for s in item.get("authoritative_sources", [])
+    }
+    assert len(verified_urls) == 60
+
+    # 2. 验证体检报告 5 项异常及高频临床别名均 100% 命中知识库已校验 URL（0 编造）
+    alias_queries = [
+        "轻至中度脂肪肝",
+        "胰腺回声增强",
+        "窦性心律伴QRS时限增宽",
+        "屈光不正",
+        "体重指数增高",
+        "TI-RADS 3类甲状腺结节",
+        "支扩",
+        "小三阳",
+        "高血脂",
+        "脑中风",
+    ]
+    res = client.post("/api/v1/knowledge/enrich", json={"diseases": alias_queries})
+    assert res.status_code == 200
+    cards = res.json()["disease_cards"]
+    assert len(cards) == len(alias_queries)
+    for card in cards:
+        assert card["disease_id"] is not None
+        assert len(card["authoritative_sources"]) >= 1
+        for src in card["authoritative_sources"]:
+            assert src["url"] in verified_urls
+
+    # 3. 模拟大模型在冷门病兜底时“编造”了不存在的 404 文章路径，验证后端强制覆写为默沙东官方 SearchResults 直达链接
+    def fake_hallucinating_llm(system_prompt: str, user_prompt: str):
+        if "知识库未命中" in user_prompt:
+            return {
+                "overall_jargon_translation": "冷门病通俗解释",
+                "reversible_actions": ["定期专科随访复查"],
+                "disease_cards": [
+                    {
+                        "disease_id": None,
+                        "disease_name": "肝囊肿",
+                        "plain_explanation": "肝脏良性囊性病变。",
+                        "underwriting_focus": "囊肿大小与数量。",
+                        "jargon_translation": "多数单纯性小囊肿风险可控。",
+                        "reversible_advice": None,
+                        "required_materials": {
+                            "outpatient_records": [],
+                            "inpatient_records": [],
+                            "blood_and_lab": ["肝功能"],
+                            "imaging": ["肝脏彩超"],
+                            "pathology": [],
+                        },
+                        "missing_material_impact": "缺彩超无法确认大小。",
+                        "authoritative_sources": [
+                            {
+                                "source_name": "默沙东诊疗手册大众版",
+                                "article_title": "编造的不存在路径",
+                                "url": "https://www.msdmanuals.cn/home/fake-404-hallucinated-path/liver-cyst",
+                                "last_updated": "2026-01-01",
+                            }
+                        ],
+                    }
+                ],
+            }
+        return None
+
+    monkeypatch.setattr(ks, "_call_llm_json", fake_hallucinating_llm)
+    cold_res = client.post(
+        "/api/v1/knowledge/enrich",
+        json={"diseases": ["肝囊肿", "特发性肺间质纤维化"]},
+    )
+    assert cold_res.status_code == 200
+    cold_cards = cold_res.json()["disease_cards"]
+    assert len(cold_cards) == 2
+    # “肝囊肿”绝不能误命中“肾囊肿”，且编造的 404 URL 必须被强制替换为 SearchResults?query=
+    assert cold_cards[0]["disease_id"] is None
+    assert cold_cards[0]["disease_name"] == "肝囊肿"
+    assert (
+        cold_cards[0]["authoritative_sources"][0]["url"]
+        == "https://www.msdmanuals.cn/home/SearchResults?query=%E8%82%9D%E5%9B%8A%E8%82%BF"
+    )
+    assert (
+        cold_cards[1]["authoritative_sources"][0]["url"]
+        == "https://www.msdmanuals.cn/home/SearchResults?query=%E7%89%B9%E5%8F%91%E6%80%A7%E8%82%BA%E9%97%B4%E8%B4%A8%E7%BA%A4%E7%BB%B4%E5%8C%96"
+    )
+

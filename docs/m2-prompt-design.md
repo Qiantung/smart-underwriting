@@ -354,21 +354,17 @@ PDF 先由后端使用 `pypdfium2` 逐页渲染为图片，再与 User Prompt �
 知识服务首先按以下候选路径顺序加载 JSON 医学知识库：
 
 1. 环境变量 `KNOWLEDGE_BASE_PATH` 指定文件；
-2. 成员 E 交付包中的 `medical_knowledge.json`；
-3. 成员 E 交付包中的 `medical_knowledge_base.json`；
-4. 合同样例目录中的医学知识库文件；
-5. `backend/app/knowledge/medical_knowledge.json` 内置知识库。
+2. 成员 E 交付包中的 `medical_knowledge_base.json` / `medical_knowledge.json`；
+3. `backend/app/knowledge/medical_knowledge.json` 仓库内置完整副本（已全量同步成员 E 校验通过的 35 种高频疾病/体检异常与 60 条 100% 有效权威 URL）。
 
 疾病检索规则：
 
-1. 先按疾病名称精确匹配；
-2. 精确未命中时遍历该疾病条目的 `aliases`；
-3. 疾病名称包含知识库键名时视为命中；
-4. 命中后返回该疾病的 `DiseaseKnowledgeCard`；
-5. 对每个疾病去重，保持请求顺序；
-6. 知识库中的 `plain_explanation`、`authoritative_sources`、`last_updated`、`required_materials` 和 `missing_material_impact` 原样归一化输出；
-7. 五类资料字段固定为 `outpatient_records`、`inpatient_records`、`blood_and_lab`、`imaging`、`pathology`；
-8. 知识库未命中时进入大模型兜底，模型失败或未配置密钥时使用确定性空知识卡，保证接口结构不变。
+1. 先按疾病名称、去括号主名及规则引擎 `canonicalize_disease` 标准名做精确匹配（含全部 `aliases`）；
+2. 精确未命中时按词条长度降序做最长子串匹配（同时排除无器官限定的泛化单双字如“囊肿”“结节”跨器官误匹配）；
+3. 命中后直接返回该疾病在知识库中经 HTTP 200 实测验证的 `authoritative_sources` URL，不做任何大模型改写；
+4. 对同一 `disease_id` 自动去重，保持请求顺序；
+5. 五类资料字段固定为 `outpatient_records`、`inpatient_records`、`blood_and_lab`、`imaging`、`pathology`；
+6. 知识库未命中的冷门疾病进入大模型兜底生成通俗解释与资料建议，但**严禁大模型手写具体文章路径 URL**，后端统一确定性覆写为默沙东官方搜索直达链接 `https://www.msdmanuals.cn/home/SearchResults?query=<URL编码疾病名称>`，彻底杜绝 404。
 
 知识服务只解释医学事实和资料关注点，不根据知识库内容作出承保决定。
 
@@ -400,9 +396,9 @@ PDF 先由后端使用 `pypdfium2` 逐页渲染为图片，再与 User Prompt �
       "missing_material_impact": "缺少以上资料会影响哪方面判断，不做核保结论",
       "authoritative_sources": [
         {
-          "source_name": "权威来源名称",
-          "article_title": "条目名称",
-          "url": "https://开头的真实来源链接",
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "“用户给定疾病名”官方医学检索直达",
+          "url": "https://www.msdmanuals.cn/home/SearchResults?query=用户给定疾病名",
           "last_updated": "YYYY-MM-DD"
         }
       ]
@@ -411,8 +407,7 @@ PDF 先由后端使用 `pypdfium2` 逐页渲染为图片，再与 User Prompt �
 }
 
 硬约束：
-- authoritative_sources 至少 1 项；
-- url 必须是公开可访问的真实来源链接，不得编造明显不存在的域名；
+- 严禁手写或猜测具体文章英文路径 URL（防止 404），authoritative_sources[].url 统一使用默沙东官方搜索直达格式 https://www.msdmanuals.cn/home/SearchResults?query=<疾病名称>，并由后端确定性覆写校验；
 - 所有数组项必须是字符串；
 - disease_id 固定为 null；
 - 不输出核保结论、加费比例、除外部位或承保决定；

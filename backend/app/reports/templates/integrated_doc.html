@@ -27,6 +27,7 @@
     {% for card in (data.knowledge_enrichment or {}).disease_cards or [] %}
       <h3>{{ card.disease_name }}</h3><p>{{ card.plain_explanation }}</p>
       <p class="muted">术语翻译：{{ card.jargon_translation or '-' }}</p>
+      {% if card.authoritative_sources %}<p class="muted">来源：{% for s in card.authoritative_sources %}{% if s.url %}<a href="{{ s.url }}">{{ s.source_name }}{% if s.article_title %}《{{ s.article_title }}》{% endif %}</a>{% else %}{{ s.source_name }}{% endif %}（更新 {{ s.last_updated }}）{% if not loop.last %}；{% endif %}{% endfor %}</p>{% endif %}
     {% else %}<p class="muted">暂无疾病科普卡片。</p>{% endfor %}
   </section>
   {% endif %}

@@ -1,86 +1,2416 @@
 {
-  "_meta": {
-    "name": "成员B本地兜底医学知识库",
-    "version": "1.0.0",
-    "description": "成员E medical_knowledge.json 尚未交付时的本地最小可用知识库；外部文件优先加载。"
+  "meta": {
+    "generated_at": "2026-12-09 21:11:10",
+    "generator": "deliverables/build_medical_kb.py",
+    "validator": "deliverables/validate_medical_kb.py",
+    "sources_merged": [
+      "作业参考材料/作业材料.xlsx（全部13种疾病及树状追问链）",
+      "作业参考材料/体检报告.pdf（全部5项阳性异常）",
+      "deliverables/标准字段字典与高频疾病统计.json（高频核心疾病及683条规则索引）"
+    ],
+    "total_diseases": 35,
+    "source_tag_counts": {
+      "作业材料13种疾病": 13,
+      "规则库高频疾病": 24,
+      "体检报告异常项": 5
+    },
+    "reversible_count": 12,
+    "irreversible_null_count": 23,
+    "unique_authoritative_urls": 60,
+    "http_verification_status": "所有权威URL均通过联网检索获取，并经脚本实时校验返回 HTTP 200"
   },
-  "diseases": {
-    "脂肪肝": {
-      "disease_id": "DIS_015",
-      "disease_name": "脂肪肝",
-      "aliases": ["脂肪肝", "肝脂肪浸润", "轻至中度脂肪肝"],
-      "plain_explanation": "脂肪肝是肝细胞内脂肪沉积过多形成的常见体检异常，多数人没有明显不适，常通过腹部超声发现。它与体重、血脂、血糖和饮酒习惯密切相关。",
-      "underwriting_focus": "核保主要关注脂肪肝程度、肝功能是否异常、是否伴有血糖血脂异常或并发症。",
-      "jargon_translation": "简单说，就是肝脏里堆了点油；轻度且肝功能正常时，通常重点看体重和代谢指标。",
-      "reversible_advice": "控制体重、规律有氧运动、减少精制糖和酒精摄入，3-6个月后复查肝功与超声。",
+  "diseases": [
+    {
+      "disease_id": "DIS_001",
+      "disease_name": "支气管扩张",
+      "aliases": [
+        "支扩",
+        "支气管扩张症",
+        "Bronchiectasis"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-060",
+        "RULE-061"
+      ],
+      "related_rule_excel_rows": [
+        62,
+        63
+      ],
+      "plain_explanation": "支气管扩张是指肺部中小气道因反复感染、炎症或先天因素造成管壁肌肉和弹性组织破坏，从而出现不可逆的异常扩张与变形。扩张后的气道清除黏液的能力显著下降，痰液容易滞留并反复滋生细菌，形成“感染—破坏—再感染”的恶性循环。典型表现为长期慢性咳嗽、咳大量脓痰或间断咯血，严重时可进展为肺气肿、肺源性心脏病甚至呼吸衰竭。确诊主要依赖胸部高分辨率CT（HRCT），日常管理重在规范排痰、预防呼吸道感染和戒烟，以延缓肺功能进一步下降。",
+      "underwriting_focus": "是否现症未愈或距末次发病是否满5年；病变累及肺叶/肺段范围；肺功能FEV1占预计值百分比；是否伴反复咯血、肺脓肿、肺气肿或肺心病等并发症。",
+      "jargon_translation": "加费承保（寿险/重疾）：因气道已出现结构性不可逆破坏，远期发生肺功能衰竭或重度感染的风险高于常人，需加收保费覆盖额外风险；除外责任（医疗险）：由于支扩极易反复急性发作并住院抗感染，医疗险常对支气管扩张、肺脓肿及相关并发症（咯血、肺气肿、肺心病）免责；拒保：病变广泛或FEV1低于预计值70%时，呼吸衰竭与大咯血风险过高，超出承保阈值。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 目前支气管扩张是否属于现症未愈？",
+        "[Q2-若Q1为否] 是否仅为既往病史/可疑诊断、无临床症状，且最后一次发病距今已超过5年？（是→按既往史评估；否→按现症处理）",
+        "[Q2-若Q1为是] 临床严重程度属于哪一档：①轻微（局限于一个肺叶，FEV1正常或轻度受损）；②中度（累及两肺叶1-2肺段，FEV1降低但≥70%预计值）；③严重（广泛弥漫病变，FEV1＜70%预计值或需长期频繁治疗）？"
+      ],
       "required_materials": {
-        "outpatient_records": ["近半年门诊病历或复查记录"],
-        "inpatient_records": [],
-        "blood_and_lab": ["肝功能ALT/AST", "空腹血糖", "血脂四项"],
-        "imaging": ["腹部彩超报告"],
+        "outpatient_records": [
+          "近1-2年呼吸内科门诊病历及随访记录（明确末次急性发作时间与用药史）"
+        ],
+        "inpatient_records": [
+          "若有因咯血或急性加重住院史，需提供完整住院病历及出院小结"
+        ],
+        "blood_and_lab": [
+          "血常规、C反应蛋白/痰培养结果（如有反复感染史）"
+        ],
+        "imaging": [
+          "胸部高分辨率CT（HRCT）报告（明确病变肺叶/肺段范围）",
+          "近半年肺功能检查报告（必须含FEV1占预计值百分比及FEV1/FVC）"
+        ],
         "pathology": []
       },
-      "missing_material_impact": "缺少肝功能或超声分级时，无法判断脂肪肝程度及是否伴随代谢异常。",
+      "missing_material_impact": "缺少胸部HRCT或肺功能FEV1报告时，核保师无法区分轻/中/重度病变范围，重疾险与医疗险将无法直接套用轻症加费/除外政策，往往转人工核保、延期补检，或按较重档次直接拒保。",
       "authoritative_sources": [
         {
           "source_name": "默沙东诊疗手册大众版",
-          "article_title": "脂肪性肝病 - 肝脏及胆囊疾病",
-          "url": "https://www.msdmanuals.cn/home/digestive-disorders/liver-and-gallbladder-disorders/fatty-liver-disease",
+          "article_title": "支气管扩张 - 肺及气道疾病",
+          "url": "https://www.msdmanuals.cn/home/lung-and-airway-disorders/bronchiectasis-and-atelectasis/bronchiectasis",
+          "last_updated": "2025-04-10"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "支气管扩张 - 肺病学",
+          "url": "https://www.msdmanuals.cn/professional/pulmonary-disorders/bronchiectasis-and-atelectasis/bronchiectasis",
           "last_updated": "2025-08-04"
         }
       ]
     },
-    "甲状腺结节": {
-      "disease_id": "DIS_021",
-      "disease_name": "甲状腺结节",
-      "aliases": ["甲状腺结节", "甲状腺肿物"],
-      "plain_explanation": "甲状腺结节是甲状腺内出现的局灶性病变，绝大多数为良性，通过超声和TI-RADS分级评估风险。",
-      "underwriting_focus": "核保关注结节大小、TI-RADS分级、是否有淋巴结异常及甲功情况。",
-      "jargon_translation": "TI-RADS分级类似结节的‘风险评分’，数字越高代表需要进一步评估的可能性越大。",
-      "reversible_advice": "按医嘱定期复查甲状腺超声；避免盲目穿刺或服药，保持规律作息。",
+    {
+      "disease_id": "DIS_002",
+      "disease_name": "咽峡炎",
+      "aliases": [
+        "疱疹性咽峡炎",
+        "急性咽峡炎",
+        "Angina pharyngis",
+        "Herpangina"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-062"
+      ],
+      "related_rule_excel_rows": [
+        64
+      ],
+      "plain_explanation": "临床及体检语境中常见的咽峡炎多指疱疹性咽峡炎，主要由肠道病毒（如柯萨奇A组病毒）经呼吸道或粪—口途径感染引起，夏秋季高发，多见于1至7岁儿童，成人偶有发生。起病较急，典型表现为突发高热、咽痛、吞咽困难，以及软腭、悬雍垂和扁桃体周围出现灰白色小丘疹、水疱并迅速破溃形成浅表溃疡。该病绝大多数属于自限性急性感染，一般1周左右可逐渐自愈，预后良好，极少数病例可能合并高热惊厥或心肌、神经系统并发症，治疗以退热、补液与口腔护理等对症支持为主。",
+      "underwriting_focus": "是否处于急性发作期还是已彻底痊愈；发热与口腔溃疡是否完全消退；是否合并高热惊厥、脑炎、心肌炎等严重并发症；是否为反复发作性咽峡炎。",
+      "jargon_translation": "除外责任（医疗险）：若客户处于现症期或近期刚发作，规则库中医疗险直接对咽峡炎相关治疗责任除外，以防范短期内再次门急诊或住院的确定性理赔风险；标体承保（寿险/重疾）：单纯急性自限性病毒感染痊愈后不遗留器官损害，不增加远期死亡或重疾风险，故可标准体承保。",
+      "reversible_advice": "急性咽峡炎属自限性可逆疾病，规范对症治疗并在症状完全消失、复查血常规正常且无心肌/神经并发症后（通常痊愈满1个月以上），可提交痊愈复查病历争取医疗险解除除外或标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 目前咽峡炎是否已经完全治愈、体温和进食恢复正常？",
+        "[Q2] 发病期间是否出现过住院治疗，或合并高热惊厥、心肌酶升高、脑炎等并发症？",
+        "[Q3] 近1年内是否反复多次发作？"
+      ],
       "required_materials": {
-        "outpatient_records": ["内分泌科或甲状腺外科门诊记录"],
-        "inpatient_records": [],
-        "blood_and_lab": ["甲状腺功能三项或五项"],
-        "imaging": ["甲状腺彩超报告（含TI-RADS分级与结节最大径）"],
-        "pathology": ["如有穿刺：细针穿刺病理报告"]
+        "outpatient_records": [
+          "儿科或内科门诊就诊病历及痊愈复查记录"
+        ],
+        "inpatient_records": [
+          "若曾住院治疗，需提供出院小结（注明无并发症）"
+        ],
+        "blood_and_lab": [
+          "血常规、C反应蛋白报告（如曾怀疑心肌受损需补心肌酶谱）"
+        ],
+        "imaging": [],
+        "pathology": []
       },
-      "missing_material_impact": "缺少TI-RADS分级和结节大小时，无法完成结节风险分层。",
+      "missing_material_impact": "若正在发病期或缺少痊愈复查病历，医疗险会维持相关治疗除外责任甚至延期至痊愈后评估；若曾住院却缺出院小结，无法排除合并脑炎/心肌炎风险，将转人工核保。",
       "authoritative_sources": [
         {
-          "source_name": "默沙东诊疗手册大众版",
-          "article_title": "甲状腺结节 - 内分泌疾病",
-          "url": "https://www.msdmanuals.cn/home/endocrine-disorders/thyroid-disorders/thyroid-nodules",
-          "last_updated": "2025-07-18"
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "疱疹性咽峡炎 - 传染病",
+          "url": "https://www.msdmanuals.cn/professional/infectious-diseases/enteroviruses/herpangina",
+          "last_updated": "2024-09-09"
         }
       ]
     },
-    "高血压": {
+    {
       "disease_id": "DIS_003",
-      "disease_name": "高血压",
-      "aliases": ["高血压", "血压高"],
-      "plain_explanation": "高血压是以体循环动脉压升高为主要表现的慢性疾病，诊断需要多次规范测量。",
-      "underwriting_focus": "核保关注血压水平、分级、是否服药控制、有无心脑肾并发症。",
-      "jargon_translation": "血压像水管里的水压，长期水压偏高会增加心脏和血管负担。",
-      "reversible_advice": "低盐饮食、规律运动、控制体重，按医嘱规范测量并记录家庭血压。",
+      "disease_name": "肠息肉",
+      "aliases": [
+        "结肠息肉",
+        "直肠息肉",
+        "结直肠息肉",
+        "大肠息肉",
+        "Intestinal polyp"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [],
+      "related_rule_excel_rows": [],
+      "plain_explanation": "肠息肉是指从肠道黏膜表面突出并伸向肠腔内的赘生物，常见于结肠和直肠，形态上可分为有蒂息肉和无蒂（广基扁平）息肉。多数患者平时没有任何症状，常在结肠镜体检中偶然发现，较大息肉可能引起便血、黏液便或排便习惯改变。从病理性质上看，肠息肉分为增生性、炎性等非肿瘤性息肉，以及腺瘤性、锯齿状等肿瘤性息肉。其中腺瘤性息肉尤其是绒毛状腺瘤、多发或直径较大的息肉存在明确的恶变倾向，是结直肠癌最重要的癌前病变，因此一经肠镜发现通常建议及时镜下切除并送病理检查。",
+      "underwriting_focus": "是否已完成肠镜下完整切除；息肉数量（单发还是多发/复发）；病理类型（炎性/增生性/单纯管状腺瘤 vs 绒毛状腺瘤/高级别上皮内瘤变）；切除后是否定期复查肠镜且无复发。",
+      "jargon_translation": "延期承保：若尚未切除且无明确良性病理，无法判断是否存在隐匿癌变，需延期至切除并取得病理结果后再评；除外责任/拒保：多发性或复发性息肉提示肠道黏膜整体易发生肿瘤性增生，重疾险与医疗险常除外肠道恶性肿瘤/息肉治疗责任，若未定期复查肠镜确认无异常甚至直接拒保；标体承保：单发良性息肉已完整切除且无复发者，恶变链条已被切断，可按标体承保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 是否已经过纤维结肠镜检查确诊，并已完成手术/内镜下息肉切除？（否→延期承保）",
+        "[Q2-若Q1为是] 息肉类型与数量属于：①单纯性良性腺瘤/非多发，已完整切除且病理确诊良性、无复发；②多发性息肉或复发性息肉，已全部手术切除？",
+        "[Q3-若Q2为多发/复发] 术后是否定期复诊并接受纤维结肠镜复查，且最新镜检结果无异常？（是→医疗险除外/重疾除外癌责或拒保；否→无法承保）"
+      ],
       "required_materials": {
-        "outpatient_records": ["近3个月门诊血压记录"],
-        "inpatient_records": [],
-        "blood_and_lab": ["肾功能", "电解质", "尿常规"],
-        "imaging": ["心电图", "心脏超声（如有）"],
-        "pathology": []
+        "outpatient_records": [
+          "消化内科门诊病历及术后随访记录"
+        ],
+        "inpatient_records": [
+          "内镜下息肉切除术（EMR/ESD等）手术记录或出院小结"
+        ],
+        "blood_and_lab": [
+          "粪便隐血试验及肿瘤标志物CEA（如有检查）"
+        ],
+        "imaging": [
+          "完整结肠镜检查报告（含息肉部位、大小、数量及术后复查肠镜报告）"
+        ],
+        "pathology": [
+          "息肉切除后的正式组织病理检查报告（核心必备，明确良恶性及有无异型增生）"
+        ]
       },
-      "missing_material_impact": "缺少规范血压记录或并发症筛查结果时，难以判断控制情况。",
+      "missing_material_impact": "肠息肉核保最看重病理报告与复查肠镜：缺病理报告无法确认是否为良性或高级别上皮内瘤变，会直接延期或转人工；多发/复发息肉若缺最新复查肠镜报告，将直接由除外降级为拒保。",
       "authoritative_sources": [
         {
-          "source_name": "世界卫生组织",
-          "article_title": "高血压",
-          "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
-          "last_updated": "2025-06-12"
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "结肠和直肠息肉 - 肿瘤学",
+          "url": "https://www.msdmanuals.cn/professional/oncology/tumors-of-the-gastrointestinal-tract/polyps-of-the-colon-and-rectum",
+          "last_updated": "2025-05-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_004",
+      "disease_name": "肛裂",
+      "aliases": [
+        "急性肛裂",
+        "慢性肛裂",
+        "Anal Fissure"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-092"
+      ],
+      "related_rule_excel_rows": [
+        94
+      ],
+      "plain_explanation": "肛裂是指肛管皮肤全层裂开后形成的纵行小裂口或梭形溃疡，是肛肠科最常见的良性疾病之一。最主要的诱因是长期便秘、大便干结粗硬，排便时机械性撕裂肛管皮肤，少数也与长期腹泻或肛管局部血供较差有关。患者最典型的症状是排便时及排便后肛门剧烈刀割样疼痛，并常伴有少量鲜红色滴血或手纸带血，部分人因怕痛刻意忍便而加重便秘，形成恶性循环。急性肛裂通过改善排便习惯和温水坐浴多可自愈，若反复不愈转为慢性肛裂，可能并发哨兵痔、肛乳头肥大甚至肛瘘，必要时需手术治疗。",
+      "underwriting_focus": "属于急性肛裂还是反复发作的慢性肛裂；是否已治愈或已行手术治疗；是否存在肛瘘、肛周脓肿、长期便血致贫血等并发症，以及是否排除炎症性肠病（如克罗恩病）等继发原因。",
+      "jargon_translation": "除外责任（医疗险）：肛裂本身属良性局部病变，但复发率高且常涉及手术、理疗等持续医疗花费，因此医疗险（如 RULE-092）通常直接除外肛裂及相关并发症的治疗责任；标体承保（寿险/重疾）：单纯肛裂不危及生命，也不增加重大疾病发生率，寿险和重疾险均可标准体承保。",
+      "reversible_advice": "急性单纯性肛裂属可逆病变：坚持高膳食纤维饮食、每日充足饮水、保持排便软化通畅并配合温水坐浴，待裂口完全愈合且连续6-12个月无便血和复发后，可提供肛肠科复查病历尝试申请医疗险复议。",
+      "follow_up_questions": [
+        "[Q1] 肛裂目前是否已完全愈合，还是仍反复疼痛或便血？",
+        "[Q2] 是否合并肛瘘、肛周脓肿或因便血导致的贫血，是否接受过手术治疗？",
+        "[Q3] 医生是否排查过克罗恩病等炎症性肠病引起的多发/非典型肛裂？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "肛肠科门诊病历及查体/愈合复查记录"
+        ],
+        "inpatient_records": [
+          "如行肛裂切除或内括约肌切开术，需提供手术记录或出院小结"
+        ],
+        "blood_and_lab": [
+          "若伴反复便血，提供血常规（评估有无贫血）"
+        ],
+        "imaging": [
+          "如曾行肛门镜或肠镜排除其他肠道出血病因，需附镜检报告"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少肛肠科病历确认是否为单纯性肛裂、有无合并肛瘘或克罗恩病时，医疗险会按现症直接维持除外责任；若伴便血却无肠镜/血常规佐证，可能转人工核保以排除下消化道肿瘤或贫血。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：肛裂",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-digestive-disorders/anal-and-rectal-disorders/anal-fissure",
+          "last_updated": "2025-09-08"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "肛裂 - 胃肠病学",
+          "url": "https://www.msdmanuals.cn/professional/gastrointestinal-disorders/anorectal-disorders/anal-fissure",
+          "last_updated": "2025-01-10"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_005",
+      "disease_name": "肝内钙化斑",
+      "aliases": [
+        "肝内钙化灶",
+        "肝钙化灶",
+        "肝内强回声斑",
+        "Calcified plaques in the liver"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [],
+      "related_rule_excel_rows": [],
+      "plain_explanation": "肝内钙化斑（体检报告常写作“肝内钙化灶”）是在肝脏B超或CT检查中非常常见的良性影像学表现，指肝脏实质内出现局部钙盐沉积形成的强回声或高密度小点。其本质大多是过去肝内发生过极轻微的炎症、寄生虫感染、外伤或局部肝细胞自然坏死，在修复愈合后留下的陈旧性“小疤痕”，就像皮肤结痂痊愈留下的印记一样。绝大多数肝内钙化斑为孤立性、体积微小、长期稳定不变，不会引起腹痛或肝功能异常，更不会演变为肝癌，通常不需要吃药或手术处理，只需常规体检定期观察即可。",
+      "underwriting_focus": "确认是单纯性肝内钙化灶还是肝内胆管结石、肝寄生虫病或肿瘤伴钙化；肝功能与甲胎蛋白（AFP）是否正常；历年超声复查形态大小是否稳定。",
+      "jargon_translation": "标体承保：单纯良性肝内钙化斑不损害肝功能、不进展恶变，在作业材料中寿险、重疾险、医疗险和防癌险均给予标准体承保；转人工/延期：仅当报告描述含糊、怀疑合并肝内胆管结石或肝占位性病变时，核保才会要求补充增强CT或肿瘤标志物排除恶性或胆道梗阻风险。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 超声或CT是否明确提示为单纯“肝内钙化灶/钙化斑”，而非肝内胆管结石或肝脏占位性病变？",
+        "[Q2] 肝功能（ALT/AST/胆红素）及甲胎蛋白（AFP）检查是否全部正常？",
+        "[Q3] 既往体检是否也曾提示该钙化灶，对比历史报告有无增大或变化？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "常规体检总检报告或消化科门诊随访记录（如有）"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "肝功能生化检查报告（ALT、AST、GGT、总胆红素）"
+        ],
+        "imaging": [
+          "肝脏超声（B超）或上腹部CT报告（明确为单纯钙化灶、排除胆管结石及占位）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "若无超声原件仅口头告知“肝上有阴影/亮点”，核保无法区分良性钙化灶、肝内胆管结石与肝血管瘤/肿瘤，将转人工核保或延期补做肝脏B超与肝功能检查。",
+      "authoritative_sources": [
+        {
+          "source_name": "丁香园医院汇",
+          "article_title": "体检发现肝内钙化灶，要紧吗？",
+          "url": "https://y.dxy.cn/hospital/1606/798980.html",
+          "last_updated": "2024"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "肝脏肿瘤概述 - 肝脏及胆囊疾病",
+          "url": "https://www.msdmanuals.cn/home/liver-and-gallbladder-disorders/tumors-of-the-liver/overview-of-liver-tumors",
+          "last_updated": "2026-03-11"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_006",
+      "disease_name": "窦性心动过速",
+      "aliases": [
+        "窦速",
+        "窦性心律过速",
+        "Sinus Tachycardia"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-188"
+      ],
+      "related_rule_excel_rows": [
+        190
+      ],
+      "plain_explanation": "窦性心动过速是指心脏起搏信号依然正常发源于“总司令部”窦房结，但成人安静休息时的心跳频率超过了每分钟100次。它本身通常不是一种独立的心脏病，而是身体对各种生理或病理刺激做出的代偿性反应。常见生理诱因包括体检时精神紧张、焦虑、熬夜、刚剧烈运动或饮用浓茶、咖啡与酒精；常见病理原因则包括发热、贫血、甲状腺功能亢进、脱水、感染、低血压或心力衰竭。处理关键在于查清并去除背后诱因，若静息心率持续偏快或伴有心悸、胸闷、气短，应及时完善动态心电图、甲功和血常规等排查。",
+      "underwriting_focus": "属于一过性生理/应激反应还是持续性现症或合并后遗症；静息心率区间（<100次/分、100-120次/分、>120次/分）；是否已排除甲亢、贫血、器质性心脏病等继发病因。",
+      "jargon_translation": "标体承保：若确认仅由体检紧张、运动等生理反应引发且静息心率恢复<100次/分，无心脏或内分泌疾病，可标体承保；加费承保（如 RULE-188 或心率100-120次/分）：持续偏快的心率会增加心肌耗氧及远期心血管事件风险，需适度加费；延期承保（心率>120次/分）：显著心动过速极可能提示未控制的甲亢、重度贫血或心脏病变，需延期至明确病因并控制稳定后再评。",
+      "reversible_advice": "若是熬夜、焦虑、咖啡因或体检紧张引起的生理性窦性心动过速，属完全可逆指标：调整作息、戒除咖啡浓茶与酒精、缓解情绪压力后，在静息状态下复查普通心电图或24小时动态心电图（平均心率<100次/分）并排除甲亢/贫血，即可争取标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 目前窦性心动过速是否仍为现症，或存在相关后遗症？",
+        "[Q2-若Q1为是] 静息状态下的心率处于哪个区间：①＜100次/分；②100-120次/分；③＞120次/分？",
+        "[Q3] 是否已排查病因，确认属于紧张/运动等正常生理应激，还是继发于甲亢、贫血、感染或心脏病？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "心内科门诊病历（明确病因评估结论）"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "血常规（排除贫血）",
+          "甲状腺功能检查（TSH/FT3/FT4，排除甲亢）"
+        ],
+        "imaging": [
+          "静息12导联心电图报告（附复查正常记录更佳）",
+          "24小时动态心电图（Holter）及心脏彩超报告（若心率持续>100次/分）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "仅凭单次体检心电图提示窦速而缺少静息复查心电图、甲功及血常规结果时，核保无法判断是否为生理性一过性升高，医疗险将无法标体而直接加费（RULE-188），若心率偏高则直接延期。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "心律失常概述 - 心脏病学",
+          "url": "https://www.msdmanuals.cn/professional/cardiovascular-disorders/overview-of-arrhythmias-and-conduction-disorders/overview-of-arrhythmias",
+          "last_updated": "2025-02-06"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_007",
+      "disease_name": "不完全左束支传导阻滞",
+      "aliases": [
+        "不完全性左束支传导阻滞",
+        "不完全左束支阻滞",
+        "ILBBB",
+        "Incomplete Left Bundle Branch Block"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-206",
+        "RULE-207",
+        "RULE-208",
+        "RULE-209",
+        "RULE-210",
+        "RULE-211"
+      ],
+      "related_rule_excel_rows": [
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ],
+      "plain_explanation": "心脏依靠一套精密的电传导线路协调跳动，左束支负责将电信号快速传送给泵血主力——左心室。不完全左束支传导阻滞是指电脉冲在左束支内的传导速度变慢但尚未完全中断，心电图上表现为QRS波群轻度增宽（通常在0.09至0.12秒之间），波形与完全性左束支传导阻滞相似但程度更轻。与常见的良性右束支阻滞不同，左束支传导异常在成年人中更需警惕潜在的器质性心脏病，如高血压性心脏病、冠心病心肌缺血、心肌病或瓣膜病变。单纯阻滞本身通常无症状，核心在于通过心脏彩超等检查明确是否存在基础心脏结构或血管病变。",
+      "underwriting_focus": "严格区分不完全左束支传导阻滞（QRS<0.12秒）与完全性左束支传导阻滞（QRS≥0.12秒）及多束支阻滞；是否合并高血压、冠心病、左心室肥厚或心肌病；心脏超声结构与射血分数是否正常。",
+      "jargon_translation": "标体承保（作业材料结论）：单纯孤立的不完全左束支传导阻滞，经检查已排除冠心病、心肌病等器质性心脏病且无症状时，四大险种可争取标体承保；拒保（规则库 RULE-206至RULE-211）：一旦进展为完全性左束支传导阻滞或多束支传导阻滞，提示心肌或传导系统存在明显器质性病变，发生心衰或高度房室阻滞的风险显著上升，寿险/重疾/医疗均会拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 心电图诊断是“不完全性”左束支传导阻滞（QRS<120ms），还是“完全性”左束支传导阻滞或多束支传导阻滞？",
+        "[Q2] 是否伴有胸闷、胸痛、心悸、头晕或晕厥等症状？",
+        "[Q3] 是否做过心脏彩超及血压/冠脉检查，有无高血压、冠心病、心肌病或心脏瓣膜病？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "心内科门诊随访及评估病历"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "心肌酶/BNP、血脂及血糖（若伴心血管危险因素）"
+        ],
+        "imaging": [
+          "12导联心电图原图及报告（明确QRS时限数值）",
+          "心脏彩色多普勒超声报告（核心必备，排除结构性心脏病及左室肥厚）",
+          "24小时动态心电图（如有心悸或合并其他心律失常）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少心电图原图（无法区分不完全性与完全性左束支阻滞）或缺少心脏彩超排除器质性心脏病时，核保将按保守原则归入完全性/束支阻滞风险（RULE-206~211），导致转人工、延期甚至直接拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "束支传导阻滞 - 心脏和血管疾病",
+          "url": "https://www.msdmanuals.cn/home/heart-and-blood-vessel-disorders/abnormal-heart-rhythms/bundle-branch-block",
+          "last_updated": "2024-10-09"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "束支传导阻滞和分支传导阻滞 - 心脏病学",
+          "url": "https://www.msdmanuals.cn/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/bundle-branch-block-and-fascicular-block",
+          "last_updated": "2024-09-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_008",
+      "disease_name": "脑中风（缺血性脑卒中）",
+      "aliases": [
+        "脑中风",
+        "脑梗死",
+        "脑梗塞",
+        "缺血性脑卒中",
+        "腔隙性脑梗死",
+        "中风",
+        "Cerebral ischemic stroke"
+      ],
+      "source_tags": [
+        "作业材料13种疾病",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-266",
+        "RULE-267",
+        "RULE-268"
+      ],
+      "related_rule_excel_rows": [
+        268,
+        269,
+        270
+      ],
+      "plain_explanation": "缺血性脑卒中俗称“脑梗死”或“中风”，约占全部脑卒中的80%，是由于供应脑部的动脉发生动脉粥样硬化狭窄、血栓形成或心源性栓子脱落堵塞血管，导致局部脑组织因缺血缺氧发生坏死软化。临床常见类型包括脑血栓形成、脑栓塞和腔隙性脑梗死，典型症状为突发一侧肢体麻木无力、口角歪斜、言语含糊不清、视物重影或行走不稳。脑卒中具有高发病率、高致残率和高复发率特点，高血压、糖尿病、血脂异常、房颤及吸烟是最主要的高危因素。急性期需争分夺秒溶栓或取栓，恢复期则须长期规范抗血小板或抗凝治疗并严格控制危险因素以防复发。",
+      "underwriting_focus": "卒中类型（大面积脑梗/脑栓塞 vs 偶发无症状陈旧性腔隙灶）；发病距今年限与发作次数；是否遗留偏瘫、失语等神经功能后遗症；高血压/糖尿病/房颤等基础病控制情况。",
+      "jargon_translation": "拒保（寿险/重疾/医疗，RULE-266~268）：缺血性脑卒中属于高复发、高致残的重大心脑血管事件，再次发生脑梗、脑出血或心梗的概率极高，因此寿险、重疾险和常规医疗险通常直接拒保；标体承保（防癌险）：防癌险仅保障恶性肿瘤责任，与脑血管事件无直接因果关系，故作业材料中防癌险仍可按标准体承保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 确诊的是明确有临床症状的缺血性脑卒中（脑梗死），还是体检偶发、无症状的单一陈旧性腔隙性缺血灶？",
+        "[Q2] 发病距今几年、发作过几次？目前是否遗留肢体无力、言语障碍等后遗症？",
+        "[Q3] 是否合并高血压、糖尿病、高血脂、颈动脉斑块或心房颤动？目前服用哪些二级预防药物？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "神经内科长期门诊随访病历及当前用药清单"
+        ],
+        "inpatient_records": [
+          "急性期完整住院病历及出院小结（明确病因分型与神经功能评分）"
+        ],
+        "blood_and_lab": [
+          "近期血压记录、空腹血糖/糖化血红蛋白、血脂四项"
+        ],
+        "imaging": [
+          "头颅MRI/MRA或头颅CT报告",
+          "颈动脉血管超声（评估狭窄及斑块）",
+          "心电图及心脏彩超（排查房颤等心源性栓塞）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "寿险/重疾/医疗险对明确脑中风基本直接拒保；若客户实际仅为体检无症状微小缺血灶而非临床脑梗，一旦缺少头颅MRI原件及神经内科门诊病历澄清，将被直接按脑中风一刀切拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "缺血性卒中 - 脑、脊髓及神经障碍",
+          "url": "https://www.msdmanuals.cn/home/brain-spinal-cord-and-nerve-disorders/stroke/ischemic-stroke",
+          "last_updated": "2025-10-10"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "卒中 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/stroke",
+          "last_updated": "2025-12-19"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_009",
+      "disease_name": "肾囊肿",
+      "aliases": [
+        "单纯性肾囊肿",
+        "多发性肾囊肿",
+        "多囊肾",
+        "多囊肾病",
+        "Renal Cysts",
+        "PKD"
+      ],
+      "source_tags": [
+        "作业材料13种疾病",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-382",
+        "RULE-383",
+        "RULE-384",
+        "RULE-392",
+        "RULE-393",
+        "RULE-394"
+      ],
+      "related_rule_excel_rows": [
+        384,
+        385,
+        386,
+        394,
+        395,
+        396
+      ],
+      "plain_explanation": "肾囊肿是成年人泌尿系超声中最常见的肾脏囊性病变，指肾脏表面或实质内形成充满清亮液体的薄壁小水泡。临床上必须严格区分“单纯性肾囊肿”与遗传性的“多囊肾病”：单纯性肾囊肿随年龄增长十分常见，多为单发或少数几个，生长缓慢、绝大多数为良性且不影响肾功能，小于5厘米且无症状者定期复查即可。而多囊肾病属于遗传性疾病，双侧肾脏布满大量不断增大的囊肿，会持续压迫正常肾组织，常伴高血压、血尿、结石，约半数患者在中老年进展至肾功能衰竭，部分还可合并肝囊肿或颅内动脉瘤。",
+      "underwriting_focus": "准确分型（单纯性肾囊肿 vs 复杂性肾囊肿/Bosniak分级 vs 多囊肾病）；囊肿数量（每侧是否≤2个）与最大直径（是否<5cm）；是否合并高血压、血尿、蛋白尿或肾功能（肌酐/eGFR）受损。",
+      "jargon_translation": "标体承保：每侧≤2个且最大径<5cm的单纯性肾囊肿，恶变与伤肾风险极低，寿险/重疾/防癌险通常标体；延期/人工核保（如医疗险 RULE-384）：需先排除多囊肾及肾囊性恶性肿瘤，若囊肿较多、偏大或呈复杂分隔/钙化，需人工核保或先延期复查；拒保（多囊肾 RULE-392~394 及肾功能受损者）：多囊肾呈进行性肾衰竭风险，合并肾功能受损时各险种普遍拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 肾囊肿的临床分型属于哪一种：①单纯性肾囊肿；②多囊肾病；③复杂囊肿（如分隔、钙化、厚壁、合并其他脏器囊肿或有临床症状）？",
+        "[Q2-若Q1为多囊肾病] 目前是否存在肾功能受损（血肌酐升高或eGFR下降）？",
+        "[Q2-若Q1为简单囊肿] 是否每侧肾脏囊肿数量≤2个，且单个最大直径＜5cm？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "肾内科或泌尿外科门诊随访记录（明确排除多囊肾及恶性肿瘤）"
+        ],
+        "inpatient_records": [
+          "若曾行囊肿穿刺硬化或腹腔镜去顶减压术，提供手术记录/出院小结"
+        ],
+        "blood_and_lab": [
+          "近期肾功能（血肌酐、尿素氮、估算肾小球滤过率eGFR）及尿常规报告"
+        ],
+        "imaging": [
+          "泌尿系彩色超声报告（必须写明单侧/双侧数量及最大直径）",
+          "若为复杂囊肿，需提供肾脏增强CT或MRI报告（含Bosniak分级）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少超声具体数量/直径描述或肾功能、尿常规报告时，系统无法证明属于“单侧≤2个且<5cm的单纯性囊肿”，将按规则库宽泛条目（RULE-382~384）直接拒保、延期或转人工核保。",
+      "authoritative_sources": [
+        {
+          "source_name": "丁香园医院汇",
+          "article_title": "单纯性肾囊肿不可怕，正确对待是关键",
+          "url": "https://y.dxy.cn/hospital/221/994984.html",
+          "last_updated": "2024"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "多囊肾病 (PKD) - 肾脏疾病",
+          "url": "https://www.msdmanuals.cn/home/kidney-disorders/cystic-kidney-disorders/polycystic-kidney-disease-pkd",
+          "last_updated": "2025-04-10"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_010",
+      "disease_name": "肾积水",
+      "aliases": [
+        "肾盂积水",
+        "肾盂分离",
+        "梗阻性尿路病",
+        "Hydronephrosis"
+      ],
+      "source_tags": [
+        "作业材料13种疾病",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-385",
+        "RULE-386",
+        "RULE-387"
+      ],
+      "related_rule_excel_rows": [
+        387,
+        388,
+        389
+      ],
+      "plain_explanation": "肾积水并不是一种独立的原发病，而是尿液从肾脏排向膀胱的通路受阻（梗阻性尿路病）或发生尿液反流后，尿液滞留在肾盂和肾盏内引起的肾脏扩张肿胀。常见原因包括泌尿系结石、输尿管狭窄、前列腺增生、先天性肾盂输尿管连接部狭窄，以及肿瘤或妊娠子宫压迫。轻度肾积水常无明显不适，中重度可表现为腰部胀痛、血尿、排尿困难，若继发细菌感染会出现高热寒战。长期未解除的梗阻会对肾实质造成持续压力性损伤甚至导致肾萎缩和肾功能衰竭，治疗的核心在于尽快查明病因并解除梗阻、保护肾功能。",
+      "underwriting_focus": "是否现症未愈还是梗阻已彻底解除；单侧还是双侧肾积水；引起积水的原发病因（良性结石 vs 肿瘤压迫/先天畸形）；有无腰痛、血尿、蛋白尿、反复尿路感染及肾功能受损等并发症。",
+      "jargon_translation": "加费承保（寿险/重疾 RULE-385~386）：单侧现症肾积水无并发症时，对侧肾脏尚可代偿，但存在肾实质受损和感染隐患，故需加费；除外责任（医疗险单侧）：医疗险常对肾积水、引发积水的原发病及其并发症（感染、肾衰竭）作除外特约；拒保（双侧肾积水或伴并发症，RULE-387）：双侧梗阻直接威胁全部肾功能，短期进展为尿毒症的风险极高，重疾与医疗险通常拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 目前肾积水是否属于现症未愈？（否→已治愈且复查正常通常可标体）",
+        "[Q2-若Q1为是] 是否仅累及单侧肾脏？（是→单侧评估；否→双侧肾积水从严）",
+        "[Q3-若Q1为是] 是否无并发症（腰痛、血尿、蛋白尿、泌尿系感染及肾功能异常）？同时需明确引起积水的原发病因（如结石、狭窄等）。"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "泌尿外科或肾内科门诊病历（明确原发病因与治疗方案）"
+        ],
+        "inpatient_records": [
+          "如已行碎石、输尿管支架置入或解除梗阻手术，需提供手术记录与出院小结"
+        ],
+        "blood_and_lab": [
+          "近期肾功能（血肌酐、尿素氮、eGFR）及尿常规报告"
+        ],
+        "imaging": [
+          "泌尿系超声或腹部CT/IVU（静脉尿路造影）报告（明确单双侧、积水宽度及病因）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺泌尿系影像报告无法区分单侧还是双侧、缺病因说明无法排除肿瘤压迫、缺肾功能/尿常规无法排除并发症，任何一项缺失都会使健康险直接拒保（RULE-387）或导致寿险/重疾转人工核保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "梗阻性尿路病 - 泌尿外科学",
+          "url": "https://www.msdmanuals.cn/professional/genitourinary-disorders/obstructive-uropathy/obstructive-uropathy",
+          "last_updated": "2024-08-09"
+        },
+        {
+          "source_name": "丁香园医院汇",
+          "article_title": "肾积水是什么？有多危险？一文读懂！",
+          "url": "https://y.dxy.cn/hospital/257/1052705.html",
+          "last_updated": "2024"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_011",
+      "disease_name": "尿道炎",
+      "aliases": [
+        "急性尿道炎",
+        "非淋菌性尿道炎",
+        "淋菌性尿道炎",
+        "下尿路感染",
+        "Urethritis"
+      ],
+      "source_tags": [
+        "作业材料13种疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-388"
+      ],
+      "related_rule_excel_rows": [
+        390
+      ],
+      "plain_explanation": "尿道炎是指连接膀胱与体外的排尿管道——尿道黏膜发生的急性或慢性炎症，主要由细菌或其他病原体感染引起，包括大肠埃希菌等常见泌尿系致病菌，以及衣原体、支原体、淋球菌等性传播病原体。典型症状表现为排尿时尿道刺痛或烧灼感、尿频、尿急，部分患者可见尿道口红肿或伴有稀薄、黏液脓性分泌物。单纯急性尿道炎经规范、足疗程的敏感抗菌药物治疗后绝大多数可以彻底治愈；但如果延误诊治或反复发作，感染可能上行蔓延引发膀胱炎、肾盂肾炎，或遗留尿道瘢痕狭窄。",
+      "underwriting_focus": "是正在治疗中的现症还是已经彻底治愈的既往症；是否反复发作；是否合并肾盂肾炎、前列腺炎、尿道狭窄或HIV/梅毒等其他性传播感染。",
+      "jargon_translation": "延期承保（医疗险现症 RULE-388）：处于感染发作期或未停药复查时，短期内存在明确持续治疗与复发医疗支出，需延期至治愈后再承保；标体承保（寿险/重疾及治愈后的医疗险）：单纯尿道炎治愈后无后遗症、无肾脏损害，不影响远期寿命与重疾风险，通常标准体承保。",
+      "reversible_advice": "急性尿道炎属于完全可治愈的可逆感染：遵医嘱足疗程规范使用抗菌药物，治疗期间多饮水、避免不洁接触，停药1-2周后复查尿常规（白细胞阴性）及必要时病原体转阴，即可凭痊愈报告在医疗险争取标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 目前尿道炎是正在治疗中的现症，还是已经停药彻底治愈？",
+        "[Q2] 治愈后是否复查过尿常规，结果是否完全正常？",
+        "[Q3] 近1年内是否反复发作，或合并膀胱炎、肾盂肾炎、尿道狭窄等并发症？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "泌尿外科或妇科/男科门诊病历及治愈复查记录"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "治疗后复查的尿常规报告（白细胞、亚硝酸盐阴性）",
+          "如为特异性病原体感染，附停药后病原体转阴复查单"
+        ],
+        "imaging": [
+          "若反复发作，建议附泌尿系超声排除结石或结构异常"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "若未提供停药后尿常规复查正常报告，核保将视同现症未愈，医疗险直接延期承保（RULE-388）；若伴发热腰痛却无肾脏排查资料，可能转人工排除肾盂肾炎。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：尿道炎",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-kidney-and-urinary-tract-disorders/urinary-tract-infections-uti/urethritis",
+          "last_updated": "2025-07-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_012",
+      "disease_name": "过敏性紫癜",
+      "aliases": [
+        "IgA血管炎",
+        "亨诺-舍恩莱因紫癜",
+        "腹型紫癜",
+        "紫癜性肾炎",
+        "Henoch-Schonlein Purpura",
+        "IgAV"
+      ],
+      "source_tags": [
+        "作业材料13种疾病",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-404",
+        "RULE-405",
+        "RULE-406"
+      ],
+      "related_rule_excel_rows": [
+        406,
+        407,
+        408
+      ],
+      "plain_explanation": "过敏性紫癜在现代医学中已更名为“IgA血管炎（IgAV）”，是一种由免疫球蛋白A（IgA）免疫复合物沉积在小血管壁引发的自身免疫性小血管炎，多见于3至15岁儿童，常在上呼吸道感染后诱发。典型临床表现为“四联征”：双下肢及臀部对称分布的高出皮面、按压不褪色的皮肤紫癜，关节肿痛，腹痛或消化道出血，以及肾脏受累（表现为血尿和蛋白尿，即紫癜性肾炎）。多数单纯皮肤型或关节型患者经对症治疗后在数周内自愈，但该病具有一定复发倾向，远期预后最核心的决定因素是是否发生肾脏损害及其恢复情况。",
+      "underwriting_focus": "是否现症未愈；发作次数及末次发作距今时间（是否满2年/5年）；是否累及肾脏（有无血尿、蛋白尿或紫癜性肾炎）；近期尿常规和肾功能是否持续正常。",
+      "jargon_translation": "延期承保（现症未愈，RULE-404~405）：发病初期肾脏受累可能在数周至数月后才延迟出现，必须延期观察直至痊愈并确认肾脏未受损；加费/除外（痊愈未满观察期）：痊愈后短期内仍有复发及迟发肾损风险，寿险/重疾在肾功正常<2年时加费，医疗险对5年内单次发作者常除外紫癜及紫癜性肾炎责任；拒保（合并紫癜性肾炎或肾功异常，RULE-406）：一旦累及肾脏存在慢性肾炎进展至尿毒症的风险，通常无法承保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 目前过敏性紫癜是否处于现症未愈状态？（是→寿险/重疾延期承保）",
+        "[Q2-若Q1为否] 病程中是否未累及肾脏，且尿常规与肾功能检查一直正常？（否→转人工核保，若明确紫癜性肾炎则拒保）",
+        "[Q3-若Q2为是] 痊愈且肾功能持续正常距今时间属于哪一档：①＜2年（寿险/重疾加费）；②＞2年（寿险/重疾标体；医疗险需看是否满5年）；③复查肾功能异常（无法承保）？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "儿科、风湿免疫科或肾内科完整门诊病历及停药随访记录（明确末次发病时间）"
+        ],
+        "inpatient_records": [
+          "若有住院治疗史，提供完整住院病历及出院小结"
+        ],
+        "blood_and_lab": [
+          "近半年至2年内多次复查的尿常规（重点看尿潜血、尿蛋白、尿红细胞）",
+          "近期肾功能报告（血肌酐、尿素氮、尿微量白蛋白/肌酐比值）"
+        ],
+        "imaging": [
+          "如曾有腹痛或肾脏受累，提供腹部及双肾超声报告"
+        ],
+        "pathology": [
+          "若曾行肾穿刺活检（怀疑紫癜性肾炎），需提供肾脏病理报告"
+        ]
+      },
+      "missing_material_impact": "过敏性紫癜核保核心在于证明“未累及肾脏及痊愈时长”：缺少连续尿常规与肾功能随访单时，核保无法排除隐匿性紫癜性肾炎，寿险/重疾将延期或转人工，健康险直接按 RULE-406 拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "免疫球蛋白A相关性的血管炎（IgAV） - 风湿病学与骨科学",
+          "url": "https://www.msdmanuals.cn/professional/musculoskeletal-and-connective-tissue-disorders/vasculitis/immunoglobulin-a-associated-vasculitis-igav",
+          "last_updated": "2025-04-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_013",
+      "disease_name": "白血病",
+      "aliases": [
+        "血癌",
+        "急性淋巴细胞白血病",
+        "急性髓系白血病",
+        "慢性粒细胞白血病",
+        "慢性淋巴细胞白血病",
+        "Leukaemia"
+      ],
+      "source_tags": [
+        "作业材料13种疾病",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-424",
+        "RULE-425",
+        "RULE-426"
+      ],
+      "related_rule_excel_rows": [
+        426,
+        427,
+        428
+      ],
+      "plain_explanation": "白血病是一类起源于骨髓造血干细胞的恶性血液肿瘤，特征是异常白细胞在骨髓中失控克隆增殖，抑制正常红细胞、白细胞和血小板的生成。临床主要分为急性淋巴细胞白血病（ALL）、急性髓系白血病（AML）、慢性粒细胞白血病（CML）和慢性淋巴细胞白血病（CLL）四大类。常见症状包括贫血乏力、皮肤瘀斑和牙龈出血、反复发热感染及肝脾淋巴结肿大。确诊依赖血常规、骨髓穿刺活检及基因染色体检查，治疗涵盖化疗、靶向药、免疫治疗和造血干细胞移植。",
+      "underwriting_focus": "确切分型与危险度分层；治疗方式（化疗、靶向药或造血干细胞移植）及完全缓解（CR）维持年限；微小残留病灶（MRD）结果；是否存在移植物抗宿主病（GVHD）或远期脏器毒性。",
+      "jargon_translation": "拒保（寿险/重疾/医疗/防癌，RULE-424~426）：白血病本身即属于各险种核心恶性肿瘤重疾，即使经治疗达到临床缓解，仍存在较高复发、继发第二肿瘤及放化疗/移植远期并发症风险，因此商业健康险与寿险标准产品普遍直接拒保，仅部分普惠型惠民保或特定复发险可尝试投保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 确诊的白血病具体分型（ALL/AML/CML/CLL）及确诊时间？",
+        "[Q2] 目前处于治疗期还是完全缓解期？是否接受过造血干细胞移植？",
+        "[Q3] 最近一次骨髓象、微小残留病灶（MRD）及融合基因检测结果如何？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "血液科门诊随访病历及维持用药记录"
+        ],
+        "inpatient_records": [
+          "历次化疗或造血干细胞移植的住院病历及出院小结"
+        ],
+        "blood_and_lab": [
+          "近期血常规、肝肾功能及微小残留病灶（MRD）/分子基因检测报告"
+        ],
+        "imaging": [
+          "肝脾淋巴结超声或胸腹部影像学复查报告"
+        ],
+        "pathology": [
+          "确诊及近期复查的骨髓穿刺细胞学与骨髓活检病理报告"
+        ]
+      },
+      "missing_material_impact": "白血病在规则库及作业材料中所有四大险种均直接拒保（RULE-424~426）；若客户希望申诉极少数儿童标危ALL长期痊愈（如停药满5-10年）个案或投保带病体专项产品，缺少骨髓病理、出院小结及MRD报告将无法进入人工个案评估。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "白血病概述 - 癌症",
+          "url": "https://www.msdmanuals.cn/home/cancer/leukemias/overview-of-leukemia",
+          "last_updated": "2026-04-09"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "白血病的概述 - 肿瘤学",
+          "url": "https://www.msdmanuals.cn/professional/oncology/leukemias/overview-of-leukemia",
+          "last_updated": "2026-02-12"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_014",
+      "disease_name": "体重指数增高（BMI偏高/肥胖）",
+      "aliases": [
+        "体重指数增高",
+        "超重",
+        "肥胖",
+        "肥胖症",
+        "BMI偏高",
+        "BMI过高",
+        "Obesity"
+      ],
+      "source_tags": [
+        "体检报告异常项",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-007",
+        "RULE-008",
+        "RULE-017"
+      ],
+      "related_rule_excel_rows": [
+        9,
+        10,
+        19
+      ],
+      "plain_explanation": "体重指数（BMI）等于体重（公斤）除以身高（米）的平方，是衡量超重与肥胖的核心指标。我国成人标准为：BMI 18.5-23.9为正常，24.0-27.9为超重，≥28.0属于肥胖（如体检报告中身高180.5cm、体重94.5kg，BMI达29.0）。过多内脏脂肪会引发胰岛素抵抗和慢性炎症，显著推高高血压、2型糖尿病、血脂异常、脂肪肝、睡眠呼吸暂停、冠心病、脑卒中及多种癌症的发病风险。通过科学减重降低BMI，是改善多项代谢异常最有效的源头干预手段。",
+      "underwriting_focus": "当前BMI数值及近1年体重波动趋势；是否合并“三高”（高血压、高血糖、高血脂）、脂肪肝、高尿酸或阻塞性睡眠呼吸暂停等代谢综合征表现；是否属于重度肥胖（BMI≥30或≥33）。",
+      "jargon_translation": "加费承保（健康险 BMI 27-32，RULE-007 加费15%）：肥胖人群未来发生代谢病和心脑血管住院的概率显著高于标体人群，保险公司通过加收一定比例保费来平衡风险；拒保（重疾险 BMI≥30 RULE-017、健康险 BMI≥33 RULE-008）：当BMI超过重度肥胖阈值时，并发心脑血管重疾及多项慢性病的概率成倍攀升，超过常规核保承受范围。",
+      "reversible_advice": "BMI偏高是典型的高度可逆指标：建议采用低糖、低脂、低盐且富含优质蛋白与蔬菜的均衡饮食，控制每日总热量缺口；每周坚持至少3-5次中等强度有氧运动（每次30-45分钟，如快走、慢跑、游泳，辅以抗阻训练），以每周减重0.5-1公斤为宜。以身高180.5cm为例，体重从94.5kg降至87kg以下（BMI＜27.0）即可退出健康险 RULE-007 加费区间，降至78kg以下（BMI＜24.0）恢复正常标体，投保前携带正规医院或体检机构最新身高体重测量记录即可申请标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 当前准确的身高（cm）、体重（kg）及计算后的BMI数值是多少？近1年体重是否持续上升？",
+        "[Q2] 是否同时合并高血压、血糖偏高/糖尿病、血脂异常、脂肪肝或高尿酸血症？",
+        "[Q3] 夜间睡眠是否存在严重打鼾、憋醒或确诊睡眠呼吸暂停综合征？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "近期正规体检报告（含标准身高、体重、BMI及血压测量值）"
+        ],
+        "inpatient_records": [
+          "如曾行减重代谢手术，需提供住院手术记录及出院小结"
+        ],
+        "blood_and_lab": [
+          "空腹血糖/糖化血红蛋白、血脂四项、肝功能及尿酸生化报告（排查代谢综合征）"
+        ],
+        "imaging": [
+          "腹部超声报告（排查是否合并脂肪肝）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "若缺少近期血压、血糖、血脂及肝脏超声等代谢配套检查，BMI≥28的客户容易被核保师怀疑存在隐匿代谢综合征而转人工补充体检，或从单纯加费降级为更严核保结论。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：肥胖",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-disorders-of-nutrition/obesity-and-the-metabolic-syndrome/obesity",
+          "last_updated": "2025-10-10"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "肥胖和超重 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/obesity-and-overweight",
+          "last_updated": "2026-10-07"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：代谢综合征",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-disorders-of-nutrition/obesity-and-the-metabolic-syndrome/metabolic-syndrome",
+          "last_updated": "2025-10-10"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_015",
+      "disease_name": "脂肪肝",
+      "aliases": [
+        "轻至中度脂肪肝",
+        "轻度脂肪肝",
+        "中度脂肪肝",
+        "非酒精性脂肪性肝病",
+        "非酒精性脂肪性肝炎",
+        "酒精性脂肪肝",
+        "酒精肝",
+        "MASLD",
+        "NAFLD",
+        "Fatty liver"
+      ],
+      "source_tags": [
+        "体检报告异常项",
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-010",
+        "RULE-104",
+        "RULE-105",
+        "RULE-106",
+        "RULE-107",
+        "RULE-108",
+        "RULE-109",
+        "RULE-110",
+        "RULE-111"
+      ],
+      "related_rule_excel_rows": [
+        12,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113
+      ],
+      "plain_explanation": "脂肪肝（医学最新命名包括代谢功能障碍相关性脂肪性肝病MASLD及酒精性脂肪肝）是指甘油三酯等脂质在肝细胞内过度蓄积所引起的肝脏病变，常见于超重肥胖、高脂高糖饮食、久坐缺乏运动、糖尿病或长期饮酒人群。轻至中度单纯性脂肪肝通常没有明显症状，多在体检腹部B超中发现（如表现为肝脏形态略饱满、实质回声增强及后方衰减）。虽然早期脂肪肝完全可逆，但如果长期放任不管，部分患者会逐步进展为脂肪性肝炎（伴转氨酶持续升高）、肝纤维化、肝硬化甚至增加肝癌及心血管事件风险，因此早期的生活方式逆转非常关键。",
+      "underwriting_focus": "超声分级（轻度、轻至中度、中度、重度）；病因区分（非酒精性单纯脂肪肝 vs 非酒精性脂肪性肝炎NASH vs 酒精性脂肪肝）；肝功能（ALT/AST/GGT）是否正常；是否合并肝纤维化、肥胖、糖尿病或高血脂。",
+      "jargon_translation": "除外责任（健康险轻度脂肪肝 RULE-010）：单纯轻度脂肪肝若不干预可能发展为肝炎或肝硬化，医疗险常先对脂肪肝及其并发症免责，其余疾病正常保障；延期/拒保（酒精性脂肪肝 RULE-106~111、非酒精性脂肪性肝炎 RULE-104~105）：一旦伴随长期饮酒或已进展为脂肪性肝炎（转氨酶明显升高/肝纤维化），演变为肝硬化的风险大幅增加，重疾险与医疗险往往直接拒保，寿险则延期观察戒酒与肝功恢复情况。",
+      "reversible_advice": "轻至中度单纯性脂肪肝是临床公认的可逆指标：建议严格戒酒、停用非必要损肝药物；饮食坚持低糖（少喝含糖饮料及精制碳水）、低脂、高膳食纤维与足量优质蛋白；每周坚持150分钟以上中等强度有氧运动，若伴超重（如BMI 29.0），将体重安全减轻5%-10%往往即可让肝脏脂肪浸润明显消退甚至完全恢复正常。连续干预3-6个月后复查肝脏B超（提示脂肪肝消失或显著减轻）及肝功能（ALT/AST/GGT全部正常），即可申请健康险取消除外、争取标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 脂肪肝属于哪种病因类型：普通非酒精性脂肪肝、非酒精性脂肪性肝炎（NASH），还是酒精性脂肪肝（是否有长期饮酒史）？",
+        "[Q2] 最近一次肝脏B超提示的严重程度是轻度、轻至中度、中度还是重度？有无提示肝纤维化或肝硬化？",
+        "[Q3] 近期肝功能（ALT、AST、GGT、胆红素）及血脂、血糖、BMI数值是否正常？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "近1年体检报告或消化内科/肝病科门诊随访记录"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "近期肝功能全套（ALT、AST、GGT、ALP、胆红素）",
+          "血脂四项及空腹血糖（排查代谢危险因素）",
+          "乙肝/丙肝病毒筛查（如伴转氨酶升高时排除病毒性肝炎）"
+        ],
+        "imaging": [
+          "近期肝脏B超报告（明确脂肪肝分级及门静脉情况）",
+          "若中重度或转氨酶升高，建议附肝脏弹性成像（FibroScan）报告排除肝纤维化"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "脂肪肝核保最依赖肝功能与超声分级：缺少肝功能报告时无法排除脂肪性肝炎（NASH），轻度脂肪肝可能无法按 RULE-010 除外承保而被延期或按肝炎拒保；未写明程度（轻/中/重）则会转人工核保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "脂肪性肝病 - 肝脏及胆囊疾病",
+          "url": "https://www.msdmanuals.cn/home/liver-and-gallbladder-disorders/manifestations-of-liver-disease/steatotic-liver-disease",
+          "last_updated": "2025-08-04"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：代谢综合征",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-disorders-of-nutrition/obesity-and-the-metabolic-syndrome/metabolic-syndrome",
+          "last_updated": "2025-10-10"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_016",
+      "disease_name": "胰腺回声增强",
+      "aliases": [
+        "胰腺实质回声增强",
+        "胰腺回声增粗增强",
+        "脂肪胰",
+        "胰腺脂肪浸润",
+        "Pancreas echo enhanced"
+      ],
+      "source_tags": [
+        "体检报告异常项"
+      ],
+      "related_rule_ids": [
+        "RULE-141",
+        "RULE-142",
+        "RULE-143",
+        "RULE-144",
+        "RULE-145",
+        "RULE-146",
+        "RULE-147",
+        "RULE-148",
+        "RULE-149",
+        "RULE-150",
+        "RULE-151",
+        "RULE-152"
+      ],
+      "related_rule_excel_rows": [
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154
+      ],
+      "plain_explanation": "胰腺回声增强是腹部B超检查中的一种影像学描述，指胰腺实质在超声图像上显得比正常胰腺更亮、回声更强。它本身并不是一个明确的疾病诊断，临床上最常见的原因是“脂肪胰”（即超重、肥胖、高甘油三酯血症或合并脂肪肝人群的胰腺脂肪浸润）以及随年龄增长出现的生理性退行性改变。不过，少数情况下胰腺回声增强也可能是慢性胰腺炎早期纤维化、既往胰腺炎遗留改变或胰管病变的提示。因此体检发现胰腺回声增强时，若伴上腹痛、腹胀或有酗酒、胆结石史，应及时前往消化内科复查血淀粉酶、脂肪酶、血糖及上腹部CT以排除慢性胰腺炎或占位。",
+      "underwriting_focus": "是否为孤立性良性超声表现（如伴肥胖/脂肪肝的脂肪胰）还是合并胰腺炎病史；有无反复上腹痛、脂肪泻或酗酒史；血淀粉酶、脂肪酶、空腹血糖及甘油三酯是否正常；必要时腹部CT是否排除慢性胰腺炎、胰管扩张及胰腺占位。",
+      "jargon_translation": "人工核保/延期复查：规则库目前没有直接针对“胰腺回声增强”的自动化规则，但胰腺疾病（如急性胰腺炎 RULE-141~143 延期、慢性/酒精性胰腺炎 RULE-144~152 拒保）核保极其严格，核保师必须先通过专科复查排除慢性胰腺炎和胰腺占位后才能给出承保结论；标体/除外：若专科复查明确为单纯脂肪胰或生理性改变、无胰腺炎及占位，通常可争取标准体或结合BMI/血脂评估。",
+      "reversible_advice": "若经消化科复查排除胰腺炎与占位、确认为肥胖/高血脂相关的脂肪胰所致回声增强，属可改善指标：建议严格戒酒、清淡低脂饮食、避免暴饮暴食，配合减重与有氧运动控制体重及甘油三酯水平；3-6个月后复查上腹部超声（或上腹部CT）、血淀粉酶/脂肪酶、空腹血糖及血脂正常，有助于在核保复议中顺利排除胰腺炎风险并争取标准体。",
+      "follow_up_questions": [
+        "[Q1] 既往是否确诊过急性胰腺炎、慢性胰腺炎，或存在胆囊结石、高甘油三酯血症、长期饮酒史？",
+        "[Q2] 近期是否有反复上腹部隐痛、餐后腹胀、油腻便（脂肪泻）或不明原因体重下降？",
+        "[Q3] 体检发现胰腺回声增强后，是否已到消化内科复查血淀粉酶、脂肪酶或上腹部CT？结果如何？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "消化内科专科复查门诊病历（写明排除胰腺炎及胰腺占位的临床结论）"
+        ],
+        "inpatient_records": [
+          "若有胰腺炎或胆石症住院史，需提供出院小结"
+        ],
+        "blood_and_lab": [
+          "血清淀粉酶、脂肪酶",
+          "空腹血糖/糖化血红蛋白及血脂四项（重点看甘油三酯）",
+          "如医生建议，附肿瘤标志物CA19-9"
+        ],
+        "imaging": [
+          "腹部超声原件报告",
+          "必要时附复查上腹部CT或MRI报告（明确胰腺形态、胰管无扩张、无钙化及占位）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "体检报告明确建议“胰腺回声增强需进一步专科复查”；若投保时未完成专科复查且缺淀粉酶、血糖及腹部CT/复查超声，核保无法排除慢性胰腺炎或隐匿占位，极易触发转人工核保或延期至复查明确后受理。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "慢性胰腺炎 - 消化道功能障碍",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/pancreatitis/chronic-pancreatitis",
+          "last_updated": "2024-03-15"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "急性胰腺炎 - 消化道功能障碍",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/pancreatitis/acute-pancreatitis",
+          "last_updated": "2024-06-05"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_017",
+      "disease_name": "屈光不正与矫正视力欠佳",
+      "aliases": [
+        "屈光不正",
+        "屈光不正,矫正视力欠佳",
+        "近视",
+        "远视",
+        "散光",
+        "高度近视",
+        "视力受损",
+        "Refractive Errors"
+      ],
+      "source_tags": [
+        "体检报告异常项"
+      ],
+      "related_rule_ids": [
+        "RULE-588",
+        "RULE-589",
+        "RULE-590",
+        "RULE-592",
+        "RULE-593"
+      ],
+      "related_rule_excel_rows": [
+        590,
+        591,
+        592,
+        594,
+        595
+      ],
+      "plain_explanation": "屈光不正是指眼球在放松状态下，外界平行光线经过角膜和晶状体折射后无法精准聚焦在视网膜上，从而导致看东西模糊的常见眼科问题，主要包括近视（焦点在视网膜前）、远视（焦点在视网膜后）和散光（角膜或晶状体曲率不均导致无法聚成单一焦点）。大多数轻中度屈光不正属于良性改变，通过规范验光配戴框架眼镜、隐形眼镜或屈光手术即可将视力矫正至正常。但若体检提示“矫正视力欠佳”（如本次体检右眼矫正视力仅0.6），除了眼镜度数不合适外，还需前往眼科排查是否存在高度近视眼底病变、弱视、白内障、青光眼或黄斑病变等器质性眼病。",
+      "underwriting_focus": "屈光类型（近视/远视/散光）及双眼具体度数（是否属于≥600度或≥800度的高度近视/高度远视）；规范验光后的最佳矫正视力能否达到0.8-1.0；眼底检查是否排除视网膜裂孔、黄斑变性、白内障或青光眼。",
+      "jargon_translation": "标体承保：轻中度近视/散光且配镜后最佳矫正视力正常、无眼底病变时，各大险种通常按标准体承保；除外责任（如远视 RULE-593 或高度近视）：若存在高度屈光不正或矫正视力持续欠佳，发生视网膜脱离、白内障或失明的风险上升，医疗险与重疾险可能对眼部治疗或失明责任除外；拒保（如失明 RULE-588~590、重疾远视 RULE-592）：已存在严重视力残疾或失明时，已触及或极度接近重疾/全残理赔标准，通常直接拒保。",
+      "reversible_advice": "若“矫正视力欠佳”仅因长期未重新验光、旧眼镜度数偏低或视疲劳引起，属可纠正状态：建议前往正规医院眼科进行医学验光并更换合适度数眼镜，同时完善裂隙灯与眼底照相检查排除眼底器质性病变；只要最新眼科报告证实双眼最佳矫正视力恢复至0.8-1.0且眼底正常，即可避免按视力受损降级，顺利争取标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 屈光不正的具体类型是近视、远视还是散光？左右眼具体度数各是多少？",
+        "[Q2] 右眼矫正视力仅0.6是因为眼镜度数过期不匹配，还是规范医学验光后最佳矫正视力仍无法提升？",
+        "[Q3] 眼科是否排查过弱视、白内障、青光眼或高度近视视网膜/黄斑病变？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "正规医院眼科门诊病历及医学验光单（记录双眼度数与最佳矫正视力）"
+        ],
+        "inpatient_records": [
+          "如曾行近视激光、ICL植入或眼底手术，提供手术记录"
+        ],
+        "blood_and_lab": [],
+        "imaging": [
+          "眼底照相/OCT检查及眼压测量报告（排查青光眼、视网膜脱离或黄斑病变）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "体检仅显示“矫正视力右0.6”且未区分近视/远视度数与眼底情况时，核保无法排除弱视、高度远视（RULE-592/593）或眼底病变导致的失明风险，容易转人工核保或被除外眼部/失明相关责任。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "屈光不正概述 - 眼疾",
+          "url": "https://www.msdmanuals.cn/home/eye-disorders/refractive-disorders/overview-of-refractive-disorders",
+          "last_updated": "2026-01-16"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "视力损害和盲症 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/blindness-and-visual-impairment",
+          "last_updated": "2026-02-10"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_018",
+      "disease_name": "QRS时限增宽",
+      "aliases": [
+        "QRS波群增宽",
+        "QRS间期延长",
+        "室内传导延迟",
+        "非特异性室内传导阻滞",
+        "QRS duration widened"
+      ],
+      "source_tags": [
+        "体检报告异常项"
+      ],
+      "related_rule_ids": [
+        "RULE-206",
+        "RULE-207",
+        "RULE-208",
+        "RULE-209",
+        "RULE-210",
+        "RULE-211",
+        "RULE-212",
+        "RULE-213"
+      ],
+      "related_rule_excel_rows": [
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215
+      ],
+      "plain_explanation": "心电图上的QRS波群反映左右心室激动除极的全过程，正常成人QRS时限一般为0.06至0.10秒（60-100毫秒），上限通常不超过0.11至0.12秒。体检提示“QRS时限增宽”说明电信号在心室内的传导变慢，常见原因包括右束支或左束支传导阻滞、非特异性室内传导延迟、心室肥厚及预激综合征，少数也与冠心病、心肌病或电解质紊乱有关。单纯轻度增宽且无心脏基础病者多预后良好，但若超过120毫秒或疑似左束支阻滞，应完善心脏彩超排查器质性心脏病。",
+      "underwriting_focus": "QRS时限精确数值（110-120ms 轻度延迟 vs ≥120ms 明显增宽）；心电图具体分型（右束支阻滞、不完全/完全左束支阻滞、分支阻滞、预激或非特异性室内传导延迟）；心脏彩超有无心肌肥厚、心腔扩大或瓣膜异常；有无胸闷晕厥症状及高血压/冠心病史。",
+      "jargon_translation": "人工核保/延期复查：规则库尚无“QRS时限增宽”的直接规则，但若底层病因为完全性左束支阻滞、多束支阻滞或分支阻滞（RULE-206~213），各大险种会直接拒保，因此必须经心内科复查明确具体分型与心脏结构；标体/加费：若复查证实仅为轻度非特异性室内传导延迟或单纯右束支阻滞、心脏彩超完全正常且无症状，人工核保通常可争取标体或轻度加费承保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 心电图报告中QRS时限的具体毫秒数值是多少（是否超过120ms）？",
+        "[Q2] 心内科医生判读具体属于哪类传导异常：单纯非特异性室内传导延迟、不完全/完全右束支阻滞、左束支阻滞、分支阻滞还是预激综合征？",
+        "[Q3] 是否做过心脏彩超及24小时动态心电图？有无胸痛、心悸、黑矇或晕厥史？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "心内科门诊复诊病历（明确QRS增宽的临床分型与评估结论）"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "电解质（血钾）及心肌酶/肌钙蛋白（如有胸闷心悸症状）"
+        ],
+        "imaging": [
+          "标准12导联心电图原图及报告（必须清晰显示QRS具体毫秒值及各导联波形）",
+          "心脏彩色超声报告（核心必备，排除心室肥厚、心肌病及瓣膜病）",
+          "24小时动态心电图（Holter，排除间歇性高度阻滞或室性心律失常）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "本次体检报告仅写“QRS时限增宽”却未附毫秒数值、具体阻滞类型及心脏彩超；若缺失心电图原图与心脏彩超，核保师无法排除完全性左束支或多束支传导阻滞（RULE-206~211），将直接转人工核保、延期复检甚至保守拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "束支传导阻滞 - 心脏和血管疾病",
+          "url": "https://www.msdmanuals.cn/home/heart-and-blood-vessel-disorders/abnormal-heart-rhythms/bundle-branch-block",
+          "last_updated": "2024-10-09"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "束支传导阻滞和分支传导阻滞 - 心脏病学",
+          "url": "https://www.msdmanuals.cn/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/bundle-branch-block-and-fascicular-block",
+          "last_updated": "2024-09-09"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：心脏传导阻滞",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-heart-and-blood-vessel-disorders/abnormal-heart-rhythms/heart-blocks",
+          "last_updated": "2024-09-11"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_019",
+      "disease_name": "高血压",
+      "aliases": [
+        "原发性高血压",
+        "高血压1级",
+        "高血压2级",
+        "高血压3级",
+        "血压偏高",
+        "妊娠期高血压",
+        "Hypertension"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-001",
+        "RULE-002",
+        "RULE-013",
+        "RULE-014",
+        "RULE-545",
+        "RULE-546",
+        "RULE-547",
+        "RULE-680",
+        "RULE-681"
+      ],
+      "related_rule_excel_rows": [
+        3,
+        4,
+        15,
+        16,
+        547,
+        548,
+        549,
+        682,
+        683
+      ],
+      "plain_explanation": "高血压指未用降压药时非同日多次测量诊室血压达到收缩压≥140mmHg和/或舒张压≥90mmHg，分为1级（140-159/90-99）、2级（160-179/100-109）和3级（≥180/≥110）。超过90%为原发性高血压，与遗传、高盐饮食、肥胖、压力及缺乏运动相关，早期常无明显症状，故被称为“无声杀手”。长期控制不佳会持续损伤动脉血管，大幅增加脑卒中、冠心病、心衰、慢性肾病及眼底病变风险，规范监测、低盐生活方式及遵医嘱服药是防控关键。",
+      "underwriting_focus": "确诊类型（原发性 vs 继发性/妊娠期高血压）；血压分级及近期稳定血压值（收缩压与舒张压按“就高不就低”原则评估）；是否规律服药及用药种数；是否存在心（左室肥厚）、脑（卒中）、肾（蛋白尿/肌酐升高）、眼底等靶器官损害或合并糖尿病。",
+      "jargon_translation": "除外责任/加费承保（1级高血压 RULE-001/RULE-013；2级高血压 RULE-002/014/680/681）：血压升高会直接推高未来心脑血管理赔概率，重疾/寿险/意外险通过加费15%-20%覆盖风险，健康险1级常除外高血压及并发症；拒保（3级高血压、继发性或合并靶器官损害/妊娠期高血压 RULE-545~547）：血压重度失控或已出现心脑肾损害时，短期内发生心梗、脑出血的风险极高，超出常规承保范围。",
+      "reversible_advice": "对于正常高值血压或初发未服药的轻度1级高血压，生活方式干预可有效降压：每日食盐摄入控制在5克以内，采用富含蔬果、全谷物与低脂乳制品的DASH饮食；若伴超重积极减重，戒烟限酒，每周坚持150分钟有氧运动并保证规律睡眠。连续1-3个月记录规范的家庭早晚静息血压及门诊复查血压，若未服药下稳定回落至140/90mmHg以下且无靶器官损害，可争取从加费/除外改善至标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 高血压是原发性、继发性还是妊娠期高血压？确诊至今几年？",
+        "[Q2] 近期多次测量的稳定收缩压和舒张压数值分别是多少（属于1级、2级还是3级）？",
+        "[Q3] 目前是否规律服用降压药（几种药物、控制后血压是否达标）？",
+        "[Q4] 是否合并糖尿病、高血脂，或存在左心室肥厚、蛋白尿、肾功能异常、脑血管病变等靶器官并发症？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "心内科或全科门诊高血压随访病历（含近3-6个月血压记录及当前降压用药方案）"
+        ],
+        "inpatient_records": [
+          "如曾因高血压急症或排查继发性高血压住院，需提供出院小结"
+        ],
+        "blood_and_lab": [
+          "近期肾功能（肌酐/eGFR）、尿常规/尿微量白蛋白、空腹血糖及血脂四项"
+        ],
+        "imaging": [
+          "心电图及心脏彩超（排查左室肥厚与心肌缺血）",
+          "必要时附眼底检查或颈动脉超声报告"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少近期连续血压记录或尿常规、心电图等靶器官排查报告时，核保无法确认血压是否平稳及有无心肾并发症，1级高血压将无法按 RULE-001/013 除外或轻度加费，易被转人工体检或按更高级别降级/拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "高血压 - 心脏和血管疾病",
+          "url": "https://www.msdmanuals.cn/home/heart-and-blood-vessel-disorders/high-blood-pressure/high-blood-pressure",
+          "last_updated": "2025-10-10"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "高血压 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/hypertension",
+          "last_updated": "2025-09-25"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_020",
+      "disease_name": "甲状腺结节",
+      "aliases": [
+        "甲状腺肿块",
+        "甲状腺实性结节",
+        "甲状腺囊实性结节",
+        "甲状腺囊肿",
+        "Thyroid nodule"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-003",
+        "RULE-004",
+        "RULE-015",
+        "RULE-283",
+        "RULE-284",
+        "RULE-285"
+      ],
+      "related_rule_excel_rows": [
+        5,
+        6,
+        17,
+        285,
+        286,
+        287
+      ],
+      "plain_explanation": "甲状腺结节是指甲状腺内部因局部细胞异常增生形成的团块，在成年人常规颈部超声体检中非常普遍，检出率极高。绝大多数甲状腺结节属于良性病变（约占90%以上，如结节性甲状腺肿、甲状腺囊肿或良性腺瘤），仅有约5%-10%可能为甲状腺恶性肿瘤。多数患者没有任何不适症状，主要依靠甲状腺超声给出的TI-RADS分级来评估恶性概率：1-3级多为良性，一般定期复查即可；4级及以上提示存在一定恶性可能（如边界不清、纵横比>1、微钙化等），通常需在医生指导下做细针穿刺活检（FNAB）明确性质。",
+      "underwriting_focus": "近半年甲状腺超声的TI-RADS分级（1-2级 vs 3级 vs 4级及以上）；结节最大直径（是否≤10mm）及有无恶性征象（微钙化、边界不清、纵横比>1、颈部淋巴结异常）；甲状腺功能（TSH等）是否正常；是否已行穿刺活检或手术且有良性病理。",
+      "jargon_translation": "除外责任（健康险 RULE-003、重疾险 RULE-015：TI-RADS 3级且最大径≤10mm）：3级结节虽大概率良性，但仍有约2%-5%恶变风险，故保险公司对甲状腺癌及其转移责任作除外特约，其余疾病正常保障；拒保（TI-RADS≥4级 RULE-004，或寿险/未分级兜底 RULE-283~285）：4级及以上恶性风险显著攀升，在未穿刺或手术证实良性前，保险公司通常拒保或延期至明确病理后再议。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 最近一次甲状腺超声检查是什么时间？报告是否明确给出TI-RADS分级（1/2/3/4a/4b/4c/5级）？",
+        "[Q2] 最大结节的直径是多少毫米（是否≤10mm）？超声有无提示微钙化、边界不清、形态不规则、纵横比>1或颈部淋巴结肿大？",
+        "[Q3] 甲状腺功能（甲功五项/TSH）是否正常？是否做过细针穿刺（FNAB）或手术切除？如有，病理结果是什么？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "内分泌科或甲乳外科门诊随访记录"
+        ],
+        "inpatient_records": [
+          "如已行甲状腺结节切除手术，需提供手术记录与出院小结"
+        ],
+        "blood_and_lab": [
+          "近期甲状腺功能检查报告（TSH、FT3、FT4及甲状腺抗体）"
+        ],
+        "imaging": [
+          "近半年高清甲状腺及颈部淋巴结彩色超声报告（必须包含TI-RADS分级、结节大小及边界钙化描述）"
+        ],
+        "pathology": [
+          "若TI-RADS≥4级或已手术，必须提供细针穿刺细胞学（FNAB）或术后组织病理报告"
+        ]
+      },
+      "missing_material_impact": "若超声报告未标注TI-RADS分级或缺少近半年复查超声，系统将无法命中健康险/重疾险的精细3级除外规则（RULE-003/015），而会直接落入宽泛兜底规则（RULE-284/285）导致被直接拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "甲状腺结节患者的处理 - 内分泌学",
+          "url": "https://www.msdmanuals.cn/professional/endocrine-and-metabolic-disorders/thyroid-disorders/approach-to-the-patient-with-a-thyroid-nodule",
+          "last_updated": "2026-01-12"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_021",
+      "disease_name": "糖尿病",
+      "aliases": [
+        "1型糖尿病",
+        "2型糖尿病",
+        "妊娠期糖尿病",
+        "空腹血糖受损",
+        "糖耐量异常",
+        "血糖升高",
+        "Diabetes Mellitus"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-005",
+        "RULE-006",
+        "RULE-016",
+        "RULE-317",
+        "RULE-318",
+        "RULE-319",
+        "RULE-320",
+        "RULE-321",
+        "RULE-322",
+        "RULE-323",
+        "RULE-324",
+        "RULE-325",
+        "RULE-539",
+        "RULE-540",
+        "RULE-541"
+      ],
+      "related_rule_excel_rows": [
+        7,
+        8,
+        18,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        541,
+        542,
+        543
+      ],
+      "plain_explanation": "糖尿病是一组以慢性高血糖为特征的代谢疾病，源于胰岛素分泌绝对不足（1型）、胰岛素抵抗伴分泌不足（2型）或妊娠期激素变化（妊娠期糖尿病）。早期常无明显不适，典型表现可为多饮、多尿、多食和体重减轻。血糖若长期偏高会逐步损伤全身大血管与微血管，引发冠心病、脑卒中、糖尿病肾病、视网膜病变（可致失明）、周围神经病变及糖尿病足等并发症。日常控制核心在于饮食管理、规律运动、监测血糖与糖化血红蛋白（HbA1c）及规范降糖治疗，以降低并发症风险。",
+      "underwriting_focus": "分型（1型 vs 2型 vs 妊娠期糖尿病 vs 空腹血糖受损）；发病年龄与病程；近期空腹血糖及糖化血红蛋白（HbA1c）控制水平；降糖方案（饮食/口服药/胰岛素）；是否合并心脑肾眼底及神经并发症或高血压/血脂异常。",
+      "jargon_translation": "加费承保（健康险轻度无并发症且空腹血糖≤6.9，RULE-005 加费10%）：极早期且控制极佳的无并发症糖尿病，在部分医疗/特定险种中可通过加费承保；延期承保（妊娠期糖尿病 RULE-539~541）：需延期至产后完成糖耐量（OGTT）复查，确认血糖完全恢复正常后再评；拒保（1型/2型多数险种、重疾险糖尿病 RULE-016、空腹血糖≥10.1 RULE-006）：糖尿病显著拉高心梗、卒中、尿毒症、失明等多项重疾理赔风险，常规重疾险与血糖控制不佳者普遍拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 确诊的是1型糖尿病、2型糖尿病、妊娠期糖尿病，还是仅体检发现空腹血糖受损（IFG）？",
+        "[Q2] 最近一次空腹血糖、餐后2小时血糖及糖化血红蛋白（HbA1c）分别是多少？",
+        "[Q3] 目前通过饮食运动控制，还是服用口服降糖药或注射胰岛素？",
+        "[Q4] 是否合并蛋白尿/肾病、视网膜病变、周围神经病变、高血压或心血管疾病？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "内分泌科门诊随访病历及当前降糖用药方案"
+        ],
+        "inpatient_records": [
+          "如曾因酮症酸中毒、高渗昏迷或调糖住院，需提供出院小结"
+        ],
+        "blood_and_lab": [
+          "近3个月空腹血糖、餐后2小时血糖及糖化血红蛋白（HbA1c）报告",
+          "尿常规、尿微量白蛋白/肌酐比值（UACR）、肾功能及血脂四项",
+          "如为妊娠期糖尿病产后投保，需附产后OGTT复查报告"
+        ],
+        "imaging": [
+          "眼底照相检查、心电图及下肢血管超声（病程较长者排除微血管与大血管并发症）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少近3个月空腹血糖、糖化血红蛋白（HbA1c）及尿常规/肾功能并发症排查报告时，即便属于控制良好的轻度2型糖尿病，也无法满足 RULE-005 条件，将被直接延期补检或按 RULE-006/322 拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "糖尿病概述 - 激素和代谢性障碍",
+          "url": "https://www.msdmanuals.cn/home/hormonal-and-metabolic-disorders/diabetes-mellitus-and-low-blood-sugar-hypoglycemia/overview-of-diabetes-mellitus",
+          "last_updated": "2025-12-09"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "糖尿病 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/diabetes",
+          "last_updated": "2026-11-11"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_022",
+      "disease_name": "乙型病毒性肝炎（乙肝）",
+      "aliases": [
+        "乙肝",
+        "慢性乙型肝炎",
+        "乙肝小三阳",
+        "乙肝大三阳",
+        "乙肝病毒携带者",
+        "HBV携带",
+        "Hepatitis B"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-011",
+        "RULE-019",
+        "RULE-166",
+        "RULE-167",
+        "RULE-168",
+        "RULE-169"
+      ],
+      "related_rule_excel_rows": [
+        13,
+        21,
+        168,
+        169,
+        170,
+        171
+      ],
+      "plain_explanation": "乙型病毒性肝炎（简称“乙肝”）是由乙肝病毒（HBV）引起的肝脏感染，主要经母婴、血液及性接触传播，日常共同进餐或握手不会传染。感染超6个月为慢性感染，临床按乙肝两对半俗称为“小三阳”（病毒复制多较弱，肝功与DNA正常者常为非活动性携带）与“大三阳”（e抗原阳性，提示病毒复制较活跃）。多数携带者无明显症状，但若病毒持续引发肝脏炎症，长期可能进展为肝纤维化、肝硬化甚至肝癌，因此定期监测肝功、HBV-DNA、甲胎蛋白和B超至关重要。",
+      "underwriting_focus": "乙肝两对半状态（单纯携带者/小三阳 vs 大三阳）；肝功能（ALT/AST/GGT/胆红素）是否持续正常；HBV-DNA病毒载量；肝脏超声及甲胎蛋白（AFP）有无肝纤维化、肝硬化或占位；是否正在抗病毒治疗。",
+      "jargon_translation": "加费承保（乙肝小三阳且肝功正常 RULE-011 加费15%、乙肝病毒携带者 RULE-169）：非活动性携带或肝功正常的小三阳长期风险可控，但仍略高于非感染人群，常通过加费或医疗险除外肝病承保；延期承保（活动性乙肝/未明确状态 RULE-166~168）：若正处于转氨酶升高或刚启动抗病毒阶段，需延期观察肝功与病毒控制情况（注：原规则库健康险 RULE-168 P8 存在遮蔽 RULE-011 P28 的优先级缺陷）；拒保（重疾险乙肝大三阳 RULE-019 或已合并肝硬化/肝纤维化）：大三阳病毒复制活跃，进展为肝硬化与肝癌的概率高，重疾险多直接拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 乙肝两对半具体属于乙肝病毒携带者、小三阳（HBsAg+、HBeAb+、HBcAb+）还是大三阳（HBsAg+、HBeAg+、HBcAb+）？",
+        "[Q2] 近半年肝功能（ALT、AST、GGT、胆红素）是否全部在正常参考范围内？",
+        "[Q3] 最近一次HBV-DNA病毒定量及甲胎蛋白（AFP）检查结果是多少？是否正在服用恩替卡韦/替诺福韦等抗病毒药物？",
+        "[Q4] 近期肝脏B超是否正常，有无提示肝实质回声增粗、肝纤维化、肝硬化或肝结节？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "感染科或肝病科门诊随访病历（含抗病毒用药史）"
+        ],
+        "inpatient_records": [
+          "如曾因急性发作或肝功能异常住院，提供出院小结"
+        ],
+        "blood_and_lab": [
+          "近期乙肝两对半（五项）定性或定量报告",
+          "近期肝功能全套（ALT、AST、GGT、总/直接胆红素）",
+          "HBV-DNA高敏病毒载量及甲胎蛋白（AFP）报告"
+        ],
+        "imaging": [
+          "近半年肝脏B超报告（明确排除肝硬化、脾大及占位；必要时附肝脏弹性成像FibroScan）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "乙肝核保高度依赖“乙肝五项+肝功能+HBV-DNA+肝脏B超”四件套：缺乙肝五项或肝功报告无法区分小三阳肝功正常（RULE-011）与大三阳/活动期肝炎，将直接落入宽泛规则延期（RULE-166~168）或直接拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "慢性乙型肝炎 - 肝脏及胆囊疾病",
+          "url": "https://www.msdmanuals.cn/home/liver-and-gallbladder-disorders/hepatitis/hepatitis-b-chronic",
+          "last_updated": "2026-03-11"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "乙型肝炎 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/hepatitis-b",
+          "last_updated": "2026-07-28"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_023",
+      "disease_name": "胰腺炎",
+      "aliases": [
+        "急性胰腺炎",
+        "慢性胰腺炎",
+        "酒精性胰腺炎",
+        "胆源性胰腺炎",
+        "Pancreatitis"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-141",
+        "RULE-142",
+        "RULE-143",
+        "RULE-144",
+        "RULE-145",
+        "RULE-146",
+        "RULE-147",
+        "RULE-148",
+        "RULE-149",
+        "RULE-150",
+        "RULE-151",
+        "RULE-152"
+      ],
+      "related_rule_excel_rows": [
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154
+      ],
+      "plain_explanation": "胰腺炎是胰腺组织发生炎症损伤的消化系统重病，分为急性胰腺炎和慢性胰腺炎两大类。急性胰腺炎是因胰酶在胰腺内异常提前激活引发胰腺“自我消化”，最常见诱因是胆结石（胆源性）、大量饮酒和高甘油三酯血症，表现为突发剧烈持续的上腹痛并向背部放射，重症可并发多器官衰竭甚至危及生命。慢性胰腺炎则多由长期酗酒、吸烟或急性胰腺炎反复发作引起，导致胰腺组织永久性纤维化、钙化与萎缩，临床出现反复上腹痛、油腻便（外分泌不足）及继发性糖尿病（内分泌不足），并显著增加胰腺癌风险。",
+      "underwriting_focus": "急性还是慢性胰腺炎；病因是否已彻底去除（如胆源性是否已切除胆囊/取石、酒精性是否已彻底戒酒、高脂血症是否已控制）；发作次数与痊愈距今时间；是否遗留胰腺假性囊肿、胰腺钙化或继发糖尿病。",
+      "jargon_translation": "延期承保（急性/胆源性胰腺炎 RULE-141~143、RULE-147~149）：急性胰腺炎康复初期复发概率高，核保通常需延期观察（一般痊愈且祛除病因满1-2年无复发后再评）；拒保（酒精性/慢性胰腺炎 RULE-144~146、RULE-150~152）：慢性胰腺炎属于永久性不可逆脏器破坏，酒精性胰腺炎复发及重症死亡风险极高，且两者均显著推高糖尿病与胰腺癌风险，各大险种普遍直接拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 确诊的是急性胰腺炎还是慢性胰腺炎？发作过几次，最近一次痊愈出院距今多久？",
+        "[Q2] 发病病因是什么（胆结石/胆源性、饮酒/酒精性、高甘油三酯还是特发性）？病因是否已彻底祛除（如已行胆囊切除或完全戒酒）？",
+        "[Q3] 复查腹部CT、血淀粉酶、脂肪酶及空腹血糖是否全部正常？有无遗留胰腺假性囊肿或钙化？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "消化内科门诊复诊及随访病历"
+        ],
+        "inpatient_records": [
+          "胰腺炎急性期完整住院病历及出院小结（明确轻症/重症、病因及并发症）",
+          "若因胆源性行胆囊切除或ERCP取石术，附手术记录"
+        ],
+        "blood_and_lab": [
+          "痊愈后复查的血淀粉酶、脂肪酶、肝功能、血脂（甘油三酯）及空腹血糖"
+        ],
+        "imaging": [
+          "治疗后复查的上腹部CT或MRI/超声报告（确认胰腺形态恢复、无假性囊肿及钙化）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少出院小结与复查上腹部CT时，核保无法区分单次轻症胆源性急性胰腺炎与重症/慢性/酒精性胰腺炎，将统一按最严格口径直接拒保或长期延期。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "急性胰腺炎 - 消化道功能障碍",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/pancreatitis/acute-pancreatitis",
+          "last_updated": "2024-06-05"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "慢性胰腺炎 - 胃肠病学",
+          "url": "https://www.msdmanuals.cn/professional/gastrointestinal-disorders/pancreatitis/chronic-pancreatitis",
+          "last_updated": "2025-12-09"
+        },
+        {
+          "source_name": "中华医学会消化病学分会",
+          "article_title": "2025国际胰腺病学会修订版急性胰腺炎诊疗指南解读",
+          "url": "https://csg.cma.org.cn/csg/a/woy1tg",
+          "last_updated": "2025"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_024",
+      "disease_name": "慢性阻塞性肺疾病与慢性支气管炎",
+      "aliases": [
+        "慢性阻塞性肺疾病",
+        "慢阻肺",
+        "COPD",
+        "慢性支气管炎",
+        "支气管炎",
+        "肺气肿",
+        "Emphysema",
+        "Chronic bronchitis"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-031",
+        "RULE-032",
+        "RULE-033",
+        "RULE-034",
+        "RULE-035",
+        "RULE-045",
+        "RULE-046",
+        "RULE-047",
+        "RULE-065",
+        "RULE-066",
+        "RULE-067"
+      ],
+      "related_rule_excel_rows": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        47,
+        48,
+        49,
+        67,
+        68,
+        69
+      ],
+      "plain_explanation": "慢性阻塞性肺疾病（COPD，简称“慢阻肺”）是一种以持续性气流受限和进行性呼吸困难为特征的常见慢性气道疾病，常涵盖临床所说的慢性支气管炎（连续2年及以上、每年咳嗽咳痰至少3个月）和肺气肿（肺泡壁破坏融合）。吸烟、二手烟暴露、长期空气污染和职业粉尘是核心致病因素，早期常被误认为普通“老慢支”或抽烟咳嗽而忽视。随着病程进展，患者活动耐力持续下降，反复急性加重会加速肺功能不可逆衰退，后期可并发慢性呼吸衰竭和肺源性心脏病，确诊金标准为肺功能检查（吸入支气管扩张剂后FEV1/FVC＜0.70）。",
+      "underwriting_focus": "属于急性一过性支气管炎还是慢性支气管炎/肺气肿/COPD；肺功能GOLD分级（FEV1占预计值百分比）；吸烟史（是否已戒烟）；近1年急性加重及住院次数；是否需要长期氧疗或合并肺心病。",
+      "jargon_translation": "加费/除外（单纯肺气肿寿险 RULE-031 加费、医疗险 RULE-032 除外）：早期轻度病变在部分寿险或医疗险中可通过加费或除外呼吸系统责任承保；拒保（COPD RULE-033~035、慢性支气管炎 RULE-065~067）：慢阻肺呈进行性不可逆恶化，极易反复住院并进展为终末期肺病（重疾理赔项）及呼吸衰竭，常规寿险、重疾与医疗险普遍拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 确诊的是普通急性支气管炎（已痊愈），还是慢性支气管炎、肺气肿或慢性阻塞性肺疾病（COPD）？",
+        "[Q2] 是否做过肺功能检查？支气管舒张后FEV1/FVC比值及FEV1占预计值百分比是多少？",
+        "[Q3] 是否有长期吸烟史、目前是否已戒烟？近1年是否因急性加重住院或使用吸入剂/家庭氧疗？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "呼吸内科门诊随访病历及日常吸入药物清单"
+        ],
+        "inpatient_records": [
+          "如近2年有因呼吸困难或肺部感染住院史，需提供出院小结"
+        ],
+        "blood_and_lab": [
+          "血常规、动脉血气分析（如有呼吸困难或中重度COPD）"
+        ],
+        "imaging": [
+          "肺功能检查报告（核心必备，含支气管舒张试验及FEV1%预计值）",
+          "胸部CT报告（评估肺气肿范围及排除肺部占位）",
+          "心脏彩超（排查肺动脉高压/肺心病）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "普通急性支气管炎患者若未提供门诊痊愈病历与胸部影像以区别于慢性支气管炎/COPD，在规则库（RULE-045~047/065~067）中会直接被拒保；肺气肿患者缺少肺功能FEV1报告也会由加费/除外降级为拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "慢性阻塞性肺病（COPD） - 肺病学",
+          "url": "https://www.msdmanuals.cn/professional/pulmonary-disorders/chronic-obstructive-pulmonary-disease-and-related-disorders/chronic-obstructive-pulmonary-disease-copd",
+          "last_updated": "2026-01-23"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "慢性阻塞性肺病 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)",
+          "last_updated": "2026-06-10"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_025",
+      "disease_name": "肺结节",
+      "aliases": [
+        "肺部结节",
+        "孤立性肺结节",
+        "磨玻璃结节",
+        "实性肺结节",
+        "混合磨玻璃结节",
+        "肺微小结节",
+        "Pulmonary nodule"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-048",
+        "RULE-049",
+        "RULE-050"
+      ],
+      "related_rule_excel_rows": [
+        50,
+        51,
+        52
+      ],
+      "plain_explanation": "肺结节是指胸部CT影像上发现的直径小于或等于3厘米的肺内类圆形阴影，随着低剂量螺旋CT在常规体检中的普及，肺结节的检出率大幅提高。绝大多数小于6毫米的肺微小结节属于良性陈旧病灶（如既往肺部感染留下的肉芽肿、炎性假瘤、碳末沉积或肺内淋巴结），通常无需治疗，按医嘱年度复查即可。医生评估肺结节良恶性主要看四个维度：结节直径大小、密度性质（实性、纯磨玻璃还是风险更高的部分实性混合磨玻璃）、形态特征（有无毛刺、分叶、空泡或胸膜牵拉），以及动态随访中是否增大或实性成分增加。",
+      "underwriting_focus": "结节数量（孤立性还是多发）、最大直径（≤4mm、5-6mm、7-8mm、>8mm）；密度类型（实性/钙化 vs 纯磨玻璃 vs 混合磨玻璃）；恶性形态征象（毛刺/分叶/胸膜牵拉）；连续2-3年薄层CT随访是否稳定不变；是否已手术切除并有良性病理。",
+      "jargon_translation": "拒保/延期（规则库兜底 RULE-048~050）：未经过随访观察的新发肺结节、直径偏大（如>8mm）或伴毛刺/混合磨玻璃征象者，短期内确诊早期肺癌的理赔风险高，自动化规则往往保守拒保或延期至随访满1-3年稳定后再评；除外/标体（人工核保个案）：对于≤4-5mm钙化或连续2年以上薄层CT复查完全无变化的微小良性结节，人工核保常可争取除外肺部肿瘤责任甚至标体承保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 肺结节是单发还是多发？最大直径是多少毫米？",
+        "[Q2] 胸部CT描述的结节性质是钙化结节、实性结节、纯磨玻璃结节（GGO）还是混合磨玻璃结节？有无毛刺、分叶、空泡或胸膜牵拉？",
+        "[Q3] 首次发现距今多久？是否有连续多次薄层CT对比随访，大小和密度是否完全稳定或缩小？",
+        "[Q4] 是否有长期吸烟史或肺癌家族史？是否已行穿刺或胸腔镜手术切除？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "胸外科或呼吸内科门诊随访评估记录"
+        ],
+        "inpatient_records": [
+          "如已行胸腔镜手术切除，提供手术记录及出院小结"
+        ],
+        "blood_and_lab": [
+          "肺癌肿瘤标志物（如CEA、CYFRA21-1、NSE，如有检查）"
+        ],
+        "imaging": [
+          "首次及历次复查的胸部薄层高分辨率CT完整报告（核心必备，用于对比结节动态变化）"
+        ],
+        "pathology": [
+          "若已穿刺或手术切除，必须提供正式组织病理报告"
+        ]
+      },
+      "missing_material_impact": "缺少历次对比薄层CT报告（仅凭单次体检提示“肺结节”）时，无法判断结节稳定性、大小与密度性质，核保将无法进行精细评估，直接触发 RULE-048~050 拒保或延期随访。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "孤立性肺结节 - 肺病学",
+          "url": "https://www.msdmanuals.cn/professional/pulmonary-disorders/symptoms-of-pulmonary-disorders/solitary-pulmonary-nodule",
+          "last_updated": "2025-11-07"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_026",
+      "disease_name": "高血脂（血脂异常）",
+      "aliases": [
+        "高血脂",
+        "高脂血症",
+        "血脂异常",
+        "高胆固醇血症",
+        "高甘油三酯血症",
+        "Dyslipidemia",
+        "Hyperlipidemia"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-009"
+      ],
+      "related_rule_excel_rows": [
+        11
+      ],
+      "plain_explanation": "血脂异常俗称“高血脂”，指血液中总胆固醇、低密度脂蛋白胆固醇（LDL-C，“坏胆固醇”）或甘油三酯升高，或高密度脂蛋白胆固醇（HDL-C，“好胆固醇”）偏低。患者平时多无不适，但多余脂质会在动脉壁沉积形成粥样硬化斑块，使血管变窄、弹性下降，是冠心病、心梗和缺血性脑卒中的核心诱因。此外，重度高甘油三酯（≥5.6mmol/L）还可能诱发凶险的急性胰腺炎。早期轻中度高血脂经改善饮食与运动多可明显好转，必要时遵医嘱服用降脂药。",
+      "underwriting_focus": "总胆固醇、甘油三酯、LDL-C及HDL-C的具体数值；是否为重度高甘油三酯（警惕胰腺炎）或家族性高胆固醇血症；是否合并高血压、糖尿病、肥胖、脂肪肝或颈动脉斑块；服药后的控制达标情况。",
+      "jargon_translation": "加费承保（健康险 RULE-009 加费10%）：持续血脂异常会推高动脉粥样硬化、心脑血管住院及急性胰腺炎风险，健康险通常按轻度加费承保；标体/拒保：若单纯轻度偏高经复查恢复正常，可争取标体；若甘油三酯极高或已合并多发动脉斑块、高血压及糖尿病，则可能进一步加费或拒保。",
+      "reversible_advice": "轻中度血脂异常属于典型的可逆代谢指标：减少动物内脏、油炸食品、反式脂肪和精制糖摄入，严格限酒（对降低甘油三酯尤为关键），增加深海鱼、燕麦、豆类与新鲜蔬菜比例；每周坚持150分钟以上中等强度有氧运动并控制腰围与BMI。持续干预3个月后空腹复查血脂四项，若总胆固醇、甘油三酯及LDL-C全部回落至正常参考区间且无颈动脉斑块，即可提交复查单申请标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 最近一次空腹血脂四项（总胆固醇、甘油三酯、LDL-C、HDL-C）的具体数值是多少？",
+        "[Q2] 目前是否正在服用他汀类、贝特类等降脂药物？服药后复查是否达标？",
+        "[Q3] 是否合并脂肪肝、高血压、糖尿病，或体检发现颈动脉斑块？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "体检报告或内科门诊随访记录（含降脂用药情况）"
+        ],
+        "inpatient_records": [],
+        "blood_and_lab": [
+          "近半年空腹血脂四项生化报告（TC、TG、LDL-C、HDL-C）",
+          "空腹血糖及肝功能（若服用他汀或合并脂肪肝）"
+        ],
+        "imaging": [
+          "颈动脉超声及肝脏超声报告（如有检查，评估有无动脉斑块及脂肪肝）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "仅告知“高血脂”却不提供血脂四项具体数值时，核保无法排除重度高甘油三酯血症（急性胰腺炎高危）或家族性高胆固醇血症，可能从健康险轻度加费（RULE-009）转为人工核保甚至延期复查。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "血脂异常 - 内分泌学",
+          "url": "https://www.msdmanuals.cn/professional/endocrine-and-metabolic-disorders/lipid-disorders/dyslipidemia",
+          "last_updated": "2026-04-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_027",
+      "disease_name": "支气管哮喘",
+      "aliases": [
+        "哮喘",
+        "变异性哮喘",
+        "咳嗽变异性哮喘",
+        "过敏性哮喘",
+        "Asthma"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-012"
+      ],
+      "related_rule_excel_rows": [
+        14
+      ],
+      "plain_explanation": "支气管哮喘是由多种炎症细胞参与的慢性气道炎症和气道高反应性疾病，儿童与成人均可发病。接触尘螨、花粉、宠物毛屑、冷空气、运动或病毒感染等诱因时，气道黏膜水肿、分泌物增多且平滑肌痉挛变窄，导致反复发作的喘息、气急、胸闷或夜间/清晨刺激性干咳。虽然哮喘目前难以彻底根治，但绝大多数轻中度患者在规范长期使用吸入糖皮质激素等控制药物后，可以完全控制症状、保持正常肺功能和日常生活；然而未规范控制的重度哮喘可能突发窒息性急性大发作，危及生命并导致肺功能不可逆受损。",
+      "underwriting_focus": "严重程度分级（轻度间歇 vs 中度持续 vs 重度持续）；近1-2年急性发作频率、有无急诊抢救或住院/入住ICU史；日常用药方案（按需短效吸入 vs 长期吸入激素 vs 口服/静脉激素）；肺功能FEV1水平与吸烟史。",
+      "jargon_translation": "除外责任（健康险轻度哮喘 RULE-012）：轻度哮喘平时可控但遇过敏或换季仍易反复门急诊就医，健康险通常除外哮喘及其并发症治疗责任，其余保障正常生效；加费/拒保（中重度或频繁住院者）：若需长期口服激素、近1年频繁急诊住院或肺功能明显下降，急性呼吸衰竭风险高，重疾与寿险将加费甚至直接拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 哮喘临床分级属于轻度间歇、轻度持续、中度持续还是重度持续？最近一次发作距今多久？",
+        "[Q2] 近2年内是否曾因哮喘急性发作前往急诊雾化、住院治疗或使用口服/静脉糖皮质激素？",
+        "[Q3] 目前日常控制用药是什么？最近一次肺功能（FEV1）检查结果是否正常？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "呼吸内科哮喘专科门诊随访病历（明确分级、发作频率与控制药物）"
+        ],
+        "inpatient_records": [
+          "如近2年有因哮喘急性加重住院或急诊抢救史，需提供出院小结/急诊病历"
+        ],
+        "blood_and_lab": [
+          "过敏原检测或血清总IgE、呼出气一氧化氮FeNO（如有）"
+        ],
+        "imaging": [
+          "近1年肺功能及支气管舒张试验报告（明确FEV1%预计值）",
+          "胸部X线或CT报告（排除合并慢阻肺或支气管扩张）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少门诊病历或肺功能报告时，核保无法区分“轻度可控哮喘（RULE-012可除外承保）”与“中重度未控哮喘”，极易被转人工核保、延期补检甚至直接拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "哮喘 - 肺病学",
+          "url": "https://www.msdmanuals.cn/professional/pulmonary-disorders/asthma-and-related-disorders/asthma",
+          "last_updated": "2026-05-07"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "哮喘 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/asthma",
+          "last_updated": "2026-04-28"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_028",
+      "disease_name": "冠心病",
+      "aliases": [
+        "冠状动脉粥样硬化性心脏病",
+        "冠状动脉疾病",
+        "稳定型心绞痛",
+        "不稳定型心绞痛",
+        "急性心肌梗死",
+        "心肌梗塞",
+        "心脏病",
+        "CAD"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-021",
+        "RULE-224",
+        "RULE-225",
+        "RULE-226",
+        "RULE-227",
+        "RULE-228",
+        "RULE-229",
+        "RULE-230",
+        "RULE-231",
+        "RULE-232",
+        "RULE-242",
+        "RULE-243",
+        "RULE-244"
+      ],
+      "related_rule_excel_rows": [
+        23,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        244,
+        245,
+        246
+      ],
+      "plain_explanation": "冠心病是指为心肌供血的冠状动脉因脂质斑块沉积导致狭窄或闭塞，引起心肌缺血、缺氧甚至坏死的心血管疾病。临床涵盖无症状性心肌缺血、稳定型心绞痛（劳累或激动时胸骨后压榨痛，休息或含服硝酸甘油可缓解），以及凶险的急性冠脉综合征（不稳定型心绞痛与急性心肌梗死）。高血压、血脂异常、糖尿病、吸烟和肥胖是核心危险因素，确诊依赖心电图、冠脉CTA或冠脉造影。长期需规范抗血小板、强效他汀降脂和危险因素控制，严重狭窄者需支架植入或搭桥。",
+      "underwriting_focus": "确切诊断（无症状轻度冠脉斑块 vs 心绞痛 vs 急性心肌梗死）；冠脉造影/CTA狭窄支数与狭窄百分比；是否行支架或搭桥血运重建；左心室射血分数（LVEF）及是否合并心律失常、心衰或糖尿病。",
+      "jargon_translation": "拒保（RULE-021、RULE-224~232、RULE-242~244）：冠心病、心绞痛及心肌梗死均属于心源性猝死、再发心梗和心力衰竭的极高危因素，且心肌梗死和搭桥术本身即为重疾核心责任，因此商业寿险、重疾险与常规医疗险均直接拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 明确诊断是单纯体检冠脉轻度钙化/斑块（狭窄<50%），还是临床确诊的冠心病、心绞痛或心肌梗死？",
+        "[Q2] 冠脉CTA或造影提示几支血管受累、最重狭窄比例是多少？是否做过支架植入或搭桥手术？",
+        "[Q3] 目前心脏彩超左室射血分数（LVEF）是多少？是否合并高血压、糖尿病或心力衰竭？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "心内科长期门诊随访病历及当前用药方案"
+        ],
+        "inpatient_records": [
+          "如曾因心绞痛、心梗或支架/搭桥住院，提供完整住院病历、手术记录及出院小结"
+        ],
+        "blood_and_lab": [
+          "近期心肌标志物（如有胸痛）、BNP、空腹血糖、糖化血红蛋白及血脂四项"
+        ],
+        "imaging": [
+          "冠状动脉造影或冠脉CTA报告（核心必备，明确狭窄程度）",
+          "近期12导联心电图及心脏彩色超声报告（含LVEF数值）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "临床确诊冠心病、心绞痛或心梗在寿险/重疾/医疗险规则库均直接拒保；若客户实际仅为体检冠脉CTA提示轻微非阻塞性斑块（狭窄<50%、未达冠心病诊断标准），缺少冠脉CTA与心内科病历澄清将会被直接按冠心病误拒。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "冠状动脉疾病概述 - 心脏病学",
+          "url": "https://www.msdmanuals.cn/professional/cardiovascular-disorders/coronary-artery-disease/overview-of-coronary-artery-disease",
+          "last_updated": "2025-12-09"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "心血管疾病 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)",
+          "last_updated": "2025-07-31"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_029",
+      "disease_name": "乳腺结节与乳腺纤维腺瘤",
+      "aliases": [
+        "乳腺结节",
+        "乳房肿块",
+        "乳腺纤维腺瘤",
+        "乳腺增生结节",
+        "乳腺囊肿",
+        "Breast nodules",
+        "Fibroadenoma"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-518",
+        "RULE-519"
+      ],
+      "related_rule_excel_rows": [
+        520,
+        521
+      ],
+      "plain_explanation": "乳腺结节是乳腺超声或钼靶检查中对乳房内局限性肿块或异常回声区的统称，在育龄期及中青年女性体检中非常常见，其中80%以上属于良性病变。最常见的良性实性肿瘤是乳腺纤维腺瘤，多见于20-35岁女性，通常表现为无痛、边界清晰、表面光滑、活动度良好的圆形小肿块，恶变风险极低；其他常见良性原因还包括乳腺增生结节和乳腺囊肿。临床通过BI-RADS分级评估良恶性风险：1-2级为明确良性，3级绝大多数为良性（恶性概率<2%）建议定期复查，4级及以上则需穿刺或手术活检明确病理以排除乳腺癌。",
+      "underwriting_focus": "近半年乳腺超声或钼靶的BI-RADS分级（1-2级 vs 3级 vs 4级及以上）；结节大小、边界形态、有无微钙化及异常血流信号；是否已手术切除并取得良性病理；有无乳腺癌家族史。",
+      "jargon_translation": "除外责任（健康险 RULE-518/519）：对于未手术的BI-RADS 3级乳腺结节或纤维腺瘤，虽然恶变概率低，但仍存在定期随访、微创切除甚至潜在乳腺恶性肿瘤理赔风险，健康险通常对乳腺相关疾病治疗责任除外；标体/拒保：BI-RADS 1-2级或已切除且病理确诊良性无复发者可争取标体，而BI-RADS 4级及以上未明确病理前通常会延期或拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 最近一次乳腺超声或钼靶的BI-RADS分级是几级（1/2/3/4a/4b/4c/5级）？",
+        "[Q2] 结节最大直径是多少？报告有无提示边界不清、形态不规则、纵横比>1、点状微钙化或腋窝淋巴结异常？",
+        "[Q3] 是否已行微创旋切或手术切除？如有，病理结果是否为单纯良性纤维腺瘤或腺病？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "乳腺外科门诊随访记录"
+        ],
+        "inpatient_records": [
+          "如已行微创或开放手术切除，需提供手术记录及出院小结"
+        ],
+        "blood_and_lab": [],
+        "imaging": [
+          "近半年双侧乳腺及腋窝淋巴结彩色超声报告（必须包含BI-RADS分级与大小描述）",
+          "40岁以上或3级以上建议补充乳腺X线摄影（钼靶）报告"
+        ],
+        "pathology": [
+          "如已穿刺或手术切除，必须提供正式组织病理报告"
+        ]
+      },
+      "missing_material_impact": "缺少近半年含BI-RADS分级的乳腺超声报告时，核保无法排除4级可疑恶性结节，无法直接适用健康险常规除外规则（RULE-518/519），将被延期复查或转人工从严处理。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "乳房肿块 - 女性健康",
+          "url": "https://www.msdmanuals.cn/home/women-s-health-issues/breast-disorders/breast-lumps",
+          "last_updated": "2024-02-09"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "乳腺纤维腺瘤 - 女性健康",
+          "url": "https://www.msdmanuals.cn/home/women-s-health-issues/breast-disorders/fibroadenomas-of-the-breast",
+          "last_updated": "2024-02-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_030",
+      "disease_name": "气胸",
+      "aliases": [
+        "自发性气胸",
+        "原发性自发性气胸",
+        "外伤性气胸",
+        "液气胸",
+        "Pneumothorax"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-036",
+        "RULE-037",
+        "RULE-038"
+      ],
+      "related_rule_excel_rows": [
+        38,
+        39,
+        40
+      ],
+      "plain_explanation": "气胸是指空气异常进入胸膜腔（肺表面与胸壁之间的密闭潜在空隙），破坏胸腔负压并压迫肺组织使其部分或完全塌陷（肺不张）。临床分为自发性气胸（常见于瘦高体型的年轻男性因肺尖部先天性肺大疱自发破裂，或继发于慢阻肺、肺结核等基础肺病）和外伤性气胸。典型表现为突发一侧针刺样胸痛、胸闷和呼吸困难，严重的张力性气胸可压迫心脏大血管导致休克，属于危及生命的急症。少量气胸经吸氧卧床可自行吸收，中大量气胸需行胸腔闭式引流或胸腔镜肺大疱切除术，但保守治疗后的自发性气胸在1-2年内有一定复发率。",
+      "underwriting_focus": "自发性气胸还是外伤性气胸；发作次数（单次 vs 多次复发）；末次痊愈距今时间；是否已行胸腔镜肺大疱切除术；胸部CT是否残余肺大疱或合并慢阻肺等基础肺病。",
+      "jargon_translation": "延期承保（寿险/重疾/医疗 RULE-036~038）：气胸发作后前1-2年是复发高峰期，规则库统一采取延期承保策略以度过复发窗口期；标体/除外（痊愈满观察期后人工核保）：外伤性气胸或单次自发性气胸已行肺大疱切除、复查CT肺复张良好且满观察期无复发者，可争取标体或医疗险除外气胸责任。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 气胸属于外伤引起还是自发性气胸？共发作过几次？",
+        "[Q2] 最近一次发病采取保守吸氧、胸腔闭式引流还是胸腔镜肺大疱切除手术？痊愈距今多久？",
+        "[Q3] 治愈后复查胸部CT，双肺是否完全复张，是否仍存在多发肺大疱、肺气肿或慢阻肺？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "胸外科或呼吸科门诊复查记录"
+        ],
+        "inpatient_records": [
+          "历次气胸治疗的住院病历、手术记录及出院小结"
+        ],
+        "blood_and_lab": [],
+        "imaging": [
+          "治愈后复查的胸部CT或胸片报告（确认肺完全复张及有无残余肺大疱）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少出院小结与治愈后复查胸部CT时，核保无法区分单次外伤性气胸与合并肺大疱/慢阻肺的复发性自发性气胸，将按 RULE-036~038 持续延期甚至转人工拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "气胸 - 肺及气道疾病",
+          "url": "https://www.msdmanuals.cn/home/lung-and-airway-disorders/pleural-and-mediastinal-disorders/pneumothorax",
+          "last_updated": "2025-07-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_031",
+      "disease_name": "胆囊结石与胆囊息肉",
+      "aliases": [
+        "胆囊结石",
+        "胆结石",
+        "胆总管结石",
+        "胆囊息肉",
+        "胆囊炎",
+        "胆囊切除术",
+        "Gallstones",
+        "Gallbladder Polyp"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-124",
+        "RULE-125",
+        "RULE-126",
+        "RULE-138",
+        "RULE-139",
+        "RULE-140"
+      ],
+      "related_rule_excel_rows": [
+        126,
+        127,
+        128,
+        140,
+        141,
+        142
+      ],
+      "plain_explanation": "胆囊结石（胆石症）是指胆汁中胆固醇或胆色素析出结晶在胆囊内形成的固体结石；胆囊息肉则是胆囊内壁向腔内隆起的局限性病变（多数为良性胆固醇息肉，少数为具有潜在恶变风险的腺瘤性息肉）。两者在常规腹部超声体检中检出率极高，许多患者平时并无明显不适。但胆结石嵌顿胆囊管或落入胆总管时可引发剧烈胆绞痛、急性胆囊炎、梗阻性黄疸甚至凶险的胆源性胰腺炎；而直径超过10毫米、单发广基或短期迅速增大的胆囊息肉需高度警惕胆囊癌风险，通常建议外科评估行腹腔镜胆囊切除术。",
+      "underwriting_focus": "结石部位（胆囊结石 vs 胆总管结石）及有无反复胆囊炎/胰腺炎发作；胆囊息肉单发还是多发、最大直径（是否<10mm）及有无基底宽/血流丰富/增长趋势；是否已行胆囊切除术及术后病理是否良性。",
+      "jargon_translation": "除外责任（健康险胆结石/胆囊炎 RULE-125/126、重疾险胆囊息肉 RULE-139）：未手术的胆结石与小息肉未来发生急性发作、手术切除或胆源性胰腺炎的概率较高，保险公司常对胆囊/胆管疾病及胰腺炎作除外特约；延期/拒保（健康险胆囊息肉 RULE-140 延期、胆总管结石 RULE-138/重疾胆结石 RULE-124 拒保）：息肉偏大需延期随访排除恶变，胆总管结石则因重症胆管炎与胰腺炎高危而直接拒保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 属于单纯胆囊结石、胆总管结石，还是胆囊息肉（单发还是多发、最大直径多少毫米）？",
+        "[Q2] 是否曾反复发作右上腹绞痛、急性胆囊炎、黄疸或胆源性胰腺炎？",
+        "[Q3] 是否已行胆囊切除术？如有，术后病理报告是否为良性且术后复查肝功/胆管正常？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "普外科或肝胆外科门诊随访记录"
+        ],
+        "inpatient_records": [
+          "如已行胆囊切除术或ERCP取石术，需提供手术记录与出院小结"
+        ],
+        "blood_and_lab": [
+          "近期肝功能报告（重点看总胆红素、直接胆红素、GGT、ALP）"
+        ],
+        "imaging": [
+          "近半年及历史对比肝胆胰脾彩色超声报告（明确结石部位、息肉直径及胆管有无扩张）"
+        ],
+        "pathology": [
+          "若已切除胆囊，必须提供术后组织病理报告"
+        ]
+      },
+      "missing_material_impact": "胆囊息肉若缺历次对比超声明确直径<10mm且无增长，医疗险会按 RULE-140 延期甚至疑为恶性拒保；已切胆囊者若缺良性病理报告，将无法排除胆囊恶性肿瘤而直接转人工或拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "胆石症 - 肝病学",
+          "url": "https://www.msdmanuals.cn/professional/hepatic-and-biliary-disorders/gallbladder-and-bile-duct-disorders/cholelithiasis",
+          "last_updated": "2026-02-12"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "胆囊及胆管肿瘤 - 肝病学",
+          "url": "https://www.msdmanuals.cn/professional/hepatic-and-biliary-disorders/gallbladder-and-bile-duct-disorders/tumors-of-the-gallbladder-and-bile-ducts",
+          "last_updated": "2026-03-11"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_032",
+      "disease_name": "肾结石",
+      "aliases": [
+        "肾结石病",
+        "泌尿系结石",
+        "尿路结石",
+        "输尿管结石",
+        "膀胱结石",
+        "Nephrolithiasis",
+        "Urinary calculi"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-355"
+      ],
+      "related_rule_excel_rows": [
+        357
+      ],
+      "plain_explanation": "肾结石（泌尿系结石）是指尿液中钙、草酸、尿酸等矿物质成分浓度过高发生过饱和结晶，在肾脏集合系统内逐渐聚集形成的固体颗粒。饮水过少、高盐高草酸或高嘌呤饮食、代谢异常及久坐是常见诱因。体积较小、停留在肾盏内的结石通常无症状，但一旦移动掉入输尿管造成梗阻，就会引发突发剧烈的腰腹部绞痛（肾绞痛），常伴肉眼或镜下血尿、恶心呕吐。若结石长期嵌顿不解除，会引发肾积水、反复泌尿系感染甚至损害肾功能。小结石可通过多饮水与药物排石，较大或梗阻性结石常采用体外冲击波碎石或微创输尿管镜/经皮肾镜取石。",
+      "underwriting_focus": "单侧还是双侧、单发还是多发/鹿角形结石；结石最大直径及具体位置；是否合并肾积水、血尿、反复泌尿系感染或肾功能受损；是否已排石或碎石取石且复查无残留。",
+      "jargon_translation": "延期承保（健康险现症肾结石 RULE-355）：未排出的现症肾结石短期内随时可能诱发肾绞痛急诊、碎石或住院手术，存在较高确定性理赔风险，健康险常先延期至排石/取石治愈后或改作泌尿系结石除外；标体承保：单发小结石已彻底排出、复查超声无残留无肾积水且肾功能正常者，各大险种多可争取标体。",
+      "reversible_advice": "无并发症的小体积肾结石（通常≤5-6mm）具备可逆清除条件：建议每日保证2000-2500毫升以上足量饮水（保持尿色清亮），减少高草酸（浓茶、菠菜过量）、高钠及高嘌呤食物摄入，并在泌尿外科医生指导下适度运动或规范药物排石/微创碎石。待结石排出或清除后复查泌尿系超声提示无残留结石、无肾积水，且尿常规与肾功能全部正常，即可提交复查单申请医疗险解除延期并争取标准体承保。",
+      "follow_up_questions": [
+        "[Q1] 结石目前是现症存在，还是已经自行排出或经碎石/微创手术清除？",
+        "[Q2] 结石位于单侧还是双侧，是单发还是多发/铸型结石，最大直径多少毫米？",
+        "[Q3] 是否合并肾积水、血尿、反复尿路感染或血肌酐升高？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "泌尿外科门诊诊疗及排石复查病历"
+        ],
+        "inpatient_records": [
+          "如行体外碎石、输尿管镜或经皮肾镜手术，提供治疗/手术记录及出院小结"
+        ],
+        "blood_and_lab": [
+          "近期尿常规（排除血尿和感染）、肾功能（血肌酐/eGFR）及血尿酸"
+        ],
+        "imaging": [
+          "近期泌尿系彩色超声或泌尿系CT平扫报告（明确结石数量、大小及有无肾积水）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "缺少泌尿系超声及肾功能/尿常规报告时，核保无法排除双侧多发结石或合并肾积水/肾损风险，健康险会按 RULE-355 直接延期，若疑似伴肾积水甚至会按 RULE-387 拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "尿路结石 - 尿道疾患",
+          "url": "https://www.msdmanuals.cn/home/urinary-tract-disorders/stones-in-the-urinary-tract/stones-in-the-urinary-tract",
+          "last_updated": "2025-11-10"
+        },
+        {
+          "source_name": "默沙东诊疗手册专业版",
+          "article_title": "泌尿系结石 - 泌尿外科学",
+          "url": "https://www.msdmanuals.cn/professional/genitourinary-disorders/urinary-calculi/urinary-calculi",
+          "last_updated": "2025-04-09"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_033",
+      "disease_name": "直肠炎与慢性胃炎",
+      "aliases": [
+        "直肠炎",
+        "慢性胃炎",
+        "慢性浅表性胃炎",
+        "慢性非萎缩性胃炎",
+        "萎缩性胃炎",
+        "急性胃炎",
+        "Proctitis",
+        "Gastritis"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-082",
+        "RULE-083",
+        "RULE-084",
+        "RULE-085",
+        "RULE-086",
+        "RULE-087",
+        "RULE-088",
+        "RULE-096",
+        "RULE-097",
+        "RULE-098",
+        "RULE-683"
+      ],
+      "related_rule_excel_rows": [
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        98,
+        99,
+        100,
+        685
+      ],
+      "plain_explanation": "慢性胃炎与直肠炎是消化内科极为常见的黏膜炎症性疾病。慢性胃炎主要分为较轻的慢性浅表性（非萎缩性）胃炎和需重点监测的慢性萎缩性胃炎，最常见病因是幽门螺杆菌（Hp）感染、长期服用非甾体抗炎药或不良饮食刺激，其中萎缩性胃炎若合并肠上皮化生或异型增生具有一定胃癌前病变风险。直肠炎则是直肠黏膜因感染、放疗或炎症性肠病（如溃疡性结肠炎、克罗恩病）引发的炎症，表现为里急后重、黏液便或直肠出血，确诊和分型均高度依赖胃肠镜检查及黏膜活检病理。",
+      "underwriting_focus": "胃炎具体病理类型（浅表性/非萎缩性 vs 萎缩性，是否伴肠化生/异型增生/幽门螺杆菌感染）；直肠炎病因（单纯感染性急性直肠炎 vs 炎症性肠病/放射性直肠炎）；目前是现症治疗中还是已治愈；有无消化道出血史。",
+      "jargon_translation": "延期承保（急性胃炎 RULE-086~088、直肠炎 RULE-096~098 其中重疾险明确延期6个月）：急性炎症或未明确病因的直肠炎存在短期复发或隐匿炎症性肠病风险，需延期观察痊愈情况；除外/加费（浅表性胃炎医疗险 RULE-085 除外、慢性胃炎寿险 RULE-683 加费30%）：浅表性胃炎易反复门诊开药，医疗险常除外；拒保（萎缩性胃炎 RULE-082~084）：因伴胃黏膜萎缩及癌变风险，规则库各大险种均采取严格拒保策略。",
+      "reversible_advice": "对于幽门螺杆菌相关的慢性浅表性胃炎、急性胃炎或单纯感染性直肠炎，经规范治疗可显著改善或痊愈：建议消化科规范完成四联根除幽门螺杆菌（或针对性抗感染）疗程，停药后复查碳13/14呼气试验转阴，日常戒烟限酒、忌辛辣生冷并避免滥用止痛药。待症状完全消失并满观察期（如直肠炎满6个月）后复查胃肠镜提示黏膜愈合、无萎缩肠化及炎症性肠病，即可争取降级或标体承保。",
+      "follow_up_questions": [
+        "[Q1] 胃镜确诊是慢性浅表性（非萎缩性）胃炎、急性胃炎还是慢性萎缩性胃炎？是否伴有肠上皮化生、不典型增生或幽门螺杆菌阳性？",
+        "[Q2] 直肠炎是否经肠镜明确病因（单纯感染性 vs 溃疡性结肠炎/克罗恩病等炎症性肠病）？",
+        "[Q3] 目前是否已停药痊愈？是否曾出现黑便、呕血或直肠出血等消化道出血史？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "消化内科门诊病历及根除幽门螺杆菌/抗炎治疗记录"
+        ],
+        "inpatient_records": [
+          "如曾因消化道出血或重度肠炎住院，需提供出院小结"
+        ],
+        "blood_and_lab": [
+          "碳13/碳14呼气试验报告（评估幽门螺杆菌是否已根除）",
+          "粪便常规及隐血试验、血常规（排除贫血）"
+        ],
+        "imaging": [
+          "近期电子胃镜或电子结肠镜完整检查报告（核心必备，明确病变类型）"
+        ],
+        "pathology": [
+          "胃/直肠黏膜活检组织病理报告（核心必备，排除萎缩、肠化、异型增生及溃疡性结肠炎）"
+        ]
+      },
+      "missing_material_impact": "胃炎/直肠炎核保最忌“无胃肠镜及病理报告”：缺少胃镜病理时无法区分良性浅表性胃炎（可除外）与萎缩性胃炎（RULE-082~084拒保）；直肠炎缺少肠镜病理无法排除溃疡性结肠炎，将直接延期（RULE-097）或转人工拒保。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "直肠炎 - 消化道功能障碍",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/anal-and-rectal-disorders/proctitis",
+          "last_updated": "2025-01-17"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "胃炎 - 消化道功能障碍",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/gastritis-and-peptic-ulcer-disease/gastritis",
+          "last_updated": "2025-01-17"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_034",
+      "disease_name": "恶性肿瘤与癌症史",
+      "aliases": [
+        "癌症史",
+        "恶性肿瘤",
+        "甲状腺癌",
+        "乳腺癌",
+        "除甲癌外的恶性肿瘤",
+        "Cancer",
+        "Malignant tumor"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-020",
+        "RULE-650",
+        "RULE-651",
+        "RULE-652",
+        "RULE-656",
+        "RULE-657",
+        "RULE-658",
+        "RULE-671",
+        "RULE-672",
+        "RULE-673"
+      ],
+      "related_rule_excel_rows": [
+        22,
+        652,
+        653,
+        654,
+        658,
+        659,
+        660,
+        673,
+        674,
+        675
+      ],
+      "plain_explanation": "恶性肿瘤俗称“癌症”，是指体内细胞因基因突变而丧失正常生长调控机制，发生无限制克隆增殖、局部浸润破坏周围组织，并可经血液或淋巴系统向远处器官转移的一大类疾病。不同部位与分期的肿瘤预后差异极大：例如早期分化型甲状腺乳头状癌经规范手术治疗后10年生存率超过95%，而中晚期实体瘤或复发转移性肿瘤则存在较高的复发与死亡风险。现代肿瘤治疗强调基于精确病理分型与TNM分期的多学科综合诊治，包括根治性手术、放疗、化疗、靶向治疗和免疫治疗，术后前5年是监测复发转移最关键的随访期。",
+      "underwriting_focus": "原发肿瘤部位与病理类型（如早期甲状腺乳头状癌 vs 其他实体恶性肿瘤）；TNM临床分期与有无淋巴结/远处转移；根治性治疗结束距今年限（是否满5年无复发）；近期肿瘤标志物与影像复查结果。",
+      "jargon_translation": "拒保（RULE-020 5年内癌症史、乳腺癌 RULE-650~652、除甲癌外恶性肿瘤 RULE-671~673）：恶性肿瘤本身是重疾险和医疗险的核心高额赔付责任，复发、转移及继发第二原发癌的风险远高于普通人，故常规重疾/医疗/寿险通常拒保；延期承保（寿险/重疾甲状腺癌 RULE-656/657）：早期分化型甲状腺癌预后相对较好，部分险种在术后满一定随访年限（如1-5年）无复发转移后可人工个案评估加费或除外承保。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 确诊的原发恶性肿瘤具体部位、病理类型（如是否为早期甲状腺乳头状癌）及TNM临床分期是什么？",
+        "[Q2] 确诊并完成根治性治疗距今是否已满5年？期间有无局部复发或淋巴结/远处转移？",
+        "[Q3] 目前是否仍在接受放化疗、靶向、免疫或内分泌治疗？最近一次全面复查结果是否无异常？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "肿瘤科或外科长期术后随访病历及当前用药记录"
+        ],
+        "inpatient_records": [
+          "初次确诊手术及历次放化疗的完整住院病历、手术记录和出院小结"
+        ],
+        "blood_and_lab": [
+          "近期相关肿瘤标志物（如甲状腺球蛋白Tg、CEA、CA153等）及血常规、肝肾功能"
+        ],
+        "imaging": [
+          "近期全面影像学复查报告（颈部/腹部超声、胸部CT、全身骨扫描或PET-CT等，确认无复发转移）"
+        ],
+        "pathology": [
+          "初次确诊及术后完整组织病理报告与免疫组化/基因检测报告（核心必备，明确分型与TNM分期）"
+        ]
+      },
+      "missing_material_impact": "对于多数恶性肿瘤常规险种会直接拒保；即便是早期甲状腺癌或已治愈满5年以上拟申请寿险/防癌复发险人工评估的个案，若缺术后正式病理报告（含TNM分期）及近期无复发影像证据，也无法获得承保机会。",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "小知识：癌症的概况",
+          "url": "https://www.msdmanuals.cn/home/quick-facts-cancer/overview-of-cancer/overview-of-cancer",
+          "last_updated": "2025-10-10"
+        },
+        {
+          "source_name": "世界卫生组织（WHO）",
+          "article_title": "癌症 - 实况报道",
+          "url": "https://www.who.int/zh/news-room/fact-sheets/detail/cancer",
+          "last_updated": "2026-07-03"
+        }
+      ]
+    },
+    {
+      "disease_id": "DIS_035",
+      "disease_name": "静脉曲张",
+      "aliases": [
+        "下肢静脉曲张",
+        "腿部曲张静脉",
+        "食道静脉曲张",
+        "食管静脉曲张",
+        "食管胃底静脉曲张",
+        "Varicose Veins",
+        "Esophageal Varices"
+      ],
+      "source_tags": [
+        "规则库高频疾病"
+      ],
+      "related_rule_ids": [
+        "RULE-077",
+        "RULE-078",
+        "RULE-079",
+        "RULE-254"
+      ],
+      "related_rule_excel_rows": [
+        79,
+        80,
+        81,
+        256
+      ],
+      "plain_explanation": "“静脉曲张”在临床与核保中必须严格区分两个风险天壤之别的部位：一是常见的“下肢浅静脉曲张”，多因久站、遗传或静脉瓣膜关闭不全引起血液倒流，表现为小腿青筋迂曲凸起、酸胀沉重，严重时可出现皮肤色素沉着或溃疡，但一般不直接危及生命；二是极度凶险的“食管胃底静脉曲张”，根源几乎都是肝硬化导致的门静脉高压，曲张血管壁极薄，一旦破裂会引发致命性的上消化道大出血。因此在健康告知和核保时，切忌笼统填写“静脉曲张”，务必清晰写明具体解剖部位及原发病因。",
+      "underwriting_focus": "严格区分解剖部位（单纯下肢浅静脉曲张 vs 食管/胃底静脉曲张）；下肢静脉曲张是否合并血栓性静脉炎、深静脉血栓（DVT）或皮肤溃疡；食管静脉曲张对应的肝硬化失代偿程度及出血史。",
+      "jargon_translation": "除外责任（健康险腿部静脉曲张 RULE-254）：单纯下肢静脉曲张属良性外周血管问题，但常需激光、硬化剂或剥脱手术治疗，医疗险一般仅除外下肢静脉曲张相关治疗责任，寿险与重疾险常可标体；拒保（食道静脉曲张 RULE-077~079）：食管静脉曲张本质是失代偿期肝硬化与门脉高压的危重表现，致命大出血风险极高，所有险种直接拒保（注：指令1已识别原库两类规则均误写作「疾病患有静脉曲张」，易造成下肢曲张被误按食道曲张拒保）。",
+      "reversible_advice": null,
+      "follow_up_questions": [
+        "[Q1] 静脉曲张的具体部位是下肢（腿部）浅静脉曲张，还是食管/胃底静脉曲张（或精索静脉曲张）？",
+        "[Q2-若为下肢静脉曲张] 是否合并深静脉血栓（DVT）、血栓性静脉炎、下肢皮肤溃疡，或已行微创/手术治疗？",
+        "[Q2-若为食管静脉曲张] 是否合并肝硬化、门静脉高压，既往有无呕血、黑便等上消化道出血或内镜套扎史？"
+      ],
+      "required_materials": {
+        "outpatient_records": [
+          "血管外科（下肢）或消化内科（食管）门诊病历（必须明确具体解剖部位）"
+        ],
+        "inpatient_records": [
+          "如曾行下肢静脉手术或食管静脉套扎/硬化治疗，需提供手术记录及出院小结"
+        ],
+        "blood_and_lab": [
+          "若涉及食管静脉曲张，需附肝功能、凝血功能及血常规报告"
+        ],
+        "imaging": [
+          "下肢静脉彩色超声报告（明确深静脉通畅、排除DVT）或胃镜报告（明确食管静脉曲张分级）"
+        ],
+        "pathology": []
+      },
+      "missing_material_impact": "本条目在原规则库中存在严重的部位泛化冲突（RULE-079 P5 拒保 与 RULE-254 P15 除外 共用同一条件「疾病患有静脉曲张」）；若客户仅口头告知“静脉曲张”而不提交下肢超声/病历证明并非食管静脉曲张，将直接被按食道静脉曲张拒保！",
+      "authoritative_sources": [
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "静脉曲张 - 心脏和血管疾病",
+          "url": "https://www.msdmanuals.cn/home/heart-and-blood-vessel-disorders/venous-disorders/varicose-veins",
+          "last_updated": "2026-01-23"
+        },
+        {
+          "source_name": "默沙东诊疗手册大众版",
+          "article_title": "食管静脉曲张 - 消化道功能障碍",
+          "url": "https://www.msdmanuals.cn/home/digestive-disorders/gastrointestinal-bleeding/esophageal-varices",
+          "last_updated": "2026-03-11"
         }
       ]
     }
-  },
+  ],
   "jargon_translations": {
     "标准体承保": "按常规条件承保，不额外加费，也不单独除外某个部位或疾病。",
     "加费承保": "可以承保，但因为风险高于平均，保费在标准保费基础上增加一定比例。",
@@ -91,8 +2421,20 @@
     "TI-RADS": "甲状腺影像报告与数据系统，用分级描述甲状腺结节的超声风险。"
   },
   "reversible_actions": {
-    "BMI": ["把BMI逐步降到正常范围", "每周累计150分钟中等强度有氧运动", "减少含糖饮料和夜宵"],
-    "脂肪肝": ["控制体重5%-10%", "戒酒或显著减少饮酒", "3-6个月复查肝功能和腹部超声"],
-    "血压": ["家庭血压规范监测", "每日盐摄入控制在5g以下", "规律作息并控制体重"]
+    "BMI": [
+      "把BMI逐步降到正常范围",
+      "每周累计150分钟中等强度有氧运动",
+      "减少含糖饮料和夜宵"
+    ],
+    "脂肪肝": [
+      "控制体重5%-10%",
+      "戒酒或显著减少饮酒",
+      "3-6个月复查肝功能和腹部超声"
+    ],
+    "血压": [
+      "家庭血压规范监测",
+      "每日盐摄入控制在5g以下",
+      "规律作息并控制体重"
+    ]
   }
 }

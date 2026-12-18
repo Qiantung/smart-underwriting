@@ -95,7 +95,7 @@
         {% if v %}<p class="material"><strong>{{ {'outpatient_records':'门诊','inpatient_records':'住院','blood_and_lab':'血检化验','imaging':'影像','pathology':'病理'}.get(k, k) }}：</strong>{{ v|join('；') }}</p>{% endif %}
       {% endfor %}
       <p class="muted">缺失影响：{{ card.missing_material_impact or '-' }}</p>
-      <p class="muted">来源：{% for s in card.authoritative_sources or [] %}{{ s.source_name }}（更新 {{ s.last_updated }}）{% if not loop.last %}；{% endif %}{% endfor %}</p>
+      <p class="muted">来源：{% for s in card.authoritative_sources or [] %}{% if s.url %}<a href="{{ s.url }}">{{ s.source_name }}{% if s.article_title %}《{{ s.article_title }}》{% endif %}</a>{% else %}{{ s.source_name }}{% endif %}（更新 {{ s.last_updated }}）{% if not loop.last %}；{% endif %}{% endfor %}</p>
     {% else %}
       <p class="text-block">暂无补充资料建议。</p>
     {% endfor %}
