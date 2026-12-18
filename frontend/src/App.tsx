@@ -1,18 +1,24 @@
+import { Suspense, lazy } from "react";
+import { Capacitor } from "@capacitor/core";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { MonitorCog, Shield, Smartphone } from "lucide-react";
 import { MobileApp } from "@/mobile/MobileApp";
-import { AdminApp } from "@/admin/AdminApp";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
+const AdminApp = lazy(() => import("@/admin/AdminApp").then((m) => ({ default: m.AdminApp })));
+
 function PortalLauncher() {
+  if (Capacitor.isNativePlatform()) {
+    return <Navigate to="/mobile" replace />;
+  }
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
       <Card className="w-full max-w-2xl">
         <CardHeader>
           <div className="flex items-center justify-between">
-            <Badge variant="outline">M0 工程底座冻结版 v1.0.0</Badge>
+            <Badge variant="outline">全栈集成版 v1.0.0</Badge>
             <Shield className="h-5 w-5 text-primary" />
           </div>
           <CardTitle className="mt-2 text-2xl">瑞泰人寿 · 智能对话预核保系统</CardTitle>
@@ -61,7 +67,14 @@ export default function App() {
       <Routes>
         <Route path="/" element={<PortalLauncher />} />
         <Route path="/mobile/*" element={<MobileApp />} />
-        <Route path="/admin/*" element={<AdminApp />} />
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={<div className="p-8 text-center text-sm text-slate-500">正在加载管理后台…</div>}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

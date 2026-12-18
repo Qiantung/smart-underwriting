@@ -92,6 +92,14 @@ def render_html(report: dict[str, Any], *, kind: str = "standard",
                 options: dict[str, Any] | None = None,
                 agent_card: dict[str, Any] | None = None) -> str:
     data = normalize_report(report)
+    raw_opts = options if isinstance(options, dict) else (
+        report.get("options") if isinstance(report, dict) and isinstance(report.get("options"), dict) else {}
+    )
+    effective_card = (
+        agent_card
+        or data.get("agent_card")
+        or (report.get("agent_card_for_integrated_doc") if isinstance(report, dict) else None)
+    )
     template_name = "integrated_doc.html" if kind == "integrated" else "standard_report.html"
     template = _ENV.get_template(template_name)
     template_path = Path(template.filename).resolve()
@@ -101,12 +109,12 @@ def render_html(report: dict[str, Any], *, kind: str = "standard",
         data=data,
         traffic=_risk_traffic(data),
         options={
-            "include_conclusion": (options or {}).get("include_conclusion", True),
-            "include_medical_science": (options or {}).get("include_medical_science", True),
-            "include_material_checklist": (options or {}).get("include_material_checklist", True),
-            "attach_agent_card": (options or {}).get("attach_agent_card", True),
+            "include_conclusion": raw_opts.get("include_conclusion", True),
+            "include_medical_science": raw_opts.get("include_medical_science", True),
+            "include_material_checklist": raw_opts.get("include_material_checklist", True),
+            "attach_agent_card": raw_opts.get("attach_agent_card", True),
         },
-        agent_card=agent_card,
+        agent_card=effective_card,
     )
     if uses_fallback_template:
         css_text = _load_css_text()
@@ -227,4 +235,6 @@ def load_agent_card(card_key: str = "default") -> dict[str, Any] | None:
     with db_session() as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute("SELECT * FROM agent_cards WHERE card_key = ? LIMIT 1", (card_key,)).fetchone()
+        if row is None and card_key != "default":
+            row = conn.execute("SELECT * FROM agent_cards WHERE card_key = 'default' LIMIT 1").fetchone()
     return dict(row) if row else None
