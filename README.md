@@ -3,7 +3,8 @@
 > 《保险运营程序设计与实践》作业四 — 基于 Vibe Coding 的智能对话预核保工具系统（C 端移动端 App + B 端核保师 PC 管理后台）。
 > **当前里程碑状态**：
 > - **`v1.0.0-m0`**：M0 工程底座与全量契约冻结存档；
-> - **`v1.1.0-m1`**：成员 A 的 M1 全量核心业务后端已开发完成，**683 条规则全量入库 & 成员 E 28 组黄金测试集（双基线）100% 实跑通过**。
+> - **`v1.1.0-m1`**：M1 683 条确定性规则引擎与 28 组黄金测试集（双基线）100% 通过；
+> - **`v1.2.0-fullstack`（当前主干）**：M0～M6 五人模块全量合流联调通过（含 35 病种零 404 权威知识库、两套官方报告 PDF/高清长图导出、Android 原生 `瑞泰智核保` APK 安装指南与四大险种 8 份规范 PDF 核保报告样本）。
 
 ---
 
@@ -32,6 +33,13 @@
    - [`02_rule_ast_tree_samples.json`](./docs/contracts/samples/02_rule_ast_tree_samples.json)（`UW-CC-xxx` 任意深度递归嵌套 AST 条件树样例）
    - [`03_case_report_snapshot.json`](./docs/contracts/samples/03_case_report_snapshot.json)（标准核保报告 + 代理人整合咨询文档完整渲染快照样例）
 8. **前端 TypeScript 全局契约类型**：[`frontend/src/types/contract.ts`](./frontend/src/types/contract.ts)
+
+### M2～M6 全案交付与使用文档索引
+- 📱 **Android 安装包使用与排障手册**：[`docs/移动端APK安装与使用指南.md`](./docs/移动端APK安装与使用指南.md)（含微信 `.apk.1` 改名安装、各品牌手机放行、离线/联机双模式与 10 大常见问题 Q&A）
+- 🤖 **AI 多模态与防 404 科普 Prompt 设计说明**：[`docs/m2-prompt-design.md`](./docs/m2-prompt-design.md)
+- 🛡️ **金融监管合规与安全留痕说明**：[`docs/合规与安全留痕说明.md`](./docs/合规与安全留痕说明.md)
+- ✅ **全流程测试与准确率验收报告**：[`docs/测试与准确率验收报告.md`](./docs/测试与准确率验收报告.md)（配套 [`docs/report_samples/`](./docs/report_samples/) 四大险种 8 份规范 PDF 样本 & [`docs/M6黑盒验收与8份样本核验表.xlsx`](./docs/M6黑盒验收与8份样本核验表.xlsx)）
+- 🎤 **课堂“黄金 5 分钟”实机演示剧本与 PPT 初稿**：[`docs/课堂演示与汇报.md`](./docs/课堂演示与汇报.md)
 
 ---
 

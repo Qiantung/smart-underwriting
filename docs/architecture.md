@@ -43,8 +43,8 @@ flowchart TD
     R_PDF -->|"读取完整案件快照 CaseSnapshot"| R_Cases
     MemberA <--> DB
     MemberB <--> DB
-    MemberA <-- Assets
-    MemberB <-- Assets
+    Assets --> MemberA
+    Assets --> MemberB
     MemberB <--> LLM
 ```
 
