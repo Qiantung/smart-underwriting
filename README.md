@@ -34,8 +34,10 @@
    - [`03_case_report_snapshot.json`](./docs/contracts/samples/03_case_report_snapshot.json)（标准核保报告 + 代理人整合咨询文档完整渲染快照样例）
 8. **前端 TypeScript 全局契约类型**：[`frontend/src/types/contract.ts`](./frontend/src/types/contract.ts)
 
-### M2～M6 全案交付与使用文档索引
+### M2～M6 全案交付、安装包与使用文档索引
+- 📦 **Android 真机安装包（`瑞泰智核保` v1.0）**：[`releases/柳荫护家-main-34ebd5e-debug.apk`](./releases/柳荫护家-main-34ebd5e-debug.apk)（`6.36 MB`，开箱内置离线演示模式，亦支持连接真实后端）
 - 📱 **Android 安装包使用与排障手册**：[`docs/移动端APK安装与使用指南.md`](./docs/移动端APK安装与使用指南.md)（含微信 `.apk.1` 改名安装、各品牌手机放行、离线/联机双模式与 10 大常见问题 Q&A）
+- 🌟 **全系统已实现功能详单与答辩展示指南（大白话版）**：[`docs/系统功能全清单与汇报展示指南.md`](./docs/系统功能全清单与汇报展示指南.md)
 - 🤖 **AI 多模态与防 404 科普 Prompt 设计说明**：[`docs/m2-prompt-design.md`](./docs/m2-prompt-design.md)
 - 🛡️ **金融监管合规与安全留痕说明**：[`docs/合规与安全留痕说明.md`](./docs/合规与安全留痕说明.md)
 - ✅ **全流程测试与准确率验收报告**：[`docs/测试与准确率验收报告.md`](./docs/测试与准确率验收报告.md)（配套 [`docs/report_samples/`](./docs/report_samples/) 四大险种 8 份规范 PDF 样本 & [`docs/M6黑盒验收与8份样本核验表.xlsx`](./docs/M6黑盒验收与8份样本核验表.xlsx)）

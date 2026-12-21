@@ -1,6 +1,6 @@
 # 移动端 Android 安装包（`瑞泰智核保`）安装、使用指南与常见问题排障手册
 
-> **适用安装包**：`柳荫护家-main-34ebd5e-debug.apk`（编译基线：`main@34ebd5e` 全栈集成版）  
+> **仓库内置安装包路径（GitHub 直接点击下载）**：[`releases/柳荫护家-main-34ebd5e-debug.apk`](../releases/柳荫护家-main-34ebd5e-debug.apk)（编译基线：`main@34ebd5e` 全栈集成版）  
 > **安装后手机桌面应用名**：**`瑞泰智核保`**（应用包名：`com.ruitai.smartunderwriting`，版本 `v1.0`）  
 > **适用对象**：课程评分老师、答辩演示成员、测试验收同学、投保客户与销售代理人角色体验者
 
