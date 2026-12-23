@@ -24,7 +24,7 @@ from typing import Any
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from app.core.config import UPLOAD_DIR
+from app.core.config import BACKEND_DIR, UPLOAD_DIR
 from app.db.session import db_session
 from app.ocr.prompt import VISION_EXTRACTION_PROMPT, VISION_USER_HINT
 from app.schemas.common import CustomerProfile
@@ -105,20 +105,21 @@ def _image_to_data_url(image_bytes: bytes, ext: str = ".jpg") -> str:
     return f"data:{mime};base64,{encoded}"
 
 
-def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, Any], str]:
-    """调用 OpenAI 兼容视觉模型。无密钥时返回空字典与离线提示。"""
-    try:
-        from dotenv import load_dotenv
-        load_dotenv()
-    except ImportError:
-        pass
+def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, Any], str, str | None]:
+    """调用 OpenAI 兼容视觉模型。无密钥或调用异常时返回空字典、状态码与明确中文原因。"""
+    if "PYTEST_CURRENT_TEST" not in os.environ:
+        try:
+            from dotenv import load_dotenv
+            load_dotenv(BACKEND_DIR / ".env", override=True)
+        except ImportError:
+            pass
 
     model_name = os.getenv("LLM_VISION_MODEL", MODEL_NAME)
     base_url = os.getenv("LLM_BASE_URL", BASE_URL).rstrip("/")
     api_key = os.environ.get("LLM_API_KEY")
     if not api_key or api_key.lower().startswith("your_api_key"):
         logger.warning("LLM_API_KEY 未配置，使用离线兜底抽取")
-        return {}, "OFFLINE_FALLBACK_NO_API_KEY"
+        return {}, "OFFLINE_FALLBACK_NO_API_KEY", None
 
     try:
         from openai import OpenAI
@@ -135,7 +136,7 @@ def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, A
         )
 
     try:
-        client = OpenAI(api_key=api_key, base_url=base_url)
+        client = OpenAI(api_key=api_key, base_url=base_url, timeout=30.0, max_retries=0)
         response = client.chat.completions.create(
             model=model_name,
             messages=[
@@ -148,16 +149,27 @@ def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, A
         )
         raw = response.choices[0].message.content or "{}"
         data = json.loads(raw)
-        return data if isinstance(data, dict) else {}, f"{model_name}:SUCCESS"
+        return (data if isinstance(data, dict) else {}), f"{model_name}:SUCCESS", None
     except Exception as exc:
         logger.exception("视觉模型调用失败: %s", exc)
-        return {}, f"{model_name}:FAILED:{type(exc).__name__}"
+        err_text = str(exc)
+        if "overdue-payment" in err_text or "in good standing" in err_text:
+            reason = (
+                f"已读取视觉模型密钥（{model_name}），但阿里云百炼接口返回账户欠费停用（overdue-payment），"
+                "请在阿里云控制台充值恢复账户状态或更换有效 API Key 后重试。"
+            )
+        elif type(exc).__name__ == "AuthenticationError" or "401" in err_text:
+            reason = (
+                f"已读取视觉模型密钥（{model_name}），但接口鉴权失败（API Key 无效或与 LLM_BASE_URL 不匹配），"
+                "请核对 backend/.env 配置。"
+            )
+        else:
+            reason = f"已读取视觉模型密钥（{model_name}），但视觉接口调用异常（{type(exc).__name__}），原件已保存，可手动填写指标。"
+        return {}, f"{model_name}:FAILED:{type(exc).__name__}", reason
 
 
-def offline_extract_from_filename(filename: str) -> dict[str, Any]:
-    """无 API Key 时的显式占位抽取：不编造体检指标，只返回空补丁。
-    这样接口在无密钥环境仍可跑通并输出结构化 JSON；真实识别需配置 LLM_API_KEY。
-    """
+def offline_extract_from_filename(filename: str, summary: str | None = None) -> dict[str, Any]:
+    """无 API Key 或在线接口异常时的显式占位抽取：不编造体检指标，返回真实原因说明。"""
     return {
         "customer_name": None,
         "customer_phone": None,
@@ -172,7 +184,7 @@ def offline_extract_from_filename(filename: str) -> dict[str, Any]:
         "liver_function_normal": None,
         "diseases": [],
         "extra_lab_metrics": {"offline_parse_source": _safe_name(filename)},
-        "raw_summary": "未配置视觉模型密钥，未进行真实识别；请配置 LLM_API_KEY 后重试。",
+        "raw_summary": summary or "未配置视觉模型密钥，未进行真实识别；请配置 LLM_API_KEY 后重试。",
     }
 
 
@@ -306,9 +318,9 @@ def run_pipeline(
         images = [file_bytes]
         exts = [ext]
 
-    raw_model, model_status = call_vision_model(images, exts)
+    raw_model, model_status, failure_reason = call_vision_model(images, exts)
     if not raw_model:
-        raw_model = offline_extract_from_filename(filename)
+        raw_model = offline_extract_from_filename(filename, summary=failure_reason)
 
     model_patch = normalize_model_output(raw_model, filename)
     patch_profile = build_profile_patch(model_patch)

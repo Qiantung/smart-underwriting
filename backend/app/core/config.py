@@ -9,7 +9,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
 ASSIGNMENT_ROOT = REPO_ROOT.parent
 
-load_dotenv(BACKEND_DIR / ".env")
+load_dotenv(BACKEND_DIR / ".env", override=True)
 
 CONTRACTS_DIR = REPO_ROOT / "docs" / "contracts"
 SCHEMA_SQL_PATH = CONTRACTS_DIR / "schema.sql"

@@ -220,6 +220,13 @@ def _find_kb_disease(kb: dict[str, Any], disease_name: str) -> tuple[str, dict[s
 
 def _call_llm_json(system_prompt: str, user_prompt: str) -> dict[str, Any] | None:
     """调用 OpenAI 兼容 chat completions；无密钥/失败返回 None，由调用方做确定性兜底。"""
+    if "PYTEST_CURRENT_TEST" not in os.environ:
+        try:
+            from dotenv import load_dotenv
+            from app.core.config import BACKEND_DIR
+            load_dotenv(BACKEND_DIR / ".env", override=True)
+        except Exception:
+            pass
     api_key = os.environ.get("LLM_API_KEY")
     if not api_key or api_key.lower().startswith("your_api_key"):
         logger.warning("LLM_API_KEY 未配置，跳过LLM兜底")

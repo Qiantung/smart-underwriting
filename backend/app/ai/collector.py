@@ -37,6 +37,13 @@ def _llm_profile_patch(content: str, current: CustomerProfile, pending_elements:
     OpenAI SDK 默认 max_retries=2 且 connect 超时 5s，一旦端点不可达会串行重试，
     单轮可拖到 11s，多轮对话会被误判为“服务卡死”。
     """
+    if "PYTEST_CURRENT_TEST" not in os.environ:
+        try:
+            from dotenv import load_dotenv
+            from app.core.config import BACKEND_DIR
+            load_dotenv(BACKEND_DIR / ".env", override=True)
+        except Exception:
+            pass
     api_key = os.getenv("LLM_API_KEY", "")
     if not api_key or api_key.lower().startswith("your_api_key"):
         return {}
