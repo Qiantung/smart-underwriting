@@ -48,12 +48,14 @@
 ## 三、本地快速启动指南
 
 ### 1. 启动后端（成员 A / B）
+> **注意**：后端依赖安装在 `backend/.venv` 虚拟环境中，请使用 `.venv` 下的 Python 启动（勿直接用未激活虚拟环境的系统全局 `python`）：
 ```powershell
 cd backend
-pip install -r requirements.txt
-Copy-Item .env.example .env
-python -m uvicorn app.main:app --reload --port 8000
+# 首次运行若未建虚拟环境：python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt
+Copy-Item .env.example .env -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
+（或直接在仓库根目录运行一键脚本：`.\deploy\start_backend.ps1`）
 - 健康检查：`http://127.0.0.1:8000/api/v1/health`
 - 在线接口文档：`http://127.0.0.1:8000/docs`
 
