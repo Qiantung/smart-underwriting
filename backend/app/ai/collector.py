@@ -48,18 +48,23 @@ def _llm_profile_patch(content: str, current: CustomerProfile, pending_elements:
     if not api_key or api_key.lower().startswith("your_api_key"):
         return {}
     try:
+        import openai
         from openai import OpenAI
 
-        # timeout 只传数值：不同 openai 版本底层用的 HTTP 客户端不同（httpx / httpx2），
-        # 传具体客户端库的 Timeout 对象会 TypeError 被下面的 except 吞掉、导致永不走大模型。
-        response = OpenAI(
-            api_key=api_key,
-            base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
-            timeout=LLM_TIMEOUT_SECONDS,
-            max_retries=0,
-        ).chat.completions.create(
-            model=os.getenv("LLM_CHAT_MODEL", "gpt-4o-mini"),
-            messages=[
+        base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        model_name = os.getenv("LLM_CHAT_MODEL", "gpt-4o-mini")
+        client_kwargs: dict[str, Any] = {
+            "api_key": api_key,
+            "base_url": base_url,
+            "timeout": LLM_TIMEOUT_SECONDS,
+            "max_retries": 0,
+        }
+        if any(d in base_url.lower() for d in (".aliyuncs.com", ".cn/", ".deepseek.com", ".volces.com")) and hasattr(openai, "DefaultHttpxClient"):
+            client_kwargs["http_client"] = openai.DefaultHttpxClient(trust_env=False, timeout=LLM_TIMEOUT_SECONDS)
+
+        create_kwargs: dict[str, Any] = {
+            "model": model_name,
+            "messages": [
                 {"role": "system", "content": CHAT_EXTRACTION_SYSTEM_PROMPT},
                 {"role": "user", "content": json.dumps({
                     "customer_profile": current.model_dump(mode="json"),
@@ -67,9 +72,21 @@ def _llm_profile_patch(content: str, current: CustomerProfile, pending_elements:
                     "missing_elements": pending_elements or [],
                 }, ensure_ascii=False)},
             ],
-            temperature=0,
-            response_format={"type": "json_object"},
-        )
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+        }
+        is_qwen3 = "qwen3" in model_name.lower()
+        client = OpenAI(**client_kwargs)
+        try:
+            response = client.chat.completions.create(
+                **create_kwargs,
+                **({"extra_body": {"enable_thinking": False}} if is_qwen3 else {}),
+            )
+        except openai.BadRequestError as bad_req:
+            if is_qwen3 and "enable_thinking" in str(bad_req):
+                response = client.chat.completions.create(**create_kwargs)
+            else:
+                raise
         result = json.loads(response.choices[0].message.content or "{}")
         patch = result.get("profile_patch", {}) if isinstance(result, dict) else {}
         return patch if isinstance(patch, dict) else {}

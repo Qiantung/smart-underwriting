@@ -232,25 +232,39 @@ def _call_llm_json(system_prompt: str, user_prompt: str) -> dict[str, Any] | Non
         logger.warning("LLM_API_KEY 未配置，跳过LLM兜底")
         return None
     try:
+        import openai
         from openai import OpenAI
     except ImportError:
         logger.warning("openai 未安装，跳过LLM兜底")
         return None
     try:
-        client = OpenAI(
-            api_key=api_key,
-            base_url=os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
-        )
-        resp = client.chat.completions.create(
-            model=os.environ.get("LLM_CHAT_MODEL", "gpt-4o"),
-            messages=[
+        base_url = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+        model_name = os.environ.get("LLM_CHAT_MODEL", "gpt-4o")
+        client_kwargs: dict[str, Any] = {"api_key": api_key, "base_url": base_url, "timeout": 15.0, "max_retries": 0}
+        if any(d in base_url.lower() for d in (".aliyuncs.com", ".cn/", ".deepseek.com", ".volces.com")) and hasattr(openai, "DefaultHttpxClient"):
+            client_kwargs["http_client"] = openai.DefaultHttpxClient(trust_env=False, timeout=15.0)
+        client = OpenAI(**client_kwargs)
+        create_kwargs: dict[str, Any] = {
+            "model": model_name,
+            "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=0,
-            response_format={"type": "json_object"},
-            max_tokens=2048,
-        )
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "max_tokens": 1024,
+        }
+        is_qwen3 = "qwen3" in model_name.lower()
+        try:
+            resp = client.chat.completions.create(
+                **create_kwargs,
+                **({"extra_body": {"enable_thinking": False}} if is_qwen3 else {}),
+            )
+        except openai.BadRequestError as bad_req:
+            if is_qwen3 and "enable_thinking" in str(bad_req):
+                resp = client.chat.completions.create(**create_kwargs)
+            else:
+                raise
         data = json.loads(resp.choices[0].message.content or "{}")
         return data if isinstance(data, dict) else None
     except Exception as exc:

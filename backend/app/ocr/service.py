@@ -11,11 +11,13 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import logging
 import mimetypes
 import os
 import re
+import unicodedata
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -73,8 +75,8 @@ def save_upload(file_bytes: bytes, filename: str, mime_type: str | None) -> tupl
     return file_id, path, ext
 
 
-def render_pdf_to_images(pdf_path: Path, scale: float = 2.5, max_pages: int = 12) -> list[bytes]:
-    """PDF 逐页渲染为高清 PNG 字节；最多 max_pages 页，避免超大文件拖垮服务。"""
+def render_pdf_to_images(pdf_path: Path, scale: float = 1.6, max_pages: int = 12) -> list[bytes]:
+    """PDF 逐页渲染为清晰 JPEG 字节（默认 1.6x 兼顾字迹清晰度与上传速度）；最多 max_pages 页。"""
     try:
         import pypdfium2 as pdfium
     except ImportError as exc:  # pragma: no cover - 环境依赖提示
@@ -87,10 +89,8 @@ def render_pdf_to_images(pdf_path: Path, scale: float = 2.5, max_pages: int = 12
             page = pdf[idx]
             bitmap = page.render(scale=scale)
             pil_image = bitmap.to_pil()
-            # 内存优化：每页转 JPEG 质量 90，视觉模型识别精度仍足够
-            import io
             buffer = io.BytesIO()
-            pil_image.save(buffer, format="JPEG", quality=90)
+            pil_image.save(buffer, format="JPEG", quality=82)
             images.append(buffer.getvalue())
         pdf.close()
         return images
@@ -99,14 +99,80 @@ def render_pdf_to_images(pdf_path: Path, scale: float = 2.5, max_pages: int = 12
         raise HTTPException(status_code=422, detail=f"PDF 解析失败，请确认文件未损坏: {exc}") from exc
 
 
+def extract_pdf_text_and_images(
+    pdf_path: Path, scale: float = 1.6, max_pages: int = 12
+) -> tuple[str, list[bytes]]:
+    """智能双通道 PDF 解析：
+    - 含内嵌文字层的电子版体检 PDF（单页可读字符 >= 60）：直接毫秒级提取 NFKC 标准文本，免去数兆图片编码与上传；
+    - 扫描件或纯图片页（单页文字 < 60）：仅将该页渲染为 1.6x JPEG 走视觉识别。
+    """
+    try:
+        import pypdfium2 as pdfium
+    except ImportError as exc:  # pragma: no cover
+        raise HTTPException(status_code=500, detail="缺少 pypdfium2，无法解析 PDF") from exc
+
+    try:
+        pdf = pdfium.PdfDocument(str(pdf_path))
+        text_blocks: list[str] = []
+        scanned_images: list[bytes] = []
+        for idx in range(min(len(pdf), max_pages)):
+            page = pdf[idx]
+            raw_txt = page.get_textpage().get_text_bounded() or ""
+            norm_txt = unicodedata.normalize("NFKC", raw_txt).strip()
+            if len(norm_txt) >= 60:
+                text_blocks.append(f"【第 {idx + 1} 页】\n{norm_txt}")
+            else:
+                bitmap = page.render(scale=scale)
+                pil_image = bitmap.to_pil()
+                buf = io.BytesIO()
+                pil_image.save(buf, format="JPEG", quality=82)
+                scanned_images.append(buf.getvalue())
+        pdf.close()
+        return "\n\n".join(text_blocks), scanned_images
+    except Exception as exc:
+        logger.exception("PDF 解析失败: %s", exc)
+        raise HTTPException(status_code=422, detail=f"PDF 解析失败，请确认文件未损坏: {exc}") from exc
+
+
+def _compress_image_bytes(
+    image_bytes: bytes, ext: str, max_edge: int = 1600, quality: int = 82
+) -> tuple[bytes, str]:
+    """对手机直拍大图自动修正 EXIF 旋转方向并限制最长边 <= 1600px，大幅降低上传体积与视觉 Token 耗时。"""
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(image_bytes)) as im:
+            im = ImageOps.exif_transpose(im)
+            w, h = im.size
+            if max(w, h) > max_edge or len(image_bytes) > 600_000:
+                if max(w, h) > max_edge:
+                    ratio = max_edge / float(max(w, h))
+                    im = im.resize((max(1, int(w * ratio)), max(1, int(h * ratio))), Image.Resampling.LANCZOS)
+                if im.mode not in ("RGB", "L"):
+                    im = im.convert("RGB")
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=quality, optimize=True)
+                return buf.getvalue(), ".jpg"
+    except Exception:
+        pass
+    return image_bytes, ext
+
+
 def _image_to_data_url(image_bytes: bytes, ext: str = ".jpg") -> str:
     mime = "image/jpeg" if ext.lower() in {".jpg", ".jpeg"} else f"image/{ext.lstrip('.').lower()}"
     encoded = base64.b64encode(image_bytes).decode("ascii")
     return f"data:{mime};base64,{encoded}"
 
 
-def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, Any], str, str | None]:
-    """调用 OpenAI 兼容视觉模型。无密钥或调用异常时返回空字典、状态码与明确中文原因。"""
+def _is_domestic_endpoint(base_url: str) -> bool:
+    low = base_url.lower()
+    return any(d in low for d in (".aliyuncs.com", ".cn/", ".cn:", ".deepseek.com", ".volces.com", ".myqcloud.com"))
+
+
+def call_vision_model(
+    images: list[bytes], exts: list[str], extracted_text: str = ""
+) -> tuple[dict[str, Any], str, str | None]:
+    """调用 OpenAI 兼容多模态模型（支持电子版 PDF 原生文本极速抽取 + 扫描图视觉抽取，自动关闭 Qwen3 慢思考并直连国内节点）。"""
     if "PYTEST_CURRENT_TEST" not in os.environ:
         try:
             from dotenv import load_dotenv
@@ -122,31 +188,60 @@ def call_vision_model(images: list[bytes], exts: list[str]) -> tuple[dict[str, A
         return {}, "OFFLINE_FALLBACK_NO_API_KEY", None
 
     try:
+        import openai
         from openai import OpenAI
     except ImportError as exc:  # pragma: no cover
         raise HTTPException(status_code=500, detail="缺少 openai 依赖，无法调用视觉模型") from exc
 
-    content: list[dict[str, Any]] = [{"type": "text", "text": VISION_USER_HINT}]
+    hint = VISION_USER_HINT
+    if extracted_text:
+        hint = (
+            f"{VISION_USER_HINT}\n\n"
+            "以下是从该电子版体检报告 PDF 中直接提取的逐页完整文本，请直接依据文本（及附带的扫描页图片，如有）"
+            f"快速提取结构化指标：\n{extracted_text[:18000]}"
+        )
+    content: list[dict[str, Any]] = [{"type": "text", "text": hint}]
     for image_bytes, ext in zip(images, exts):
         content.append(
             {
                 "type": "image_url",
-                "image_url": {"url": _image_to_data_url(image_bytes, ext), "detail": "high"},
+                "image_url": {"url": _image_to_data_url(image_bytes, ext)},
             }
         )
 
+    client_kwargs: dict[str, Any] = {
+        "api_key": api_key,
+        "base_url": base_url,
+        "timeout": 30.0,
+        "max_retries": 0,
+    }
+    if _is_domestic_endpoint(base_url) and hasattr(openai, "DefaultHttpxClient"):
+        client_kwargs["http_client"] = openai.DefaultHttpxClient(trust_env=False, timeout=30.0)
+
+    create_kwargs: dict[str, Any] = {
+        "model": model_name,
+        "messages": [
+            {"role": "system", "content": VISION_EXTRACTION_PROMPT},
+            {"role": "user", "content": content},
+        ],
+        "temperature": 0,
+        "response_format": {"type": "json_object"},
+        "max_tokens": 1024,
+    }
+    is_qwen3 = "qwen3" in model_name.lower()
+
     try:
-        client = OpenAI(api_key=api_key, base_url=base_url, timeout=30.0, max_retries=0)
-        response = client.chat.completions.create(
-            model=model_name,
-            messages=[
-                {"role": "system", "content": VISION_EXTRACTION_PROMPT},
-                {"role": "user", "content": content},
-            ],
-            temperature=0,
-            response_format={"type": "json_object"},
-            max_tokens=2048,
-        )
+        client = OpenAI(**client_kwargs)
+        try:
+            response = client.chat.completions.create(
+                **create_kwargs,
+                **({"extra_body": {"enable_thinking": False}} if is_qwen3 else {}),
+            )
+        except openai.BadRequestError as bad_req:
+            if is_qwen3 and "enable_thinking" in str(bad_req):
+                response = client.chat.completions.create(**create_kwargs)
+            else:
+                raise
         raw = response.choices[0].message.content or "{}"
         data = json.loads(raw)
         return (data if isinstance(data, dict) else {}), f"{model_name}:SUCCESS", None
@@ -311,14 +406,16 @@ def run_pipeline(
     """完整解析管道入口。"""
     file_id, path, ext = save_upload(file_bytes, filename, mime_type)
 
+    extracted_text = ""
     if ext in PDF_EXTENSIONS:
-        images = render_pdf_to_images(path)
+        extracted_text, images = extract_pdf_text_and_images(path)
         exts = [".jpg"] * len(images)
     else:
-        images = [file_bytes]
-        exts = [ext]
+        comp_bytes, comp_ext = _compress_image_bytes(file_bytes, ext)
+        images = [comp_bytes]
+        exts = [comp_ext]
 
-    raw_model, model_status, failure_reason = call_vision_model(images, exts)
+    raw_model, model_status, failure_reason = call_vision_model(images, exts, extracted_text=extracted_text)
     if not raw_model:
         raw_model = offline_extract_from_filename(filename, summary=failure_reason)
 

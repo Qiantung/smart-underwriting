@@ -9,7 +9,15 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
 ASSIGNMENT_ROOT = REPO_ROOT.parent
 
-load_dotenv(BACKEND_DIR / ".env", override=True)
+load_dotenv(BACKEND_DIR / ".env", override="PYTEST_CURRENT_TEST" not in os.environ)
+
+# 确保阿里云百炼、DeepSeek、火山方舟等国内大模型接口直连，不绕行本机境外代理（如 127.0.0.1:7890）
+_DOMESTIC_NO_PROXY = "localhost,127.0.0.1,.aliyuncs.com,aliyuncs.com,.deepseek.com,.volces.com,.myqcloud.com"
+_existing_no_proxy = os.environ.get("NO_PROXY") or os.environ.get("no_proxy") or ""
+if ".aliyuncs.com" not in _existing_no_proxy:
+    merged_no_proxy = f"{_existing_no_proxy},{_DOMESTIC_NO_PROXY}".strip(",")
+    os.environ["NO_PROXY"] = merged_no_proxy
+    os.environ["no_proxy"] = merged_no_proxy
 
 CONTRACTS_DIR = REPO_ROOT / "docs" / "contracts"
 SCHEMA_SQL_PATH = CONTRACTS_DIR / "schema.sql"
